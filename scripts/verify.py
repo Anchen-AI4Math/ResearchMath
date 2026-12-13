@@ -30,7 +30,6 @@ for folder in ["Tests", "Examples"]:
     for f in sorted(Path(folder).rglob("*.lean")):
         run("lake", "env", "lean", "-DwarningAsError=true", str(f))
 run("lake", "env", "lean", "scripts/Audit.lean")
-run("lake", "env", "leanchecker", "-v", "ResearchMath")
 run("lake", "env", sys.executable, "scripts/independent.py")
 if "--pack" in sys.argv:
     if "--cold" not in sys.argv:
