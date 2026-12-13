@@ -1,2 +1,3 @@
 module
 public import ResearchMath.Combinatorics.Counting.Joint
+public import ResearchMath.Computational.LinearProgramming.Separation
