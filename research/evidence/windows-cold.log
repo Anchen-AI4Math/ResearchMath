@@ -1,0 +1,99 @@
++ git rev-parse HEAD
+4d6075a765f4c8a2e08dd776c74c3354e690d9e4
+exit 0, 0.08s
++ lean --version
+Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+exit 0, 0.16s
++ C:\Python314\python.exe scripts/check.py
+Source policy and pins OK
+exit 0, 0.14s
++ C:\Python314\python.exe -m unittest discover -s scripts
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.000s
+
+OK
+exit 0, 0.29s
++ lake build
+✔ [1754/1766] Built ResearchMath.Computational.FiniteSearch.Cover (1.1s)
+✔ [1760/1766] Built ResearchMath.Combinatorics.Counting.Joint (8.4s)
+✔ [1762/1766] Built ResearchMath.Computational.LinearProgramming.Separation (8.2s)
+✔ [1764/1766] Built ResearchMath (7.5s)
+Build completed successfully (1766 jobs).
+exit 0, 25.24s
++ lake env lean -DwarningAsError=true Tests\Cover.lean
+exit 0, 6.18s
++ lake env lean -DwarningAsError=true Tests\Joint.lean
+exit 0, 14.19s
++ lake env lean -DwarningAsError=true Tests\Separation.lean
+exit 0, 13.42s
++ lake env lean -DwarningAsError=true Tests\Smoke.lean
+ResearchMath.Joint.card_cell.{u_1} {α : Type u_1} [DecidableEq α] {U A B : Finset α} (ha : A ⊆ U) (hb : B ⊆ U)
+  (k : Bool × Bool) :
+  (ResearchMath.Joint.cell U A B k).card = ResearchMath.Joint.expected U.card A.card B.card (A ∩ B).card k
+ResearchMath.Joint.relabel.{u_1, u_2} {α : Type u_1} {β : Type u_2} [DecidableEq α] [DecidableEq β] {A B : Finset α}
+  [Fintype α] [Fintype β] {C D : Finset β} (hm : Fintype.card α = Fintype.card β) (ha : A.card = C.card)
+  (hb : B.card = D.card) (hc : (A ∩ B).card = (C ∩ D).card) :
+  ∃ e, ∀ (x : α), ResearchMath.Joint.label C D (e x) = ResearchMath.Joint.label A B x
+ResearchMath.Separation.check_sound.{u_1, u_2, u_3} {I : Type u_1} {J : Type u_2} {K : Type u_3} [Fintype I] [Fintype J]
+  [CommRing K] [LinearOrder K] [IsStrictOrderedRing K] {A : I → J → K} {b : I → K}
+  {c : ResearchMath.Separation.Certificate I K} (ok : ResearchMath.Separation.check A b c = true) :
+  ¬∃ x, ResearchMath.Separation.feasible A b x
+ResearchMath.Search.check_sound.{u, v, w} {S : Type u} {L : Type v} {X : Type w} {R : ResearchMath.Search.Rules S L X}
+  {s : S} {t : ResearchMath.Search.Tree S L} (ok : ResearchMath.Search.check R s t = true) : ¬∃ x, R.valid s x
+exit 0, 14.10s
++ lake env lean -DwarningAsError=true Examples\Cover.lean
+exit 0, 5.89s
++ lake env lean -DwarningAsError=true Examples\Joint.lean
+exit 0, 13.04s
++ lake env lean -DwarningAsError=true Examples\Separation.lean
+exit 0, 13.71s
++ lake env lean scripts/Audit.lean
+ResearchMath.Joint.disjoint #[propext, Classical.choice, Quot.sound]
+ResearchMath.Separation.Certificate.mk.inj #[]
+ResearchMath.Search.Rules.mk.injEq #[propext]
+ResearchMath.Separation.coefficient.eq_1 #[propext, Classical.choice, Quot.sound]
+ResearchMath.Search.Tree.split.injEq #[propext]
+ResearchMath.Search.Tree.brecOn.eq #[]
+ResearchMath.Search.Rules.mk.sizeOf_spec #[]
+ResearchMath.Joint.bounds #[propext, Classical.choice, Quot.sound]
+ResearchMath.Search.Rules.mk.inj #[]
+ResearchMath.Joint.partition #[propext, Classical.choice, Quot.sound]
+ResearchMath.Joint.label.eq_1 #[propext, Classical.choice, Quot.sound]
+ResearchMath.Search.Tree.leaf.sizeOf_spec #[]
+ResearchMath.Joint.expected.eq_4 #[]
+ResearchMath.Search.Tree.split.inj #[]
+ResearchMath.Joint.relabel #[propext, Classical.choice, Quot.sound]
+ResearchMath.Separation.check_sound #[propext, Classical.choice, Quot.sound]
+ResearchMath.Separation.Certificate.mk.injEq #[propext]
+ResearchMath.Joint.expected.eq_3 #[]
+ResearchMath.Separation.combine #[propext, Classical.choice, Quot.sound]
+ResearchMath.Joint.expected.eq_2 #[]
+ResearchMath.Search.Rules.covers #[]
+ResearchMath.Separation.patterns_sound #[propext, Classical.choice, Quot.sound]
+ResearchMath.Search.check.eq_1 #[]
+ResearchMath.Search.Tree.split.sizeOf_spec #[]
+ResearchMath.Search.check_sound #[propext]
+ResearchMath.Search.Tree.leaf.injEq #[propext]
+ResearchMath.Joint.cell.eq_1 #[propext, Classical.choice, Quot.sound]
+ResearchMath.Search.Rules.excludes #[]
+ResearchMath.Joint.expected.eq_1 #[]
+ResearchMath.Search.Tree.leaf.inj #[]
+ResearchMath.Joint.card_cell #[propext, Classical.choice, Quot.sound]
+ResearchMath.Separation.Certificate.mk.sizeOf_spec #[]
+ResearchMath.Search.check.eq_2 #[]
+audited 99 declarations
+exit 0, 17.48s
++ lake env C:\Python314\python.exe scripts/independent.py
+Lean default kernel accepts the solution
+Checked 5301 declarations with no typechecker errors, 1 pretty printer errors: [
+    "Unable to print axioms",
+]
+exit 0, 12.75s
++ C:\Python314\python.exe scripts/index.py --sync check
+Index synchronized 9
+exit 0, 0.13s
++ C:\Python314\python.exe scripts/pack_windows.py
+.lake\ResearchMath-x86_64-w64-windows-gnu.tar.gz ba6f92b94ab397b41cabc5d43ca98bd953752e591d221c550baffec86f68dd6a
+exit 0, 0.36s
+elapsed=137.5074867 exit=0
