@@ -1,1 +1,2 @@
-/-! Public imports of the stable ResearchMath library. -/
+module
+public import ResearchMath.Combinatorics.Counting.Joint
