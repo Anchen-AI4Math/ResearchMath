@@ -1,0 +1,13 @@
+/.lake/
+/.cache/
+/logs/
+/artifacts/
+/.venv/
+__pycache__/
+*.olean
+*.ilean
+*.olean.server
+*.olean.private
+*.trace
+*.prof
+.env

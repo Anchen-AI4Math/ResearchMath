@@ -1,0 +1,64 @@
+# Adapted for ResearchMath from Lean-Research-Template (see NOTICE)
+name: Verify Lean
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      cold:
+        description: Cold project-source replay (no project cache)
+        type: boolean
+        default: true
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verify:
+    name: Build, audit and Nanoda
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Static source and lockfile checks
+        run: python3 scripts/check.py
+      - name: Test stable release selection
+        run: python3 -m unittest discover -s scripts -p 'test_toolchain_update.py'
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        with:
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+      - name: Restore incremental project build
+        if: ${{ github.event_name != 'workflow_dispatch' || !inputs.cold }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: .lake/build
+          key: project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-${{ github.sha }}
+          restore-keys: |
+            project-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('lean-toolchain', 'lake-manifest.json', 'lakefile.toml') }}-
+      - name: Build and verify
+        env:
+          COLD: ${{ github.event_name == 'workflow_dispatch' && inputs.cold }}
+        run: |
+          if [[ "$COLD" == true ]]; then
+            bash scripts/verify.sh --cold
+          else
+            bash scripts/verify.sh
+          fi
+      - name: Test Git dependency in a clean consumer
+        env:
+          CONSUMER_REV: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 scripts/consumer.py
+      - name: Upload actual verification log
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: verification-${{ github.sha }}
+          path: logs/
+          if-no-files-found: warn
