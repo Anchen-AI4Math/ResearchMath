@@ -1,0 +1,156 @@
+# Adapted for ResearchMath from Lean-Research-Template (see NOTICE)
+name: Update stable Lean toolchain
+on:
+  schedule:
+    # Monday 10:17 Beijing/Singapore time (UTC+8).
+    - cron: '17 2 * * 1'
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Report a newer compatible stable release without changing files
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: stable-toolchain-update
+  cancel-in-progress: false
+jobs:
+  verify-candidate:
+    # Copied research repositories must not upgrade automatically.
+    if: github.repository == 'Anchen-AI4Math/ResearchMath' && github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    outputs:
+      version: ${{ steps.detect.outputs.version }}
+      old_version: ${{ steps.detect.outputs.old_version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Test stable release selection
+        run: python3 -m unittest discover -s scripts -p 'test_toolchain_update.py'
+      - name: Detect compatible stable release
+        id: detect
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECK_ONLY: ${{ github.event_name == 'workflow_dispatch' && inputs.check_only }}
+        run: |
+          set -euo pipefail
+          mode=prepare
+          if [[ "$CHECK_ONLY" == true ]]; then mode=check-only; fi
+          python3 scripts/update_toolchain.py "$mode"
+      - name: Report current stable status
+        env:
+          VERSION: ${{ steps.detect.outputs.version }}
+        run: |
+          if [[ -z "$VERSION" ]]; then
+            echo 'No newer compatible stable release; no files changed.' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Compatible candidate: $VERSION" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: leanprover/lean-action@38fbc41a8c28c4cbaec22d7f7de508ec2e7c0dd9
+        if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+        with:
+          build: false
+          test: false
+          lint: false
+          use-github-cache: false
+      - name: Regenerate manifest with selected Lean and Mathlib
+        if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+        run: |
+          set -euo pipefail
+          rm -f lake-manifest.json
+          lake --keep-toolchain update
+          python3 scripts/update_toolchain.py check-lock
+          python3 scripts/check.py
+      - name: Cold source replay and independent verification
+        if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+        run: bash scripts/verify.sh --cold
+      - name: Stage only the verified dependency changes
+        if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+        run: |
+          set -euo pipefail
+          python3 scripts/update_toolchain.py check-lock
+          git diff --check
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' lake-manifest.json lakefile.toml lean-toolchain | LC_ALL=C sort)"
+          mkdir -p artifacts
+          git diff --binary -- lean-toolchain lakefile.toml lake-manifest.json > artifacts/toolchain.patch
+          test -s artifacts/toolchain.patch
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+        with:
+          name: verified-toolchain-patch
+          path: artifacts/toolchain.patch
+          if-no-files-found: error
+          retention-days: 7
+      - name: Preserve actual verification logs
+        if: always() && steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: toolchain-verification
+          path: logs/
+          if-no-files-found: warn
+  open-pr:
+    needs: verify-candidate
+    if: needs.verify-candidate.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Create a verified upgrade PR without merging
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.verify-candidate.outputs.version }}
+          OLD_VERSION: ${{ needs.verify-candidate.outputs.old_version }}
+          BASE_BRANCH: ${{ github.event.repository.default_branch }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "$OLD_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          branch="automation/lean-$VERSION"
+          gh auth setup-git
+          existing=$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$branch" --base "$BASE_BRANCH" --state open --json url --jq '.[0].url // empty')
+          if [[ -n "$existing" ]]; then
+            echo "Upgrade PR already exists: $existing" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          # Do not publish a patch verified against an outdated default branch.
+          actual=$(git ls-remote origin "refs/heads/$BASE_BRANCH" | cut -f1)
+          [[ "$actual" == "$GITHUB_SHA" ]] || { echo 'Default branch changed; rerun verification.' >&2; exit 1; }
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name verified-toolchain-patch --dir "$RUNNER_TEMP/toolchain-patch"
+          git apply --check "$RUNNER_TEMP/toolchain-patch/toolchain.patch"
+          git apply "$RUNNER_TEMP/toolchain-patch/toolchain.patch"
+          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' lake-manifest.json lakefile.toml lean-toolchain | LC_ALL=C sort)"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git checkout -b "$branch"
+          git add -- lean-toolchain lakefile.toml lake-manifest.json
+          git commit -m "chore: upgrade Lean and Mathlib to $VERSION"
+          # Retry a previously interrupted PR creation only when its tree matches.
+          if [[ -n "$(git ls-remote origin "refs/heads/$branch")" ]]; then
+            git fetch --no-tags origin "refs/heads/$branch"
+            [[ "$(git rev-parse FETCH_HEAD^{tree})" == "$(git rev-parse HEAD^{tree})" ]] || {
+              echo "Existing upgrade branch differs; review it manually. No force push." >&2
+              exit 1
+            }
+          else
+            git push origin "HEAD:refs/heads/$branch"
+          fi
+          body=$(printf '%s\n' \
+            "Stable Lean/Mathlib upgrade: $OLD_VERSION -> $VERSION." \
+            'Exact Mathlib and transitive dependency commits are locked.' \
+            'Cold project-source build, public API test, axiom audit, root replay and Nanoda passed before this PR was opened.' \
+            'Official Mathlib dependency cache was permitted; proof sources are unchanged.' \
+            "Verification: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
+            'Review before merging. Existing releases and research repositories remain unchanged.')
+          gh pr create --repo "$GITHUB_REPOSITORY" --base "$BASE_BRANCH" --head "$branch" \
+            --title "chore: upgrade Lean and Mathlib to $VERSION" --body "$body"

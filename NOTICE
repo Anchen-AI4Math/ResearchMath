@@ -1,0 +1,5 @@
+ResearchMath, Anchen-AI4Math contributors.
+Infrastructure adapted from Anchen-AI4Math/Lean-Research-Template
+f97e521a5f2766bda3386382f4e7a90f1901517e (Apache-2.0).
+Modified workflows, Lake configuration, verification and consumer strategy.
+Mathlib and its dependencies retain their upstream licenses.
