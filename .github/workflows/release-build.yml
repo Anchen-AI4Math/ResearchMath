@@ -12,6 +12,8 @@ jobs:
   verify-and-pack:
     runs-on: ubuntu-24.04
     timeout-minutes: 360
+    outputs:
+      bundle: ${{ steps.bundle.outputs.bundle }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -28,6 +30,7 @@ jobs:
       - name: Cold build, pack and independent verification
         run: bash scripts/verify.sh --cold --pack
       - name: Stage Lake archive and provenance
+        id: bundle
         shell: bash
         run: |
           set -euo pipefail
@@ -35,6 +38,7 @@ jobs:
           [[ "${#archives[@]}" == 1 ]] || { echo 'Expected one Lake archive' >&2; exit 1; }
           mkdir -p dist
           cp "${archives[0]}" dist/
+          echo "bundle=lake-$(lean --short-version)-${GITHUB_SHA}-linux-x86_64" >> "$GITHUB_OUTPUT"
           (cd dist; sha256sum -- *.tar.gz > SHA256SUMS-linux-x86_64.txt)
           {
             printf 'Commit: '; git rev-parse HEAD
@@ -45,7 +49,7 @@ jobs:
           } > dist/build-info-linux-x86_64.txt
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
-          name: lake-release-linux-x86_64
+          name: ${{ steps.bundle.outputs.bundle }}
           path: dist/
           if-no-files-found: error
           retention-days: 7
@@ -67,11 +71,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}
+          BUNDLE: ${{ needs.verify-and-pack.outputs.bundle }}
           VERIFIED_SHA: ${{ github.sha }}
         shell: bash
         run: |
           set -euo pipefail
-          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name lake-release-linux-x86_64 --dir dist
+          gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name "$BUNDLE" --dir dist
           (cd dist; sha256sum -c SHA256SUMS-linux-x86_64.txt)
           encoded_tag=$(python3 -c 'import os,urllib.parse; print(urllib.parse.quote(os.environ["TAG"], safe=""))')
           actual_sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$encoded_tag" --jq .sha)

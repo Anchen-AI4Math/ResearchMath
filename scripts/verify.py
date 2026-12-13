@@ -31,7 +31,11 @@ for folder in ["Tests", "Examples"]:
         run("lake", "env", "lean", "-DwarningAsError=true", str(f))
 run("lake", "env", "lean", "scripts/Audit.lean")
 run("lake", "env", sys.executable, "scripts/independent.py")
+run(sys.executable, "scripts/index.py", "--sync", "write" if "--index" in sys.argv else "check")
 if "--pack" in sys.argv:
     if "--cold" not in sys.argv:
         raise SystemExit("Pack requires --cold")
-    run("lake", "pack")
+    if os.name == "nt":
+        run(sys.executable, "scripts/pack_windows.py")
+    else:
+        run("lake", "pack")
