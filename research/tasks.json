@@ -26,11 +26,12 @@
       "attempts": 2
     },
     "owner": "Codex",
-    "status": "DRAFT",
+    "status": "MERGED",
     "evidence": "CI and Git consumer passed. No actual publication or upgrade PR exercised.",
     "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/1",
     "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/067cc8cd3afccf7dda4a6f23053a1a70ca1a654f",
-    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077174939"
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077174939",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/87ed9a2aea364200abb074e86bc34f8ae485a08d"
   },
   {
     "id": "M1",
@@ -53,11 +54,12 @@
       "attempts": 2
     },
     "owner": "Codex",
-    "status": "DRAFT",
+    "status": "MERGED",
     "evidence": "Public snapshot processed. Static analysis only, no private-only headers published.",
     "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/2",
     "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/a88677962a8aeb6a5da9ef2403a660c9538b764f",
-    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077175050"
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077175050",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/ffeaed497151a44e53b137ad26af9531c1fc98e8"
   },
   {
     "id": "P0-A",
@@ -82,11 +84,12 @@
       "attempts": 2
     },
     "owner": "Codex",
-    "status": "KERNEL",
+    "status": "MERGED",
     "evidence": "Built, tested, audited, replayed.",
     "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/3",
     "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/04877882f5f111781c97a51f46e40869555adff0",
-    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077173726"
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077173726",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/ef78e0aeddb4666ae11b75c13102aecad476b2ae"
   },
   {
     "id": "P0-B",
@@ -111,11 +114,12 @@
       "attempts": 2
     },
     "owner": "Codex",
-    "status": "KERNEL",
+    "status": "MERGED",
     "evidence": "Built, tested, audited, replayed.",
     "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/4",
     "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/faff95da10a1466e65c23d489198f6cd1713a35f",
-    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077174060"
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077174060",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/866d548e9bf5a3d76db2e7ca20603c85a4d1dd08"
   },
   {
     "id": "P0-C",
@@ -140,11 +144,12 @@
       "attempts": 2
     },
     "owner": "Codex",
-    "status": "KERNEL",
+    "status": "MERGED",
     "evidence": "Built, tested, audited, replayed.",
     "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/5",
     "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/9e682f72dc536bbe49495d809af37226fc709e3a",
-    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077204587"
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077204587",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/3f2eaf3701e3a1de314a4bf6858c92f8dc17e197"
   },
   {
     "id": "M3-M4",
@@ -176,11 +181,12 @@
       "attempts": 2
     },
     "owner": "Codex",
-    "status": "DRAFT",
-    "evidence": "Local index synchronized and searched. See CI link for live status.",
+    "status": "MERGED",
+    "evidence": "Local index synchronized and searched. Linux CI and Git consumer passed.",
     "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/6",
     "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/4d6075a765f4c8a2e08dd776c74c3354e690d9e4",
-    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077622238"
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077622238",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/6d74bba6c4b840f80b1bf380445f4aad567fcb6d"
   },
   {
     "id": "A1",
