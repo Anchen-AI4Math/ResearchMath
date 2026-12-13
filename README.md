@@ -30,3 +30,5 @@ Search with `python scripts/index.py --type feasible`. See the
 [reproduction guide](docs/VERIFICATION.md), [source inventory](research/EXTRACTION.md)
 and [resource policy](research/RESOURCE_POLICY.md). Only public inputs are used
 in the library. No external project certificates are required.
+
+See the [work board](research/BOARD.md) and [verified results](research/RESULTS.md).

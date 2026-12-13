@@ -1,0 +1,294 @@
+[
+  {
+    "id": "M0",
+    "goal": "Bootstrap Lean and verify Git consumer, audit and replay",
+    "depends": [],
+    "branch": "infra/bootstrap",
+    "scope": [
+      "scripts/*",
+      ".github/*",
+      "lake*",
+      "lean-toolchain",
+      "LICENSE",
+      "NOTICE",
+      "README.md",
+      "AGENTS.md",
+      "CONTRIBUTING.md",
+      "ResearchMath.lean",
+      "Tests/Smoke.lean"
+    ],
+    "input": "Lean-Research-Template f97e521",
+    "accept": "Build, test public Git import and provide independent replay and release workflows",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 60,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": "Codex",
+    "status": "MERGED",
+    "evidence": "CI and Git consumer passed. No actual publication or upgrade PR exercised.",
+    "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/1",
+    "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/067cc8cd3afccf7dda4a6f23053a1a70ca1a654f",
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077174939",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/87ed9a2aea364200abb074e86bc34f8ae485a08d"
+  },
+  {
+    "id": "M1",
+    "goal": "Map candidate dependencies and proof preconditions",
+    "depends": [
+      "M0"
+    ],
+    "branch": "research/extraction",
+    "scope": [
+      "scripts/extraction.py",
+      "research/EXTRACTION.md",
+      "research/imports.json"
+    ],
+    "input": "Public book-ramsey 16ef84dd95b4cbc7cc7a1843e0a4fbdca74ca4f3",
+    "accept": "Recompute file DAG and verify ten public headers or documented substitutes",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 60,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": "Codex",
+    "status": "MERGED",
+    "evidence": "Public snapshot processed. Static analysis only, no private-only headers published.",
+    "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/2",
+    "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/a88677962a8aeb6a5da9ef2403a660c9538b764f",
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077175050",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/ffeaed497151a44e53b137ad26af9531c1fc98e8"
+  },
+  {
+    "id": "P0-A",
+    "goal": "Transport two subsets using joint counts",
+    "depends": [
+      "M1"
+    ],
+    "branch": "math/finite-joint-counting",
+    "scope": [
+      "ResearchMath/Combinatorics/Counting/Joint.lean",
+      "Tests/Joint.lean",
+      "Examples/Joint.lean",
+      "ResearchMath.lean",
+      "Tests/Smoke.lean"
+    ],
+    "input": "Duo.transport, Equiv.ofFiberEquiv",
+    "accept": "Bounds, partition, disjointness, counts, simultaneous transport and audit",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 60,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": "Codex",
+    "status": "MERGED",
+    "evidence": "Built, tested, audited, replayed.",
+    "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/3",
+    "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/04877882f5f111781c97a51f46e40869555adff0",
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077173726",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/ef78e0aeddb4666ae11b75c13102aecad476b2ae"
+  },
+  {
+    "id": "P0-B",
+    "goal": "Exclude feasible assignments by exact dual and menu gaps",
+    "depends": [
+      "M1"
+    ],
+    "branch": "cert/integer-linear-separation",
+    "scope": [
+      "ResearchMath/Computational/LinearProgramming/Separation.lean",
+      "Tests/Separation.lean",
+      "Examples/Separation.lean",
+      "scripts/weights.py",
+      "ResearchMath.lean"
+    ],
+    "input": "Dual.exclude and Dual.refined",
+    "accept": "Integer, rational, rejection, marked pattern tests and audit",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 60,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": "Codex",
+    "status": "MERGED",
+    "evidence": "Built, tested, audited, replayed.",
+    "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/4",
+    "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/faff95da10a1466e65c23d489198f6cd1713a35f",
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077174060",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/866d548e9bf5a3d76db2e7ca20603c85a4d1dd08"
+  },
+  {
+    "id": "P0-C",
+    "goal": "Prove search cover soundness",
+    "depends": [
+      "M1"
+    ],
+    "branch": "cert/finite-search-cover",
+    "scope": [
+      "ResearchMath/Computational/FiniteSearch/Cover.lean",
+      "Examples/Cover.lean",
+      "Tests/Cover.lean",
+      "Tests/Smoke.lean",
+      "ResearchMath.lean"
+    ],
+    "input": "WeightedEdgeCover.checkCert_sound",
+    "accept": "Generic theorem, list adapter, three independent rejection modes and audit",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 60,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": "Codex",
+    "status": "MERGED",
+    "evidence": "Built, tested, audited, replayed.",
+    "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/5",
+    "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/9e682f72dc536bbe49495d809af37226fc709e3a",
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077204587",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/3f2eaf3701e3a1de314a4bf6858c92f8dc17e197"
+  },
+  {
+    "id": "M3-M4",
+    "goal": "Document methods and synchronize theorem types, axioms and dependencies",
+    "depends": [
+      "P0-A",
+      "P0-B",
+      "P0-C"
+    ],
+    "branch": "tools/theorem-index",
+    "scope": [
+      "methods/*",
+      "scripts/Audit.lean",
+      "scripts/index.py",
+      "scripts/verify.py",
+      "scripts/pack_windows.py",
+      "docs/*",
+      "README.md",
+      "research/RESOURCE_POLICY.md",
+      "theorems.jsonl",
+      ".github/workflows/release-build.yml"
+    ],
+    "input": "Audited environment, compiled examples",
+    "accept": "Reproduce nine curated rows, run searches, link all guides and examples",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 60,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": "Codex",
+    "status": "MERGED",
+    "evidence": "Local index synchronized and searched. Linux CI and Git consumer passed.",
+    "pr": "https://github.com/Anchen-AI4Math/ResearchMath/pull/6",
+    "commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/4d6075a765f4c8a2e08dd776c74c3354e690d9e4",
+    "run": "https://github.com/Anchen-AI4Math/ResearchMath/actions/runs/49077622238",
+    "merge_commit": "https://github.com/Anchen-AI4Math/ResearchMath/commit/6d74bba6c4b840f80b1bf380445f4aad567fcb6d"
+  },
+  {
+    "id": "A1",
+    "goal": "Lift label preservation to membership iff for both sets",
+    "depends": [
+      "P0-A"
+    ],
+    "branch": "next/joint-membership",
+    "scope": [
+      "ResearchMath/Combinatorics/Counting/Membership.lean",
+      "Tests/Membership.lean"
+    ],
+    "input": "Joint.label and Joint.relabel",
+    "accept": "Both iff statements for one equivalence and an empty-domain test",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 25,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": null,
+    "status": "TODO",
+    "evidence": "Not run",
+    "pr": null,
+    "commit": null,
+    "run": null
+  },
+  {
+    "id": "B1",
+    "goal": "Prove infeasibility for a two-item resource allocation with rational weights",
+    "depends": [
+      "P0-B"
+    ],
+    "branch": "next/rational-budget",
+    "scope": [
+      "Examples/Budget.lean",
+      "Tests/Budget.lean"
+    ],
+    "input": "Separation.check_sound, scripts/weights.py",
+    "accept": "Lean proof for a two-variable instance and rejection of a one-entry perturbation",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 25,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": null,
+    "status": "TODO",
+    "evidence": "Not run",
+    "pr": null,
+    "commit": null,
+    "run": null
+  },
+  {
+    "id": "C1",
+    "goal": "Verify an interval split without enumerating points",
+    "depends": [
+      "P0-C"
+    ],
+    "branch": "next/interval-cover",
+    "scope": [
+      "ResearchMath/Computational/FiniteSearch/Interval.lean",
+      "Tests/Interval.lean"
+    ],
+    "input": "Search.Rules and Nat inequalities",
+    "accept": "Prove covers and excludes, reject a gap, accept an overlapping cover",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 25,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": null,
+    "status": "TODO",
+    "evidence": "Not run",
+    "pr": null,
+    "commit": null,
+    "run": null
+  },
+  {
+    "id": "D1",
+    "goal": "Test the four search modes and stale metadata rejection",
+    "depends": [
+      "M3-M4"
+    ],
+    "branch": "next/index-tests",
+    "scope": [
+      "scripts/test_index.py"
+    ],
+    "input": "scripts/index.py and theorems.jsonl",
+    "accept": "Offline tests with isolated fixtures, no live index writes",
+    "budget": {
+      "threads": 2,
+      "wall_minutes": 25,
+      "model_calls": 0,
+      "attempts": 2
+    },
+    "owner": null,
+    "status": "TODO",
+    "evidence": "Not run",
+    "pr": null,
+    "commit": null,
+    "run": null
+  }
+]
