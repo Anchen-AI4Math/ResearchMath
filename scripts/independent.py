@@ -10,9 +10,10 @@ out = Path("logs/export.jsonl")
 with out.open("wb") as f:
     subprocess.run([str(bin_dir / "leanexport"), "ResearchMath", "--", *(names or ["Nat.add_zero"])],
                    stdout=f, check=True)
+subprocess.run([str(bin_dir / "leanchecker"), "--from-export", str(out)], check=True)
 config = Path("logs/nanoda.json")
 config.write_text(json.dumps(dict(export_file_path=str(out),
     permitted_axioms=["propext","Classical.choice","Quot.sound"],
     unpermitted_axiom_hard_error=True, nat_extension=True, string_extension=True,
-    print_success_message=True)))
+    pp_declars=[], print_success_message=True)))
 subprocess.run([str(bin_dir / "nanoda_bin"), str(config)], check=True)
