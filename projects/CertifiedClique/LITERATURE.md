@@ -1,0 +1,9 @@
+# Prior work and boundary · 2026-12-15
+
+Screened titles and available abstracts via Undermind for branching, cached bounds, optimal tables, certifying solvers and recent maximum clique papers. These are leads for full-text review. No priority or global speed record is established.
+
+* [Tomita et al., MCS (2013)](https://doi.org/10.1587/TRANSINF.E96.D.1286) and [San Segundo et al., bit parallel search (2011)](https://doi.org/10.1016/j.cor.2010.07.019) motivate the greedy coloring and bitset baseline. This pilot omits recoloring and does not reproduce either solver.
+* [Östergård (2002)](https://doi.org/10.1016/S0166-218X%2801%2900290-6) and [Corrêa et al., Russian dolls (2014)](https://doi.org/10.48550/arXiv.1407.1209) already exploit subproblem structure. [Reusing the Same Coloring (2015)](https://doi.org/10.1007/978-3-319-19084-6_27) reuses parent colors. [Shimizu et al. (2017)](https://doi.org/10.1016/j.dam.2017.01.026) tabulate small weighted subgraphs in advance. Our measured variant looks up bounds on arbitrary completed DFS masks online. Generic bound reuse has extensive prior art.
+* [Gocht et al. (2020)](https://doi.org/10.1007/978-3-030-58475-7_20) already give certifying clique solvers via pseudo-Boolean reasoning. A valid lower-bound witness alone cannot certify optimality.
+* [Vandierendonck (2025)](https://doi.org/10.1109/IPDPS64566.2025.00025) studies work avoidance, filtering and early exits. [Krpan and Povh (2026 preprint)](https://doi.org/10.48550/arXiv.2607.11726) strengthen bounds with core and truss reductions, reporting an upper bound of 73 on C500.9. [HP-MC (2026)](https://doi.org/10.1109/CLUSTER68337.2026.00037) targets large sparse graphs. Their regimes and objectives differ.
+* [PMC public implementation](https://github.com/ryanrossi/pmc) is a candidate external comparator. No third-party code or benchmark was imported or run.
