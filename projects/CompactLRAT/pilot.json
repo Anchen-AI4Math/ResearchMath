@@ -1,0 +1,447 @@
+{
+  "python": "3.14.7",
+  "solver": "2.1.2",
+  "trimmer": "0.2.1-rc3",
+  "lean": "Lean (version 4.36.0, x86_64-w64-windows-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lifetimes": 600,
+  "runs": [
+    {
+      "name": "php5",
+      "initial": 81,
+      "cnf_sha256": "7e5d017392eaa29f07649ef4d2383bd8472e0979a3c17c46e48c7f9442fe9610",
+      "raw": {
+        "sha256": "7ffc4374078a3d795e2200cb8488ca332bd3f81077e9cff08bf63ee8b96b746c",
+        "lf_bytes": 9615,
+        "additions": 156,
+        "hints": 2042,
+        "deletions": 37,
+        "peak": 158
+      },
+      "trim": {
+        "sha256": "498a9c7a0832d6c64041b12652d96f1eb768f1d077890812f81bd6f15e425016",
+        "lf_bytes": 9621,
+        "additions": 138,
+        "hints": 1860,
+        "deletions": 88,
+        "peak": 88
+      },
+      "batch": {
+        "sha256": "e2dbaa25cdc644af9827ff3e9a4d17d10a85215499b24c81ba63f31799fb3c81",
+        "lf_bytes": 8918,
+        "additions": 138,
+        "hints": 1860,
+        "deletions": 20,
+        "peak": 88
+      },
+      "wall_ms": {
+        "raw": [
+          22.236,
+          15.558,
+          27.991,
+          23.971,
+          26.359
+        ],
+        "trim": [
+          22.629,
+          29.694,
+          19.754,
+          20.824,
+          25.603
+        ],
+        "batch": [
+          18.939,
+          21.708,
+          23.6,
+          23.915,
+          39.463
+        ],
+        "baseline": [
+          42.12,
+          49.058,
+          32.52,
+          50.941,
+          43.619
+        ],
+        "candidate": [
+          41.249,
+          40.112,
+          40.394,
+          59.6,
+          45.966
+        ]
+      },
+      "median_ms": {
+        "raw": 23.971,
+        "trim": 22.629,
+        "batch": 23.6,
+        "baseline": 43.619,
+        "candidate": 41.249
+      }
+    },
+    {
+      "name": "php6",
+      "initial": 133,
+      "cnf_sha256": "025c015d04a706c3f6c2156a9513958ba8ef62a6fbf613109d6efd0c858fbe02",
+      "raw": {
+        "sha256": "efc09721be65212eb4ec56fcb9b3e5afca54fc08ec122e9ca8194001f90b55b0",
+        "lf_bytes": 91338,
+        "additions": 1099,
+        "hints": 16729,
+        "deletions": 327,
+        "peak": 413
+      },
+      "trim": {
+        "sha256": "287d82eb220333db772bbc3de0a562684c331265e27c4127112c1d84b448e58a",
+        "lf_bytes": 88315,
+        "additions": 1015,
+        "hints": 15721,
+        "deletions": 553,
+        "peak": 162
+      },
+      "batch": {
+        "sha256": "14a285287ddca703fc42ac98242fa6a320954d94d18aed63fe256cd1348daf90",
+        "lf_bytes": 83752,
+        "additions": 1015,
+        "hints": 15721,
+        "deletions": 71,
+        "peak": 162
+      },
+      "wall_ms": {
+        "raw": [
+          19.212,
+          19.794,
+          27.68,
+          28.096,
+          27.361
+        ],
+        "trim": [
+          17.782,
+          23.087,
+          26.076,
+          26.932,
+          29.108
+        ],
+        "batch": [
+          19.413,
+          16.934,
+          25.381,
+          27.994,
+          26.236
+        ],
+        "baseline": [
+          42.832,
+          55.429,
+          43.621,
+          56.072,
+          57.145
+        ],
+        "candidate": [
+          51.882,
+          53.685,
+          57.201,
+          61.623,
+          70.183
+        ]
+      },
+      "median_ms": {
+        "raw": 27.361,
+        "trim": 26.076,
+        "batch": 25.381,
+        "baseline": 55.429,
+        "candidate": 57.201
+      }
+    },
+    {
+      "name": "php7",
+      "initial": 204,
+      "cnf_sha256": "9d3cf44ea2c5ff0475e8ace839471cd56afbe7f08c421d4a9539c0e32ac8cc1e",
+      "raw": {
+        "sha256": "6688081e2656e3050ccfa0cf34bf76306f6827b5f6ca465428ffb178e6eae62a",
+        "lf_bytes": 795584,
+        "additions": 7474,
+        "hints": 123200,
+        "deletions": 2391,
+        "peak": 1870
+      },
+      "trim": {
+        "sha256": "5e2b30e8f28ee054d62c12deb9d07847bab6981b6ff2c5a1a005198b33441810",
+        "lf_bytes": 752645,
+        "additions": 6852,
+        "hints": 114163,
+        "deletions": 3600,
+        "peak": 387
+      },
+      "batch": {
+        "sha256": "da3610c260bccfd3daf89fdd46a724c08d7f2157c9926b41a1b448cd6772de3e",
+        "lf_bytes": 721188,
+        "additions": 6852,
+        "hints": 114163,
+        "deletions": 85,
+        "peak": 387
+      },
+      "wall_ms": {
+        "raw": [
+          33.382,
+          31.215,
+          30.081,
+          34.11,
+          29.856
+        ],
+        "trim": [
+          34.266,
+          30.863,
+          33.819,
+          35.395,
+          29.226
+        ],
+        "batch": [
+          35.119,
+          32.044,
+          37.392,
+          33.365,
+          30.253
+        ],
+        "baseline": [
+          65.553,
+          73.484,
+          65.308,
+          70.091,
+          73.245
+        ],
+        "candidate": [
+          156.184,
+          131.927,
+          137.845,
+          163.89,
+          132.499
+        ]
+      },
+      "median_ms": {
+        "raw": 31.215,
+        "trim": 33.819,
+        "batch": 33.365,
+        "baseline": 70.091,
+        "candidate": 137.845
+      }
+    },
+    {
+      "name": "r33",
+      "initial": 40,
+      "cnf_sha256": "14ce3824a2a1e9fbfc0668a8fd8ae6be53fc864f4a96a56841413d4dad4c05ef",
+      "raw": {
+        "sha256": "431433f237fd947267de5ffad055e0443b4209cddbeb5c461371d8670115ca1f",
+        "lf_bytes": 699,
+        "additions": 25,
+        "hints": 119,
+        "deletions": 4,
+        "peak": 61
+      },
+      "trim": {
+        "sha256": "72e0e0bbb12bea40a73b4c9126a1365681ab23c59f4921e2f939bbd37432f067",
+        "lf_bytes": 987,
+        "additions": 24,
+        "hints": 116,
+        "deletions": 24,
+        "peak": 41
+      },
+      "batch": {
+        "sha256": "5c21ba1eb348e8a0d72893cf76a3faf863761113a665e9edb061f24cce20bb35",
+        "lf_bytes": 740,
+        "additions": 24,
+        "hints": 116,
+        "deletions": 5,
+        "peak": 41
+      },
+      "wall_ms": {
+        "raw": [
+          27.086,
+          27.006,
+          24.105,
+          23.672,
+          19.625
+        ],
+        "trim": [
+          27.669,
+          42.758,
+          23.295,
+          20.299,
+          35.086
+        ],
+        "batch": [
+          28.381,
+          23.526,
+          23.129,
+          26.274,
+          26.179
+        ],
+        "baseline": [
+          69.459,
+          53.568,
+          54.322,
+          45.224,
+          52.53
+        ],
+        "candidate": [
+          49.709,
+          56.593,
+          54.32,
+          51.768,
+          50.639
+        ]
+      },
+      "median_ms": {
+        "raw": 24.105,
+        "trim": 27.669,
+        "batch": 26.179,
+        "baseline": 53.568,
+        "candidate": 51.768
+      }
+    },
+    {
+      "name": "add16",
+      "initial": 895,
+      "cnf_sha256": "452dc9e7cae0b91a9bbab034b824b87d0028e7b9966cc5d7c8bb8c7051f51b4d",
+      "raw": {
+        "sha256": "d79a874c956ca4d3f5d0e7026dade7c097c512dddadbb1db4c85b45d109d1f7f",
+        "lf_bytes": 22939,
+        "additions": 353,
+        "hints": 3842,
+        "deletions": 31,
+        "peak": 1210
+      },
+      "trim": {
+        "sha256": "f70fe797ed9247fea07f34e0d455801f7acabb0b7bea37dc7c76d6556f1bd00d",
+        "lf_bytes": 27472,
+        "additions": 296,
+        "hints": 3546,
+        "deletions": 265,
+        "peak": 895
+      },
+      "batch": {
+        "sha256": "f1e57a98456a492aeb94f76bdb35dadfda60e0e9cdf14f4e56301eca19c051de",
+        "lf_bytes": 21627,
+        "additions": 296,
+        "hints": 3546,
+        "deletions": 2,
+        "peak": 895
+      },
+      "wall_ms": {
+        "raw": [
+          21.07,
+          30.676,
+          35.199,
+          25.977,
+          24.206
+        ],
+        "trim": [
+          23.807,
+          24.35,
+          25.227,
+          23.282,
+          26.225
+        ],
+        "batch": [
+          21.198,
+          24.109,
+          26.58,
+          39.793,
+          25.272
+        ],
+        "baseline": [
+          49.214,
+          56.928,
+          63.629,
+          51.047,
+          54.449
+        ],
+        "candidate": [
+          49.451,
+          61.663,
+          63.737,
+          60.25,
+          59.349
+        ]
+      },
+      "median_ms": {
+        "raw": 25.977,
+        "trim": 24.35,
+        "batch": 25.272,
+        "baseline": 54.449,
+        "candidate": 60.25
+      }
+    },
+    {
+      "name": "prime65537",
+      "initial": 6220,
+      "cnf_sha256": "1c80db379fb75f7e0f90058415aea24db2a1b7c729e00947a427671bd13836f2",
+      "raw": {
+        "sha256": "2efefef0a8fc4e8477a1ff7cc7972a07b5af01802c077f6d0cc75293cbc04fc1",
+        "lf_bytes": 1611565,
+        "additions": 3491,
+        "hints": 308407,
+        "deletions": 501,
+        "peak": 6905
+      },
+      "trim": {
+        "sha256": "1c61e45b80387f519fdbbf7a9f9411cf9272016faf3d96fe778cd8bb3620d1a0",
+        "lf_bytes": 1449392,
+        "additions": 2759,
+        "hints": 272309,
+        "deletions": 2362,
+        "peak": 6220
+      },
+      "batch": {
+        "sha256": "7154cfb42027015cd2568d15c731340d5af9752acc06f305e4ae22db543831ae",
+        "lf_bytes": 1398849,
+        "additions": 2759,
+        "hints": 272309,
+        "deletions": 2,
+        "peak": 6220
+      },
+      "wall_ms": {
+        "raw": [
+          47.816,
+          35.16,
+          40.569,
+          44.823,
+          45.649
+        ],
+        "trim": [
+          41.453,
+          38.784,
+          36.497,
+          60.837,
+          42.571
+        ],
+        "batch": [
+          43.519,
+          40.358,
+          29.189,
+          43.357,
+          54.099
+        ],
+        "baseline": [
+          96.598,
+          95.891,
+          93.05,
+          113.846,
+          84.68
+        ],
+        "candidate": [
+          215.481,
+          174.332,
+          172.226,
+          187.173,
+          178.172
+        ]
+      },
+      "median_ms": {
+        "raw": 44.823,
+        "trim": 41.453,
+        "batch": 43.357,
+        "baseline": 95.891,
+        "candidate": 178.172
+      }
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+.local/
+*.cnf
+*.lrat
+*.exe
