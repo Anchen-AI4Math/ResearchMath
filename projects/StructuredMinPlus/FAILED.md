@@ -1,0 +1,30 @@
+# Failed simplifications and counterexamples
+
+* **Downward formula used for upward edits.** Take both arrays $(0,1,0)$,
+  both completions zero and the middle position marked. At output 1 the
+  exact minimum is 1. Replacing either input by its completion yields 0.
+  Minimizing these answers with the marked-marked contribution cannot fix it.
+* **Discard an obstructed pivot.** Let the completions be $(0,1,4)$ on
+  both sides and raise $A_1$ to 100. On output 2 the unique completed
+  minimizer uses $(1,1)$. The true optimum 4 uses $(0,2)$ or $(2,0)$.
+  Skipping this diagonal's clean contribution loses the answer.
+* **Assume ordinary row minima stay monotone through holes.** Use sparse
+  columns $x=0,1$ with costs 0 and 1, and a length-three zero profile
+  with position 1 excluded. At $t=1$ only column 1 remains. At $t=2$
+  only column 0 remains. Direct SMAWK on the masked matrix is unjustified.
+* **Remove just the middle of each violating triple.** In an otherwise
+  zero sequence ending in $-1$, appending the last point can cause the
+  deletion of every interior zero. One edit suffices. Removing disjoint
+  triples avoids this loss.
+* **Use unit-spaced slopes after deleting points.** Samples at indices
+  $(0,1,3)$ with values $(0,2,5)$ have increasing raw differences 2, 3
+  yet decreasing slopes 2, 1.5. They have no convex completion.
+* **Equate vertical error with edit count.** Alternating zeros and ones
+  have vertical error at most 1 over the flat profile. Disjoint $(0,1,0)$
+  triples force linearly many edits. Conversely a single isolated spike
+  of height $H$ among zeros requires vertical error at least $H$ above
+  any convex lower bound, by the neighboring zeros.
+
+These examples rule out shortcuts. They do not refute the original
+research question. No running-time advantage in wall-clock units has
+been measured against an optimized library.
