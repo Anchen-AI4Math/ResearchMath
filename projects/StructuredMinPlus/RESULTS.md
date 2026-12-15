@@ -7,14 +7,17 @@ review and a priority search are pending. No Lean or publication claim.
 
 For finite nonempty sequences $A,B$ of lengths $n,m$, set $N=n+m$.
 Let $a,b$ be their respective minimum numbers of coordinate changes to
-finite convex sequences. A sequence is convex if its first differences are
+finite convex sequences over the reals. Rational completions suffice for
+integer inputs. A sequence is convex if its first differences are
 nondecreasing. Changes may have either sign, and indices retain their original
 coordinates. Put $K=a+b$.
 
 **Claim 1.** All $N-1$ values $C_t=\min_{i+j=t}(A_i+B_j)$ can be computed
 deterministically in $O(N+K^2)$ time and $O(N+ab)$ space, without supplied edit
 sets. A second algorithm gives $O(N+ab\log(2+K))$ time. Choose the faster
-bound by the computed edit counts. The first algorithm is implemented here.
+bound using the computed mask sizes $u,v$ below. They approximate $a,b$
+within a factor of three, so either expression changes by at most a constant
+factor. This procedure does not recover an optimal edit set. The first algorithm is implemented here.
 
 Time counts unit-cost arithmetic, comparisons and word indexing. For polynomially
 bounded integer inputs, each rational used for a slope or completion is computed
