@@ -1,0 +1,27 @@
+# Prior art and limits of the search
+
+Targeted title and abstract review on 2026-12-15. Preprint bounds below are
+the authors' statements. Coverage and priority remain open.
+
+- [Wang, Wang and Wu, 2010](https://www.semanticscholar.org/paper/f9b86019c4b9e279cac9e3a79b10e2e1288c91de)
+  cover subset sum using bitsets (bibliographic lead only).
+- [Lemire, Kaser and Aouiche](https://doi.org/10.1016/j.datak.2009.08.006)
+  discuss word-aligned hybrid compression and Boolean operations.
+  [Lemire, Ssi-Yan-Kai and Kaser](https://doi.org/10.1002/spe.2402)
+  combine arrays, bitmaps and run containers. See the [CRoaring implementation](https://github.com/RoaringBitmap/CRoaring).
+  Both sharply limit the novelty of a bitmap-plus-runs design. Check unaligned
+  shift, range clipping and approximation against arbitrary covers in full text.
+- [Saleh and Seddighin](https://arxiv.org/abs/2209.04936) study insertions and
+  membership queries. That interface permits avoiding materialized scans.
+- [Bringmann, Fischer and Nakos](https://arxiv.org/abs/2410.21942) give a
+  soft-O(s√n) output-sensitive result for s final sums.
+  [Vaughn](https://arxiv.org/abs/2609.37449) reports expected soft-O(n+s√n)
+  in fixed dimension. Our sum of prefix cover sizes can be Θ(ns), so there
+  is no uniform improvement on those static bounds.
+- [Jin and Mao](https://arxiv.org/abs/2610.20742) report deterministic
+  O(n+Δ^(1+o(1))) time to find a subset for a target, with Δ the largest
+  item. Exposing all prefix sets is a different output requirement.
+
+The precise question left for priority review is whether compressed shift-OR
+has already been analyzed against an independent optimal mixed cover per
+prefix. No absence claim follows from these searches.
