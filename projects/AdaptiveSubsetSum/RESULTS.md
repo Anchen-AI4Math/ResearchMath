@@ -17,7 +17,7 @@ transition out of Sᵢ, O(1 + Σᵢ₌₀ⁿ⁻¹ K(Sᵢ)) work overall and O(ma
 working storage. Use a word RAM with w-bit Boolean operations, shifts,
 comparison and addition in constant time. Allow constant-time quotient and
 remainder by w or take w a power of two. T, input coordinates and intermediate
-indices fit a constant number of words. Skip weights above T before arithmetic.
+indices fit a constant number of words. Assume the workspace is addressable. Store endpoints as word/offset pairs and update them by quotient, remainder and carry. Skip weights above T before arithmetic.
 This is a scan bound against representation sizes. An arbitrary implementation
 can avoid even reading unchanged portions.
 

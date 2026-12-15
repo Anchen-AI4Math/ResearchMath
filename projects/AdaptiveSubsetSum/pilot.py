@@ -56,7 +56,7 @@ def mixed(state, item, cap, w):
     result, live = [], [0, 0]
     prev = 0
     full = (1 << w) - 1
-    for x, changes in groupby(merge(*streams), lambda t: t[0]):
+    for x, changes in groupby(merge(*streams, key=lambda t: t[0]), lambda t: t[0]):
         bits = live[0] | live[1]
         if bits and x > prev:
             if bits == full and result and result[-1][1:] == (prev, full):

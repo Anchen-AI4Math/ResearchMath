@@ -3,7 +3,12 @@
 Local CPython 3.14.7, Windows x64, Intel i7-13650HX. Standard library only.
 Base 916c9042a63d5314bacc5c42ed8c170d3aef6669. All inputs generated in
 [pilot.py](pilot.py). Python's RNG seeds are 47 for tests and 71 for benchmarks.
-Use this directory and the script revision accompanying [bench.csv](bench.csv).
+Run from this directory. The original [bench.csv](bench.csv) and timings below
+use [b1078c7](https://github.com/Anchen-AI4Math/ResearchMath/commit/b1078c7cb5c99136b528f8ffca5bcabf939e22f2).
+During review we made the merge key explicitly the event position. Equal-position
+masks need not arrive in numeric order. The sweep groups all ties before
+emitting a word. [Review rerun](review.csv) records the revised implementation
+with the same inputs, timing protocol and full prefix checks.
 
 ```sh
 python pilot.py

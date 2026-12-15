@@ -25,3 +25,17 @@ the authors' statements. Coverage and priority remain open.
 The precise question left for priority review is whether compressed shift-OR
 has already been analyzed against an independent optimal mixed cover per
 prefix. No absence claim follows from these searches.
+
+## Review risk · aligned compression
+
+Consider an idealized WAH-style encoding with w−1 payload bits per literal,
+a fill tag, the repeated bit and w−2 count bits per fill. For w ≥ 4 and
+T < 2^w, each run length fits O(1) fill records. A mask occupying at most
+w consecutive bits touches at most three payload words. A single interval
+needs at most two boundary literals and one full run. The same disjoint
+charging proof as in RESULTS bounds the nonzero pieces by 3K. Even inserting
+one zero fill in each gap costs O(K+1). Thus an asymptotic **size** guarantee
+alone is already immediate for this familiar representation. Priority review
+should test the end-to-end unaligned update statement, including the case
+where machine width differs from payload width. This observation is about
+the encoding, with no assertion about a specific implementation's runtime.
