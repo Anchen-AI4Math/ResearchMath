@@ -204,3 +204,8 @@ convex-block bound on separated spikes, as detailed in [literature](LITERATURE.m
 No general knapsack improvement follows without an edit bound on the
 actual DP profiles. [Tests](PROGRESS.md) exercise the implementation of
 the first algorithm, not the conditional assumption or literature priority.
+
+## Repeated merging
+
+[One edit can lead to a linear number of necessary output edits](COMPOSITION.md),
+even for two multiple-choice profit profiles. This limits the single-step result.

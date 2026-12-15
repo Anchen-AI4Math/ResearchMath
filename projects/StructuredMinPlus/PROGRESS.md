@@ -34,3 +34,12 @@ The original target and its decision tests are in [HYPOTHESES](HYPOTHESES.md).
   are paper arguments only. A trusted baseline for value correctness
   does not establish a timing improvement. See [failures](FAILED.md)
   and [next tasks](NEXT.md).
+
+## Composition review
+
+The [non-closure proof](COMPOSITION.md) shows that one downward edit can
+generate a linear edit count after a multiple-choice knapsack merge.
+The coordinator ran `python -B composition.py` in this directory on the same
+Windows and Python setup. All 32 generated profiles and 528 disjoint witness
+triples passed in 0.479 s, exit 0. This is an obstruction to a local invariant.
+The complexity of an entire merge tree remains open.

@@ -28,3 +28,7 @@
 These examples rule out shortcuts. They do not refute the original
 research question. No running-time advantage in wall-clock units has
 been measured against an optimized library.
+
+* **Small edit counts persist through a merge.** A single dent against
+  an absolute-value kernel defeats this inference. See the
+  [proof and capacity example](COMPOSITION.md).
