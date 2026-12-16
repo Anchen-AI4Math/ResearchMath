@@ -1,6 +1,8 @@
 # M0 负责人复核记录 · 2026-12-15
 
-[回到研究看板](../RESEARCH_BOARD.md) · [固定版本清单](studies.json)
+[回到研究看板](../RESEARCH_BOARD.md) · [首轮固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/023879476aa6d0ed0268e2c5651fb37fd714a9e7/shared/studies.json)
+
+> **12 月 16 日勘误**　下文是首轮历史记录。一般整数 Min-Plus 卷积已有确定性真次二次算法。撤回第 4 点提到的条件下界，仅保留参数归约。请以[第二轮评审](ROUND2.md)及其固定版本为准。
 
 首轮建议给 C 一次完整的查重和证明复核，给 B 一次有明确停止条件的查重，给 F 一次机器费用验证。A、D、E 的原始性能假设暂缓。若 C 已被直接覆盖，优先检查非平衡参数界是否仍有空间。没有项目达到 L3。
 

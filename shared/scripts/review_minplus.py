@@ -12,6 +12,7 @@ src = Path(sys.argv[1]) if len(sys.argv) == 2 else (
     Path(__file__).resolve().parents[2] / "projects" / "StructuredMinPlus")
 sys.path.insert(0, str(src.resolve()))
 from convolution import mixed, solve
+import product_bound
 
 
 def smawk(rows, cols, cost):
@@ -103,7 +104,8 @@ def check_mixed(a, g, x, y):
     b = [v if j not in y else -(10**18) for j, v in enumerate(g)]
     mixed(a, b, x, sorted(y), g, actual)
     alt, count = alternate(a, g, x, y)
-    if not want == actual == alt:
+    local = product_bound.mixed(a, g, x, sorted(y))
+    if not want == actual == alt == local:
         raise AssertionError((a, g, x, y, want, actual, alt))
     return count
 
@@ -121,6 +123,59 @@ def encode(a, bound, upward):
         if out[i] + out[i+2] >= 2*out[i+1]:
             raise AssertionError("lost witness triple")
     return out, (base, [i for i in range(length) if out[i] != base[i]])
+
+
+def skew_family():
+    """Opposite signs. Every one of the K*d distinct sums blocks its winner.
+
+    See shared/ROUND2.md. Check the full output by a closed formula and
+    the smaller instances independently by quadratic enumeration.
+    """
+    total, active = 0, 0
+    for d in range(1, 9):
+        k = 2**d
+        step = 4*d
+        n = k*step
+        x = [1+i*step for i in range(k)]
+        y = [1+4*j for j in range(d)]
+        f = [0]*n
+        a, b = f.copy(), f.copy()
+        for i, p in enumerate(x):
+            a[p] = -1-i
+            if not a[p]+a[p+2] < 2*a[p+1]:
+                raise AssertionError("missing dent witness")
+        for p in y:
+            b[p] = k+1
+            if not b[p-1]+b[p+1] < 2*b[p]:
+                raise AssertionError("missing spike witness")
+        full = product_bound.solve(a, b)
+        tagged = product_bound.solve(a, b, (f, x), (f, y))
+        partial = product_bound.mixed(a, f, x, y)
+        opt = smawk(range(2*n-1), range(k),
+                    lambda t, i: a[x[i]]+(8*(k+1)+1)*max(0, x[i]-t, t-x[i]-n+1))
+        masked = set(y)
+        count = 0
+        for t in range(2*n-1):
+            i = min(k-1, (t-1)//step)
+            if i < 0 or t-x[i] >= n:
+                i = -1
+            elif t-x[i] in masked:
+                if opt[t] != i:
+                    raise AssertionError("wrong complete winner")
+                count += 1
+                i -= 1
+            want = -i-1
+            if n <= 256:
+                exact = min(a[z]+b[t-z] for z in range(max(0, t-n+1), min(t+1, n)))
+                if exact != want:
+                    raise AssertionError("closed form")
+            if full[t] != want or tagged[t] != want or partial[t] != (want if i >= 0 else inf):
+                raise AssertionError((d, t, want, full[t], tagged[t], partial[t]))
+        if count != k*d:
+            raise AssertionError("missing blocked winners")
+        active += count
+        total += 2*n-1
+    print(f"skew_families=8 max_length={n} outputs={total} blocked={active}")
 
 
 def main():
@@ -155,6 +210,7 @@ def main():
                     raise AssertionError("padding failed")
                 padded += 1
     print(f"mixed={cases} obstructed_rows={obstructed} padding={padded}")
+    skew_family()
     print(f"elapsed={perf_counter()-start:.3f}s")
 
 
