@@ -2,7 +2,9 @@
 
 **16 December update.** [The product bound](PRODUCT.md) improves the two
 first-round upper bounds to deterministic $O(N+ab)$ time and $O(N)$ space
-and gives an exponent barrier for unequal edit counts under MinConv.
+and extends the padding reduction to unequal edit counts. **Correction.**
+The [integer MinConv hardness premise has been refuted](LITERATURE.md).
+We withdraw Claim 2 as a lower bound.
 See the [comparison with previous work](PRIORITY.md) and [replay](PROGRESS.md).
 Originality remains open. No Lean or publication claim.
 
@@ -170,7 +172,7 @@ parents are not wholly contained. Compute them by rounding each endpoint
 to aligned full blocks of that depth in constant time. This argument uses
 the classical linear-time SMAWK theorem. This alternative is paper only.
 
-## Signs and a conditional barrier
+## Signs and a padding reduction
 
 If all changes from supplied $F,G$ are downward, the answer is the minimum
 of $A\star G$, $F\star B$ and the marked-marked enumeration, where $\star$
@@ -178,11 +180,11 @@ denotes min-plus convolution. Each term bounds the answer from above and
 at least one attains it. The first two costs are linear by SMAWK, giving
 $O(N+uv)$ directly. Upward edits invalidate this shortcut.
 
-**Claim 2 (conditional).** Under the hypothesis that general min-plus
-convolution of polynomially bounded integers has no truly subquadratic
-algorithm, for fixed rational $1<d<2$ and any $\epsilon>0$ there is no
-$O(N+K^{2-\epsilon})$ algorithm even on a family with $N=\Theta(K^d)$,
-including when given valid masks of size $\Theta(K)$ with just one sign.
+**Claim 2 (corrected to a transfer).** For fixed rational $1<d<2$
+and $0<\epsilon<1$, an $O(N+K^{2-\epsilon})$ algorithm on the following
+instances with $N=\Theta(K^d)$ gives a general integer MinConv algorithm
+running in $O(h^d+h^{2-\epsilon})$. The masks are supplied, of size
+$\Theta(K)$ with changes of just one sign.
 
 Indeed, start with two length-$h$ sequences in $[-U,U]$, $U\ge1$. Pad
 both to length $L=\lceil h^d\rceil+6h$. For downward edits use the constant
@@ -199,8 +201,7 @@ each triple, add $(0,1,0)$ for upward edits or $(-1,0,-1)$ for downward
 edits. These coordinates cannot affect the requested outputs. Each triple
 forces an edit, and at most $3h$ edits per array suffice. Thus $K=\Theta(h)$.
 The proposed time including padding would be truly subquadratic in $h$,
-a contradiction under the hypothesis. This is an exponent barrier for
-this parameter regime only.
+consistent with [the known algorithms](LITERATURE.md).
 
 ## Scope
 
@@ -209,7 +210,7 @@ opposite array for balanced $1\ll K\ll N$. It also beats the contiguous
 convex-block bound on separated spikes, as detailed in [literature](LITERATURE.md).
 No general knapsack improvement follows without an edit bound on the
 actual DP profiles. [Tests](PROGRESS.md) exercise the implementation of
-the first algorithm, not the conditional assumption or literature priority.
+the first algorithm. They cannot certify literature priority.
 
 ## Repeated merging
 

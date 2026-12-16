@@ -43,3 +43,13 @@ been measured against an optimized library.
   The [prior-art audit](PRIORITY.md) traces this machinery to existing
   Monge query structures. Applying their build bound globally can still
   leave a polylogarithmic overhead on highly unequal edit counts.
+
+## Correction · MinConv hypothesis withdrawn
+
+We initially checked specialized near-convex algorithms without rechecking
+the general hardness premise against recent distance products. That premise
+fails even for deterministic algorithms on polynomially bounded integers.
+See [the primary results and reduction](LITERATURE.md). The padding and
+its tests remain useful as a parameter transfer only. No optimality or
+conditional hardness result is claimed. Arithmetic tensor geometry cannot
+replace that premise by changing the cost model. See [TENSOR.md](TENSOR.md).

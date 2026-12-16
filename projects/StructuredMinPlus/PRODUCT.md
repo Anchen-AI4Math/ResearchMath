@@ -209,17 +209,21 @@ When processing supplied masks of sizes $u,v$ directly, the cost is
 $O(N+uv)$. Redundant masks can be arbitrarily larger than the minimum.
 To retain the stated edit guarantee, infer masks from the arrays.
 
-## 3. Exponent barrier with unequal edit counts
+## 3. Unequal-parameter transfer only
 
-**Conditional proposition.** Assume no deterministic truly subquadratic
-algorithm for general min-plus convolution of length-$h$ polynomially
-bounded integers in the same word model. Fix rational exponents
-$0<\theta\le1$ and $1\le\delta<1+\theta$. Even on families with
-$a=\Theta(h)$, $b=\Theta(h^\theta)$ and $N=\Theta(h^\delta)$, no
-deterministic algorithm runs in $O(N+(ab)^{1-\epsilon})$ for any fixed
-$0<\epsilon<1$. The statement still holds if supplied valid masks have
-these orders and both arrays differ from their supplied completions only
-upwards, or both only downwards.
+**Correction, 16 December.** We withdraw the lower-bound interpretation
+in the earlier draft. We missed deterministic truly subquadratic integer
+MinConv algorithms. The upper bound in Sections 1–2 is unaffected.
+See [the general competitor](LITERATURE.md) and [audit](FAILED.md).
+
+**Reduction.** Fix rational exponents $0<\theta\le1$ and
+$1\le\delta<1+\theta$. Suppose an algorithm runs in
+$O(N+(ab)^{1-\epsilon})$, $0<\epsilon<1$, on instances with
+$a=\Theta(h)$, $b=\Theta(h^\theta)$ and $N=\Theta(h^\delta)$, even
+when restricted to either sign below and supplied the exhibited masks.
+It would compute general length-$h$ polynomially bounded integer
+min-plus convolution within the following time bound, including
+construction. This implication also applies if it needs no masks.
 
 Let the source inputs have length $h$ and values in $[-U,U]$, $U\ge1$.
 Cover the second input by length-$q=\lceil h^\theta\rceil$ blocks,
@@ -252,8 +256,18 @@ $$
 O\big(h^{1-\theta+\delta}+h^{2-\epsilon(1+\theta)}\big).
 $$
 
-Both exponents are strictly below two, contradicting the hypothesis.
-For $\delta\ge1+\theta$ the linear term already covers the product.
-The argument gives no unconditional quadratic lower bound or exclusion of
-subpolynomial improvements. The [earlier balanced reduction](RESULTS.md)
-and [failure of closure under repeated merges](COMPOSITION.md) remain valid.
+Both exponents are below two. This conclusion is already known to be
+possible, so the construction supplies no lower bound. Any proposed
+parameter improvement should be compared quantitatively against existing
+general algorithms. The [failure of closure under repeated merges](COMPOSITION.md)
+is independent of that comparison.
+
+## 4. Use the smaller applicable bound
+
+For polynomially bounded integer inputs one may choose between the
+algorithm above and the [general distance-product reduction](LITERATURE.md)
+after inferring the two masks. As one conservative example this gives
+$\widetilde O(\min\{N+ab,N^{1.9981716}\})$ using Saha–Ye. Choosing the
+general algorithm need not preserve our linear workspace guarantee.
+The structured result is especially relevant when $ab=O(N)$.
+For a different cost model, see [the tensor example](TENSOR.md).

@@ -63,8 +63,8 @@ inputs were needed for the tests.
 
 ## Product bound · 2026-12-16
 
-[PRODUCT.md](PRODUCT.md) now supplies an all-ratios argument and a conditional
-reduction. Two independent internal reads covered window edges, reverse
+[PRODUCT.md](PRODUCT.md) now supplies an all-ratios argument and an exponent
+transfer. Two independent internal reads covered window edges, reverse
 tie order and block accounting. A further pass checked the implementation
 and both signs in the reduction. External review and priority are pending.
 
@@ -87,3 +87,23 @@ matched a closed-form neighbor. The signed padding tests use $7h$ slots
 per side and every block size from 1 through $h$ for $1\le h\le14$.
 The exponent argument is mathematical. Timings and test counts do not
 prove the bound. The repository source policy check also passed.
+
+## General baseline and tensor check · 2026-12-16
+
+Correction to dcedac7. The earlier MinConv conjecture is refuted in
+the relevant model. [LITERATURE.md](LITERATURE.md) gives the reduction.
+The paper upper bound and its implementation are unchanged.
+
+Read OpenAI's public ATG source at d8a83e95f2784780115951f4e26343f0de305676
+and Theorem 1.1 in the 11 December PDF. [TENSOR.md](TENSOR.md) gives
+a restricted consequence with a proof using equal histograms. On the
+same Windows and Python setup `python -B check_tensor.py` exited 0 in
+0.154 s. It checked 71,203 pairs across 25 squared-norm examples,
+6,537 irregular-support pairs, 1,320 entries of projected integer lifts
+and 49,824 carry-free outputs. No external proof was recompiled.
+
+On the same setup `python -B check_transfer.py` exited 0 in 0.795 s.
+For 14,400 exhaustive ternary pairs and 250 random pairs (seed 20261216)
+it evaluated the distance products naively and compared every blocked
+answer with direct convolution. This tests indices, finite padding and
+recombination. It does not implement or verify the cited fast product.

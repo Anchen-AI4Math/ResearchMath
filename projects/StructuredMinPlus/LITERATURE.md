@@ -61,8 +61,8 @@ so neither parameter dominates.
   A point edit in a shifted matrix can affect an entire diagonal.
   Check these full texts and follow-on citations before assessing novelty.
 * [Cygan et al.](https://doi.org/10.1145/3293465) discuss the general
-  min-plus convolution hypothesis and equivalences. The conditional
-  padding argument here is separate from their equivalences.
+  historical min-plus convolution hypothesis and equivalences. See the
+  correction below before using any hardness argument.
 
 ## Second-round audit, 2026-12-16
 
@@ -72,3 +72,40 @@ The Gawrychowski–Mozes–Weimann papers and the Zhou, Hajiaghayi et al.
 and Chen preprints above have now been checked in full text at the cited
 locations. Chan remains an abstract-level comparison. The earlier survey
 above records the scope of the first pass.
+
+## Correction · general integer convolution is truly subquadratic
+
+The old MinConv hypothesis is no longer tenable in our word model.
+[Alman and Vassilevska Williams, v1, p. 10](https://arxiv.org/pdf/2610.06783v1#page=10)
+discuss the MinConv class explicitly. See also [Zhou, v1, Remark B.1,
+pp. 64–65](https://arxiv.org/pdf/2611.15792v1#page=64) for the direct
+distance-product route, giving exponent 1.99975 with the deterministic
+2.9995 product bound. [Saha and Ye, v1, Theorem 1.3,
+p. 3](https://arxiv.org/pdf/2610.20297v1#page=3) state deterministic
+$\widetilde O(s^{2.9963432})$ for $s$ by $s$ min-plus products with
+polynomially bounded integer entries. These are external results.
+We checked the statements and the following implication.
+
+For equal input length $h$, take $s=\lceil\sqrt h\rceil$ and use
+$L_{p,r}=A_{ps+r}$ for $0\le p,r<s$ and $R_{r,j}=B_{j-r}$ for
+$0\le j\le h+s-2$. Out-of-range entries are set to $4U+1$ when
+the actual inputs lie in $[-U,U]$, $U\ge1$. In the product, send
+entry $(p,j)$ to output $ps+j$ if in range, minimizing there.
+A valid pair $(ps+r,b)$ occurs at $j=b+r$. Pairs using any sentinel
+lose to all valid ones. Split $R$ by columns into $O(s)$ square
+products with padding. Apart from products this costs $O(h^{3/2})$.
+Thus product exponent $\gamma$ gives convolution exponent
+$(1+\gamma)/2$, or 1.9981716 for the Saha–Ye bound up to log factors.
+For unequal lengths pad the shorter input with sentinels and truncate
+outputs. This exhibits a sufficient competitor without asserting the
+current best exponent.
+
+Zhou's Lemma 3.6 and Appendix B also report 1.9601397040925 for
+witnessed convolution under Definition 3.4, including bit complexity
+and an error parameter. That route uses additional 3SUM results. It
+is unnecessary for rejecting the older premise. We have not audited
+the full dependency chain.
+
+The two-error result in [OpenAI's arithmetic tensor geometry](TENSOR.md)
+has a separate implication for ordinary convolution. It supplies no
+word-RAM hardness premise for these distance products.
