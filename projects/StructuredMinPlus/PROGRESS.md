@@ -60,3 +60,30 @@ profiles, 1,258 residue classes over all tested small step sizes, and direct
 quadratic verification of three complete convolutions. The finite checks
 are regressions for the paper argument. No Lean changes or external
 inputs were needed for the tests.
+
+## Product bound · 2026-12-16
+
+[PRODUCT.md](PRODUCT.md) now supplies an all-ratios argument and a conditional
+reduction. Two independent internal reads covered window edges, reverse
+tie order and block accounting. A further pass checked the implementation
+and both signs in the reduction. External review and priority are pending.
+
+From projects/StructuredMinPlus on Windows x64 with CPython 3.14.7, each
+command below exited 0. Times are local internal seconds, with no speed
+comparison. Inputs are generated. The new suite uses seed 20261216.
+
+| Command | Seconds | Coverage |
+| --- | ---: | --- |
+| `python -B check_product.py` | 13.709 | 12,288 matrix/mask cases for three 3 by 4 matrices, 30 boundary and targeted cases, 800 random Monge cases, 6 invalid masks rejected. 14,400 ternary sequence pairs, 4,096 mask pairs and 400 random pairs versus direct minimization. 666 signed padding calls reconstructed 210 convolutions. |
+| `python -B separation.py` | 0.526 | 20 profiles, 1,258 residue classes and 3 full convolutions compared with both implementations and a quadratic reference. |
+| `python -B check.py` | 3.173 | Original repair, jump, completion rejection and convolution suite. |
+| `python -B composition.py` | 0.267 | 32 profiles and 528 witness triples. |
+
+The first command also tests six matrices with 2,051 to 66,371 rows.
+Every row's original winner is blocked. At degree 31 the 66,371 by 2,141
+case used 1,132,281 entry lookups. In all six cases the maximum number
+of passes over any column's mask was four and the tie-broken result
+matched a closed-form neighbor. The signed padding tests use $7h$ slots
+per side and every block size from 1 through $h$ for $1\le h\le14$.
+The exponent argument is mathematical. Timings and test counts do not
+prove the bound. The repository source policy check also passed.

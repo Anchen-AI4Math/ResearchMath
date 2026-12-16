@@ -1,7 +1,13 @@
 # Exact min-plus convolution with point edits
 
-M0 mathematical draft, 2026-12-15. The proofs below are on paper. Independent
-review and a priority search are pending. No Lean or publication claim.
+**16 December update.** [The product bound](PRODUCT.md) improves the two
+first-round upper bounds to deterministic $O(N+ab)$ time and $O(N)$ space
+and gives an exponent barrier for unequal edit counts under MinConv.
+See the [comparison with previous work](PRIORITY.md) and [replay](PROGRESS.md).
+Originality remains open. No Lean or publication claim.
+
+The original 15 December analysis below records the earlier bounds and
+gives the full clean-pair argument used by the new algorithm.
 
 ## Statement
 

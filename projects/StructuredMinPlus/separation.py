@@ -3,6 +3,7 @@ from math import isqrt
 from time import perf_counter
 
 from convolution import solve
+from product_bound import solve as product_solve
 
 
 def gaps(p):
@@ -53,7 +54,7 @@ def main():
         got, _ = solve(a, b)
         exact = [min(a[i]+b[t-i] for i in range(max(0, t+1-len(b)), min(t+1, len(a))))
                  for t in range(len(a)+len(b)-1)]
-        assert got == exact
+        assert got == exact == product_solve(a, b)
     print(f"profiles={2*len(primes)} progressions={total} exact_pairs=3 "
           f"elapsed={perf_counter()-start:.3f}s")
 

@@ -9,8 +9,8 @@ Input values can be negative and a single change can be arbitrarily large.
 |---|---|
 | H1. Can the $O(NK)$ exception scan be avoided even with both signs and unknown masks? | [Claim 1](RESULTS.md) gives a candidate deterministic $O(N+K^2)$ proof and a skew-sensitive alternative. An exact prototype passes differential tests. |
 | H2. Can the exponent of $K$ drop uniformly below two while retaining additive linear input time? | [Claim 2](RESULTS.md) supplies a conditional obstruction by padding general instances. |
-| H3. Is the product $ab$ sufficient without logarithms across all aspect ratios? | Open here. The proof achieves it when $a,b$ are comparable, or with supplied downward masks of comparable size to optimal repairs. |
-| H4. Do useful knapsack profiles have few point edits? | Unknown. Even a dense near-convex profile may require linearly many edits. |
+| H3. Is the product $ab$ sufficient without logarithms across all aspect ratios? | [The new proof](PRODUCT.md) gives $O(N+ab)$ time and linear space for all ratios. It also extends the conditional exponent barrier. Priority is open. |
+| H4. Do useful knapsack profiles have few point edits? | Unknown in applications. [One merge](COMPOSITION.md) already defeats worst-case closure. |
 
 Priority and usefulness are separate tests. The proposed gap is an additive
 repair term including **upward** edits, with no supplied convex approximation.

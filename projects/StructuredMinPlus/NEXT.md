@@ -1,34 +1,27 @@
-# Next decision
+# Next decision · 16 December
 
-1. Independently inspect the charge per diagonal edge, the tie handling
-   in the prefix envelope and the arithmetic model for rational slopes.
-   Reimplement one cross-check with an independent SMAWK implementation.
-2. Check the full texts and forward citations in [LITERATURE](LITERATURE.md)
-   for edit distance, deleted positions, punctured convex sequences, and
-   fault-tolerant distance transforms. Stop pursuing the core theorem if
-   an existing result gives the same guarantee under the same assumptions.
-3. Seek deterministic $O(N+ab)$ for all aspect ratios. A possible route
-   stores the envelope stack versions as nodes with predecessor parent and
-   first-winning row as weight. A query asks for the deepest ancestor of
-   its version whose weight is at most the row. Process rows in decreasing
-   order, joining expired nodes to parents and tracking the shallowest
-   representative. Check the cost of building the crossing thresholds and
-   all versions before claiming an improvement. Binary search per crossing
-   may still be too expensive when only one side has many edits.
-4. For knapsack, measure edit counts of negated profit profiles at each
-   divide-and-conquer merge. Record the sum of local bounds and compare
-   against convex-piece counts and the vertical-error baseline. Do not
-   infer a worst-case knapsack result from one favorable family.
+Keep the [edit theorem](PRODUCT.md) as the lead candidate for independent
+scrutiny. The [first review](PRIORITY.md) identified much stronger baselines
+than the exception-by-exception scan.
 
-Proceed with proof review before extensive optimization or Lean work. Keep
-this as an algorithms candidate only if the comparison with the closest
-published guarantees survives scrutiny.
+1. Locate full texts on per-row selection, incompatible indices and offline
+   queries, starting with Chan, Kravets–Park, Weiß et al. and the Gabow–Tarjan
+   special case. Trace forward citations to earlier proofs involving marked
+   shifts, removed winners or degrees in both dimensions. Record exactly
+   which input, access, determinism and storage assumptions match.
+2. Try to derive the product time **and** linear space directly from the
+   best competitor. Use $a$ of order $N/\log N$ and $b$ of order $\log N$
+   as a diagnostic. Check whether an existing result already gets linear
+   time here. Independently check the edit-to-mask reduction, clean jumps,
+   block scans and conditional padding. Stop a separate algorithm paper
+   if the central theorem follows directly and no distinct contribution
+   remains.
+3. Test whether a full Monge matrix with just $H$ listed forbidden entries
+   admits deterministic $O(R+u+H)$ offline repair. The current cost uses
+   the degree bound and repeatable column access. Keep this generalization
+   separate until proved. Look for a family defeating the window cost first.
+4. Use the [one-merge obstruction](COMPOSITION.md) before pursuing a knapsack
+   application. A total bound across a real merge tree is still missing.
 
-## Updated priority after the second review
-
-The [comparison](PRIORITY.md) supersedes the original search list in items
-2–3. The persistent-stack construction occurs in prior work. Check the
-remaining selection and bounded-incompatibility papers in full and seek
-any previous localization by groups of distinct winners. Give priority to
-an independent test of the degree-based window, including rows with no
-allowed entries, ties, unequal degrees and cells outside the valid domain.
+Do not launch a large Lean formalization or rely on wall-clock comparisons
+as evidence of novelty.

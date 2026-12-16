@@ -32,3 +32,14 @@ been measured against an optimized library.
 * **Small edit counts persist through a merge.** A single dent against
   an absolute-value kernel defeats this inference. See the
   [proof and capacity example](COMPOSITION.md).
+
+* **Look only a bounded physical distance from a forbidden winner.** Take
+  identical rows $(0,8,9,5,1)$, mask the first column of one row and leave
+  all other cells legal. Degree one already sends that row's optimum to
+  the last column. Insert arbitrarily many large interior entries to
+  defeat any fixed radius. The [window proof](PRODUCT.md) counts distinct
+  full winners and extends to the boundary when necessary.
+* **Count the persistent prefix stack as an independent contribution.**
+  The [prior-art audit](PRIORITY.md) traces this machinery to existing
+  Monge query structures. Applying their build bound globally can still
+  leave a polylogarithmic overhead on highly unequal edit counts.

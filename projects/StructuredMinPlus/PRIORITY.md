@@ -11,7 +11,7 @@ to make each array convex at the original integer indices, $K=a+b$. Let
 $u,v$ be the sizes of the computed masks for one orientation, within a factor
 of three of $a,b$ respectively. All comparisons count unit-cost index, exact
 arithmetic and comparison operations. Some cited data structures require a
-word RAM. For the [paper algorithm](RESULTS.md) we compare guaranteed running
+word RAM. For the [second-round algorithm](PRODUCT.md) we compare guaranteed running
 times, independent of implementation timings.
 
 ## What the papers give
