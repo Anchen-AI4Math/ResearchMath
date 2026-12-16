@@ -43,3 +43,20 @@ The coordinator ran `python -B composition.py` in this directory on the same
 Windows and Python setup. All 32 generated profiles and 528 disjoint witness
 triples passed in 0.479 s, exit 0. This is an obstruction to a local invariant.
 The complexity of an entire merge tree remains open.
+
+## Priority review · 2026-12-16
+
+Reviewed the candidate at 652c138571becf15d68b577eef355087d3ea6932 on
+m0/minplus. The [comparison table and separating inputs](PRIORITY.md)
+isolate the contribution still at issue. Existing rectangular subcolumn
+queries suffice for the old mixed-term time bound. The full edit theorem
+and the proposed grouping for very unequal mask sizes require separate
+arguments. The search remains incomplete, with no L3 determination.
+
+On Windows x64, Python 3.14.7, run
+`python -B projects/StructuredMinPlus/separation.py` from the repository root.
+Exit 0 in 0.213 s of internal elapsed time. The checks covered 20 integer
+profiles, 1,258 residue classes over all tested small step sizes, and direct
+quadratic verification of three complete convolutions. The finite checks
+are regressions for the paper argument. No Lean changes or external
+inputs were needed for the tests.

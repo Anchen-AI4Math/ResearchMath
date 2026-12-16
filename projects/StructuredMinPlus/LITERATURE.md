@@ -63,3 +63,12 @@ so neither parameter dominates.
 * [Cygan et al.](https://doi.org/10.1145/3293465) discuss the general
   min-plus convolution hypothesis and equivalences. The conditional
   padding argument here is separate from their equivalences.
+
+## Second-round audit, 2026-12-16
+
+See [the priority review](PRIORITY.md) for versioned statements, theorem
+numbers, an offline subcolumn-query reduction and a joint separation family.
+The Gawrychowski–Mozes–Weimann papers and the Zhou, Hajiaghayi et al.
+and Chen preprints above have now been checked in full text at the cited
+locations. Chan remains an abstract-level comparison. The earlier survey
+above records the scope of the first pass.

@@ -23,3 +23,12 @@
 Proceed with proof review before extensive optimization or Lean work. Keep
 this as an algorithms candidate only if the comparison with the closest
 published guarantees survives scrutiny.
+
+## Updated priority after the second review
+
+The [comparison](PRIORITY.md) supersedes the original search list in items
+2–3. The persistent-stack construction occurs in prior work. Check the
+remaining selection and bounded-incompatibility papers in full and seek
+any previous localization by groups of distinct winners. Give priority to
+an independent test of the degree-based window, including rows with no
+allowed entries, ties, unequal degrees and cells outside the valid domain.
