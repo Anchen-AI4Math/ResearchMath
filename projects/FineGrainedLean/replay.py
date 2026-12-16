@@ -30,9 +30,10 @@ def replay():
     with TemporaryDirectory(dir=here) as temp:
         path = Path(temp)
         (path / "EndStatement.lean").write_bytes(data)
-        for name in ("Reduction", "Machine"):
+        modules = ("Reduction", "Machine", "Encoder", "Table", "Audit")
+        for name in modules:
             (path / f"{name}.lean").write_bytes((here / f"{name}.lean").read_bytes())
-        for name in ("EndStatement", "Reduction", "Machine"):
+        for name in ("EndStatement", *modules):
             start = perf_counter()
             run(["lean", "-j1", "-DwarningAsError=true", "-o", f"{name}.olean",
                  f"{name}.lean"], cwd=path, env=dict(os.environ, LEAN_PATH=temp),

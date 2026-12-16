@@ -10,6 +10,56 @@
 
 [Machine.lean](Machine.lean) uses the original 3SUM `EndStatement.exec`. Given two bit words at 0 and 1, eight writes followed by accept emit both triples at 4–9 and preserve all cells outside 2–9. `pair_run` proves the nine-step postcondition. `timeout` proves eight steps insufficient. Bit-pattern equality holds even at degenerate widths. Interpreting signed outputs as 0 and 1 needs at least two bits.
 
+## Second review · 16 December 2026
+
+The [encoder](Encoder.lean) is a **single 28-instruction program** in
+[EndStatement](LITERATURE.md). It processes a list of L ordered bit pairs.
+The problem is a transduction, so its yes predicate is true. The output
+predicate requires all 6L signed integers to equal the interleaved triples.
+For pair (x,y) the six cells contain (x,x,0,1−y,0,y).
+
+| Cells (inclusive) | Meaning |
+| --- | --- |
+| −8 through −1 | Scratch and cursor registers, arbitrary on entry |
+| 0 | Number L of pairs |
+| 1 through 2L | Interleaved input bits, one bit per word |
+| 2L+1 through 8L | Output in six-word blocks |
+
+* `encode` gives the execution and preservation theorem for arbitrary
+  initial memory with this input, positive W and $8L < 2^{W-1}$. Every cell
+  outside the scratch and output regions is unchanged in the final memory.
+  Zero pairs are permitted. The last cursor increment can wrap when its
+  value is no longer used for a store. Every dereferenced pointer is in range.
+* `at_cost` and `insufficient` give the exact cost on standard input.
+  The machine initializes in six steps. A taken loop guard and the body
+  cost 19 steps per pair. A final failed guard and accept take two steps.
+  It halts at $19L+8$ and times out at every shorter budget.
+* `width` derives the address and bit conditions at every
+  $W \ge 5(\lfloor\log_2 L\rfloor+1)$, taking Nat.log2 0 = 0.
+  `linear` proves `problem.SolvedInTime 1` directly with the public
+  model's quantifiers, the fixed code and this width multiplier. The
+  linear majorant uses $19L+8\le 23L$ for $L\ge2$.
+
+[Table.lean](Table.lean) bridges the execution to the mathematical reduction.
+For n rows per color of dimension d, zip the two rows of index i by coordinate
+and concatenate in Fin n order. This has L = nd pairs. In the final memory
+r, interpret the two triples of coordinate j in row i starting at
+$2nd+1+6di+6j$ and $2nd+4+6di+6j$, respectively. The theorem `table`
+proves both decoded families equal the families in `second` and that their
+bichromatic Hamming threshold-d query holds iff the original OV instance is
+positive. The quantifiers range independently over the two colors. Pairing
+rows for storage does not restrict comparisons to equal row indices.
+
+**Scope.** The exact machine cost covers a complete pass over an already
+interleaved table with L in the header. The dimensions n and d and threshold
+d are parameters of the interpretation. No materialized dimension headers,
+repacking from a different input format, initial CNF assignment enumeration,
+machine decoder or solver call are charged or implemented here. The machine
+accepts on completing the encoding even for a negative OV instance. The
+program does not decide OV. The bound uses the product nd as the input size,
+which can be exponential in the variable count of an earlier reduction.
+The abstract charge identity in Reduction.lean still needs a linking theorem.
+
 ## Paper accounting, conditional
 
 Take k variables on each side, d clauses and L literal occurrences. N = 2^k rows per color. A direct algorithm enumerates both tables, scans the clauses once per assignment, then expands matched row indices in parallel by coordinate. Encoding each occurrence as side, index and polarity, each clause with a length and each output bit in its own word uses O(L+d+k+N(d+1)) cells. Budget O(N(k+d+L+1)) word operations for enumeration, scanning and expansion. The target receives one query with N rows of each color, dimension 3d and threshold d. Overlaying rows by index for encoding is harmless since each triple depends on its own side only.
