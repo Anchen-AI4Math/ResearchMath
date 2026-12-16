@@ -23,3 +23,8 @@ priority over existing RAM compilation or reduction frameworks.
    input format and width change are covered. A machine with logarithmic
    words in the number of variables does not automatically have enough
    addresses for an exponential table.
+
+Use the SAT stage as a test of resource accounting. Conventional SETH
+has been superseded by the [fixed-width counting result](LITERATURE.md).
+Evaluate a proposed transfer by its overhead, dimension range and word
+width, independently of any conjectured lower bound.
