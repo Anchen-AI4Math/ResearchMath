@@ -45,3 +45,22 @@ bitmap implementation or a large held-out sample has been performed.
 Inspected Mathlib fc4f59e577feb1a4956671bc04ac18aaaf8cd842,
 [Finset.subsetSum](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Combinatorics/Additive/SubsetSum.lean).
 For repeated items a formalization would need indexed occurrences. No Lean changes.
+
+## 2026-12-16 · second review
+
+[Decision and derivation](REVIEW.md) at base b3ad08cfea98025460df9f4389b4525325cee9cc.
+Reviewed the current board and open PRs and rechecked Mathlib at the same pin.
+From projects/AdaptiveSubsetSum on Windows x86-64 with CPython 3.14.7
+run `python -B stream_check.py` and `python -B pilot.py`. Both exited 0.
+The new check took 0.439 s internally. The existing 83,160 prefix checks
+and 24,570 cover checks still passed. No external code or inputs were run.
+
+The new script uses (length, payload) records. It tests both payload widths
+for w = 4, 5, 8 on all subsets of each domain of 1 through 10 bits, including
+the empty set. The 12,276 size cases and 135,156 updates compare with the
+greedy cover oracle and a direct integer shift, OR and mask. It also checks
+854 boundary cases including long fills, shifts across the last word and
+logical domains up to 2^64 bits without materializing them, three reachable
+near-tight examples, and rejection of a negative weight. Counter splitting
+is checked arithmetically, with no binary serialization or library timings.
+All test generation is deterministic.

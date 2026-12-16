@@ -39,3 +39,9 @@ alone is already immediate for this familiar representation. Priority review
 should test the end-to-end unaligned update statement, including the case
 where machine width differs from payload width. This observation is about
 the encoding, with no assertion about a specific implementation's runtime.
+
+## Source-level follow-up · 2026-12-16
+
+See the [primary-source comparison](REVIEW.md) for pinned FastBit,
+JavaEWAH and CRoaring links, format limits and the separate derivation of
+the update bound. The shift loop is already present in JavaEWAH.

@@ -100,3 +100,10 @@ fall outside this lower bound.
 Paper proof for this comparator only. No novelty, state-of-the-art speed,
 formal verification or general subset-sum lower bound is claimed. See
 [measurements](PROGRESS.md) and [overlap](LITERATURE.md).
+
+## Second review · 2026-12-16
+
+[Compressed-stream derivation](REVIEW.md) recovers the whole update guarantee
+using a standard run-length scan and the known shift mechanism. Legal
+subset-sum states approach the factor three. The original pilot's timing
+losses stand. Archive this paper direction.

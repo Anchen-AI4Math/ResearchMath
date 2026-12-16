@@ -1,18 +1,16 @@
-# Investment recommendation
+# Investment recommendation · 2026-12-16
 
-Keep one theory review slot. Pause implementation tuning. The bound is
-provable in its specified model, but the technique overlaps word-aligned
-compression. Drop the current paper direction if standard compressed bitmap
-analysis already gives this guarantee directly.
+**Archive B as an independent paper candidate.** The specified stop test
+was met. The [source review and derivation](REVIEW.md) recover the complete
+per-prefix bound from existing compressed bitmap techniques. A speed claim
+also lacks support. Retain the proofs and negative measurements as a
+comparison for future work.
 
-1. Read WAH, EWAH and Roaring shift and union code and proofs. Compare with a
-   native reference that includes all conversions and clipping. Freeze a
-   held-out benchmark before drawing a speed conclusion.
-2. Try the stronger comparator allowing a different common divisor of all
-   reachable sums before encoding each prefix. When the GCD drops by a factor
-   q, the old support dilates by q. For q ≥ 3 the new support lies in two
-   residue classes. For q = 2 a long alternating pattern may collapse to a
-   single interval on OR. Avoid materializing it. Specify every required
-   word primitive and charge GCD maintenance. This extension is open here.
-3. Compare to update-sensitive algorithms that skip unchanged regions. A proof
-   against token count alone does not imply competitiveness against those.
+Reopen only for a materially stronger question. Two possibilities remain
+untested. One is an update-sensitive bound that can skip untouched parts
+of the stream. The other permits a new common divisor of the support at
+each prefix. A divisor decrease by a factor q dilates old positions by q.
+For q = 2 the two copies can fill an interval even if the intermediate
+alternating bitmap would be long. Any claim must charge GCD maintenance,
+the dilation, and all additional word primitives. No further implementation
+or timing runs are scheduled for the present hypothesis.

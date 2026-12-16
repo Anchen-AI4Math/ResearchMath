@@ -13,3 +13,8 @@
   words and took much longer.
 - **A finite set of item values suffices.** [2,2] reaches 4. Deduplicating
   values before DP loses the second occurrence.
+
+- **Assume existing shift APIs charge compressed size throughout.**
+  JavaEWAH's arithmetic processes fills in bulk, yet its output reservation
+  also scales with the word offset. The [source review](REVIEW.md)
+  gives an example and a separate fixed-counter obstruction.
