@@ -18,7 +18,7 @@
     },
     "StructuredMinPlus": {
       "branch": "m0/minplus",
-      "commit": "58bed6a811fbde0619b3fbc9fb297520b66aeab6",
+      "commit": "35c9a2f23c92d54c8a44c4b4c6d3e49e222aa9f5",
       "pr": 11,
       "hours_ceiling": 4,
       "level": "L2"

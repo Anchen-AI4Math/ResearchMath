@@ -1,6 +1,6 @@
 # 第六轮评审 · 2026 年 12 月 17 日
 
-[事前计划](ROUND6_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](studies.json) · [第五轮](ROUND5.md)
+[事前计划](ROUND6_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/1904a486e85440e209423ff8c2adf8827993c96c/shared/studies.json) · [第五轮](ROUND5.md)
 
 **决策**　主攻 C，保留为 L2 论文候选。最值得复核的结论是，利用两份不相交的列样本，可以把每行选出指定数量的元素归约为按行阈值报告，且列数一项不再乘 $\log^* n$。这达到了 [Chan 2021 定理 5.2 后提出的目标](https://par.nsf.gov/servlets/purl/10300143#page=13)。[定向检索](https://github.com/Anchen-AI4Math/ResearchMath/blob/58bed6a811fbde0619b3fbc9fb297520b66aeab6/projects/StructuredMinPlus/ROUND6_PRIOR.md)尚未确认优先权。F 保留，B 归档，A、D、E 暂停。
 
