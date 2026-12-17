@@ -146,3 +146,12 @@ This is a secondary lead from an automated reader with imperfect OCR.
 Recheck the journal text and rectangular parameter conventions before
 drawing any conclusion about the intermediate lemmas. No absence of
 prior work follows from the search.
+
+## Round 5 · 2026-12-17
+
+[Rectangular comparison](ROUND5_PRIOR.md) directly checks the public
+Mansour–Park–Schieber–Sen report, including the final observation that
+earlier ranks are located too. It compares specific bounds on the family
+of s rows, s² columns and s requests per row, and records a follow-up
+citation search for Chan and Kravets–Park. The Kravets–Park journal
+proof and possible later overlap remain open for independent review.
