@@ -109,3 +109,14 @@ the full dependency chain.
 The two-error result in [OpenAI's arithmetic tensor geometry](TENSOR.md)
 has a separate implication for ordinary convolution. It supplies no
 word-RAM hardness premise for these distance products.
+
+## Round 3 · 2026-12-17
+
+[Fixed-rank selection and arbitrary exclusions](ROUND3_PRIOR.md)
+updates the earlier audit. The Kravets–Park publisher abstract and
+Park's MIT dissertation §3.1.1 confirm that all first k entries per
+row are available. Equal-request buckets and column batching therefore
+recover the earlier bounded-degree mixed-term bound, including workspace.
+Judge the new total-hole argument separately. Full-text checks now include
+Weiß et al. The two Chan papers and the Gabow–Tarjan proofs remain open
+for direct inspection.
