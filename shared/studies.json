@@ -1,0 +1,48 @@
+{
+  "base": "916c9042a63d5314bacc5c42ed8c170d3aef6669",
+  "date": "2026-12-17",
+  "studies": {
+    "CertifiedClique": {
+      "branch": "m0/clique",
+      "commit": "8737167be2279cb0d1459a76d1e9437fdf408dfb",
+      "pr": 9,
+      "hours_ceiling": 3,
+      "level": "L1"
+    },
+    "AdaptiveSubsetSum": {
+      "branch": "m0/subset",
+      "commit": "a8fb5765ff39adaa5ad5470d8b7b4856c5d236ef",
+      "pr": 12,
+      "hours_ceiling": 3,
+      "level": "L2"
+    },
+    "StructuredMinPlus": {
+      "branch": "m0/minplus",
+      "commit": "a227f078bf23465f3f3957b858e8e2237cdb7748",
+      "pr": 11,
+      "hours_ceiling": 4,
+      "level": "L2"
+    },
+    "CompactLRAT": {
+      "branch": "m0/lrat",
+      "commit": "457df599d2bf4f4c07e49a8c9eb1cdf48f582d58",
+      "pr": 10,
+      "hours_ceiling": 3,
+      "level": "L1"
+    },
+    "VerifiedBitDP": {
+      "branch": "m0/bitdp",
+      "commit": "f8067777ad5e8cbece8f83a094c6096b10eeb998",
+      "pr": 14,
+      "hours_ceiling": 2,
+      "level": "L1"
+    },
+    "FineGrainedLean": {
+      "branch": "m0/fine",
+      "commit": "c4868b9258564bcd4d64c73d0e4206463ecbca02",
+      "pr": 13,
+      "hours_ceiling": 2,
+      "level": "L1"
+    }
+  }
+}
