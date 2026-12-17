@@ -1,6 +1,6 @@
 # 第五轮评审 · 2026 年 12 月 17 日
 
-[事前计划](ROUND5_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](studies.json) · [第四轮](ROUND4.md)
+[事前计划](ROUND5_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/b1e20eb119036d61c10bc92ba64a55bad760978e/shared/studies.json) · [第四轮](ROUND4.md)
 
 **决策**　继续研究 C 的矩阵选择问题，主张保持 L2。新算法允许每行需要的答案数任意变化。已经证明当前策略有时会反复读到同一批列。下一步的核心是怎样避免重做这些工作。F 保持原提交，B 归档，A、D、E 暂停。
 
