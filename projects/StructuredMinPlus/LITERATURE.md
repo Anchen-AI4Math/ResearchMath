@@ -203,3 +203,12 @@ transpose comparisons of Chan's Theorem 2.1. It also checks multiple
 ranks in Alon–Azar and interval threshold queries in Zheng–Prigan.
 The search found no stronger general oracle bound than Theorem 4.1
 in the examined passages. Batched reductions and priority remain open.
+
+## Round 9 · 2026-12-17
+
+[Discrete envelopes and batched dual comparisons](ROUND9_PRIOR.md)
+traces Chan's reference [32] through public metadata and checks the
+dual sweep in Agarwal, Ezra and Sharir, SoCG 2024, §2.2. A suffix-array
+construction answers a prescribed batch in linear total time given the
+hit lists. Obtaining those lists remains the task. The ISVD paper's
+full text and priority remain open.
