@@ -1,6 +1,6 @@
 # 第七轮评审 · 2026 年 12 月 17 日
 
-[事前计划](ROUND7_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](studies.json) · [第六轮](ROUND6.md)
+[事前计划](ROUND7_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/e7b8f9dee14e0a40d4ad732afc9b1e59cef26550/shared/studies.json) · [第六轮](ROUND6.md)
 
 **结论**　C 保持内部 L2，建议以完整全单调矩阵的阈值报告为首篇论文候选。我们写出了去掉 $\log^* n$ 因子的纸面证明，并实现了对应算法。内部复核尚未发现实质缺口。优先权、外部审稿和完整形式化均未完成。F 保留，B 归档，A、D、E 暂停。
 

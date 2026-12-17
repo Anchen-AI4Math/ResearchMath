@@ -55,7 +55,8 @@ def main():
         for path, body in files(pin, folder):
             if (path in bundle or not path.startswith(folder + "/")
                     or (PurePosixPath(path).suffix not in SUFFIXES
-                        and PurePosixPath(path).name != ".gitignore")):
+                        and PurePosixPath(path).name != ".gitignore"
+                        and path != "projects/StructuredMinPlus/paper/reporting.tex")):
                 raise ValueError(f"unexpected study artifact {path}")
             bundle[path] = body
         for note in NOTES:
