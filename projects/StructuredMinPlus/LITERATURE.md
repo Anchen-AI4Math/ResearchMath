@@ -163,3 +163,11 @@ Theorem 5.2 and distinguishes the sparse-output regime from the balanced
 test. It checks geometric reporting costs and gives explicit examples
 for the cost of finding an isolated crossing and storing all low levels.
 Priority for the rectangular and arbitrary-quota bounds remains open.
+
+## Round 7 · 2026-12-17
+
+[Version, citations and a sparse test](ROUND7_PRIOR.md) documents
+earlier retry and selection methods, notably Chan's three geometric
+structures. It also separates the displayed two-sample bound from
+the costs of padding and grouping across full-width calls. No
+claim of originality follows from this comparison.
