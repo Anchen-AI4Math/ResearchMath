@@ -47,3 +47,30 @@ cast between natural and integer powers of two. The table proof required
 an explicit bound on Boolean payloads. Both are now discharged.
 [Results](RESULTS.md) and [counterexamples](FAILED.md) delimit the claim.
 No end-to-end solver composition or novelty claim follows.
+
+## Third review · 2026-12-17
+
+Started from `614fa76` on m0/fine. Checked both boards, the preregistered
+third-round plan, open PRs #8–14 and Mathlib `fc4f59e5`. The existing
+Hamming definitions do not supply instruction semantics. Link imports
+only Table. Reused the same 3SUM pin, file digest, toolchain and offline
+command as in round two. Waited for memory headroom before starting
+single-threaded Lean. The final cold replay started at 1989 MiB available.
+All commands in that replay exited 0 with warnings as errors.
+
+| Module | Seconds | Declarations audited |
+| --- | ---: | ---: |
+| EndStatement | 0.947 | 118 |
+| Reduction | 1.872 | 116 |
+| Machine | 0.996 | 13 |
+| Encoder | 3.685 | 281 |
+| Table | 1.125 | 25 |
+| Link | 4.630 | 244 |
+| Audit | 5.345 | driver |
+
+All 797 imported declarations passed the three-axiom audit. The local
+files contain 67 named theorems and 20 examples. The [new cases](FAILED.md)
+include an incorrect prediction corrected by kernel evaluation. The
+standalone audit covers this project and its pinned machine dependency.
+The ResearchMath library root remains separate. Status L1 for the research
+direction, with one machine-level composition checked.

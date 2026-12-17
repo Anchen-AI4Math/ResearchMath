@@ -19,3 +19,20 @@ The two matrix dimensions cannot in general be recovered from L=nd alone.
 The same two pairs (1,1),(0,0) give negative OV as a single row of dimension
 two and positive OV as two rows of dimension one. Hence any future machine
 interface must supply the shape separately or restrict shapes by construction.
+
+## Third review · broken entry contracts
+
+The concrete `probe` checks in [Link.lean](Link.lean) use W = 6, one
+bit pair, indices zero and the same budget in each test.
+
+* Two true bits should reject. With −1 at −9, changing the dimension
+  from one to zero skips the body and falsely accepts.
+* A false red bit and true blue bit should accept. Replacing −1 at −9
+  by zero falsely rejects. The first trial used two true bits and
+  incorrectly predicted a false acceptance. The patched exit at 27
+  falls through to 28, which is already the consumer entry. The real
+  failure is at 54, where the loop branch falls through to reject.
+
+The `cross` checks read both row combinations (0,0) and (0,1) of
+`twoRows` at W = 10. Distances 3 and 1 differ despite shared packing.
+A consumer tied to matched indices would miss this distinction.

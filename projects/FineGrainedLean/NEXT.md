@@ -1,30 +1,20 @@
-# Second review · retain as infrastructure
+# Third review · retain as infrastructure
 
-The arbitrary-length encoder is now a uniform, checked machine execution.
-The associated mathematical interpretation verifies the complete table
-when n and d are available externally. Keep the standalone research claim
-at L1. The proof establishes a reusable test case. It gives no evidence of
-priority over existing RAM compilation or reduction frameworks.
+[Link.lean](Link.lean) verifies one accept-to-consumer composition with
+absolute labels. It checks one specified row pair and preserves the full
+table. Keep the research direction at L1.
 
-1. Test an actual caller–callee interface with n and d headers, threshold
-   emission, memory ownership, entry/exit conventions and a signed-width
-   bound shared by both programs. The current encoder returns by accepting.
-   A linker would replace both exit sites and prove the resulting simulation.
-2. Charge and verify at least one target consumer, including address
-   translation and initialization. Start with a scanner computing a Hamming
-   distance for one specified red–blue pair, including different row indices.
-   Test zero dimension, overwritten inputs and a misdeclared width. Verify
-   the full query only after the scanner composes.
-3. Exercise the same linker on a second reduction with varying query sizes,
-   such as block decomposition of OV. Prove that both bounds transfer a
-   strict saving while respecting the dimension and width promises. Compare
-   with the existing 3SUM machine modules before advertising a new library.
-4. Keep the first split-CNF stage separate until its enumeration program,
-   input format and width change are covered. A machine with logarithmic
-   words in the number of variables does not automatically have enough
-   addresses for an exponential table.
-
-Use the SAT stage as a test of resource accounting. Conventional SETH
-has been superseded by the [fixed-width counting result](LITERATURE.md).
-Evaluate a proposed transfer by its overhead, dimension range and word
-width, independently of any conjectured lower bound.
+1. Replace the preloaded negative-register header with a charged adapter
+   from a conventional input layout. Address the sentinel, dimensions and
+   index validity. Test malformed dimensions and overwritten scratch.
+2. Determine whether the same rule can handle multiple calls without
+   rebuilding the table. Specify both verdict continuations, relocation,
+   available scratch cells and an explicit charge per invocation.
+   Test a block decomposition with variable query sizes. Stop if the
+   implementation cannot express a second reduction without rewriting
+   each loop proof.
+3. Keep CNF enumeration and any machine-model change separate. Use the
+   SAT stage to test resource accounting. See the [fixed-width counting
+   result](LITERATURE.md) for the limits of the former SETH motivation.
+   Compare the resulting interface to prior verified RAM compilers before
+   making any originality claim.

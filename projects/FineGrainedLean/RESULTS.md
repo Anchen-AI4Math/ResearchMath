@@ -67,3 +67,49 @@ Take k variables on each side, d clauses and L literal occurrences. N = 2^k rows
 Use nonnegative addresses, and choose W with 2^(W−1) larger than all addresses, offsets and counters, including 6Nd and header space. A sufficiently large constant times log₂(2+N(k+d+L+1)) suffices for this construction. An oracle also needs its own width and workspace promise. For a bound O(N^(2−ε)) uniform on the resulting dimensions and compatible implementation, k+d+L polynomial in k, and 0 < ε < 1, the total abstract cost is O(2^((1−ε/2)·2k)). This is a conditional transfer. The source input parameter 2k and the output table size N have different logarithms. The paper accounting permits words of order k. It gives no `SolvedInTime` result for an O(log k)-bit source RAM.
 
 Generally, at most O(n^s) calls with a uniform cost O(n^(q·t)) and overhead O(n^r) give O(n^max(r,s+q·t)). For a target exponent t = b−ε and source benchmark a, the saving requires both r < a and s+q·t < a. All constants and auxiliary parameter promises must hold uniformly. No unconditional lower bound or new algorithm follows.
+
+## Third review · 17 December 2026
+
+[Link.lean](Link.lean) proves a machine-level continuation rule and applies
+it to a single selected red–blue pair.
+
+* `transfer` replaces every accept in a prefix P by a branch on a negative
+  register at −9 to the entry of its appended consumer. Suppose P accepts
+  at exactly t steps and the exit value at −9 is negative. For every extra
+  budget s, running the joined program for t+s steps has the same outcome
+  as entering its consumer with that memory and s steps. Branch targets
+  are absolute. The consumer must already use the correct labels. The
+  theorem covers successful producer runs only.
+* `linked` takes two families with n rows of d bits and any independent
+  valid indices i,j. Cell 0 holds L = nd, cells 1 through 2L hold the paired
+  bits as before. The caller supplies a negative sentinel at −9, d at −10,
+  i at −11 and j at −12. This is an entry-memory contract. The caller
+  chooses n and certifies the shape, indices and header. The machine has
+  no row-count register or input validation.
+* The consumer recomputes both addresses from L, d, i, j. It reads the
+  first red and last blue bit in each six-word block of the selected rows,
+  starting at 2L+1+6di and 2L+6+6dj with stride six. On these encoded
+  triples the distance is d plus twice the dot product. The loop keeps
+  minus the partial dot product at −5. It writes the exact signed Hamming
+  distance to −7 and accepts iff the selected pair is orthogonal. It relies
+  on the encoding invariant and does not compute distance on arbitrary
+  triples.
+
+| Stage | Instruction addresses | Exact executed steps |
+| --- | --- | ---: |
+| Encoder, including its replacement branch | 0–27 | 19L+8 |
+| Consumer setup | 28–41 | 14 |
+| d successful guards and bodies | 42, 47–54 | 9d |
+| Final guard, arithmetic, sign test and halt | 42–46 or 42–45 then 55 | 5 |
+
+The theorem gives timeout at every smaller budget and the correct result
+at $19nd+9d+27$ steps, including d = 0. The earlier width
+$W \ge 5(\lfloor\log_2(nd)\rfloor+1)$ suffices with log₂ 0 taken as 0.
+For d = 0, unused index words may wrap. No data are read and the output
+is zero. For positive d both indices fit, all accesses stay in range and
+the signed distance is at most 3d. The consumer preserves every cell
+outside −8 through −1, including the complete encoder output.
+
+This cost excludes header construction, packing, input checks and the
+choice of the pair. No all-pairs search, caller returning from a solver,
+or end-to-end CNF complexity transfer has been established.
