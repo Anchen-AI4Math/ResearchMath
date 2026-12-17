@@ -30,7 +30,7 @@ def replay():
     with TemporaryDirectory(dir=here) as temp:
         path = Path(temp)
         (path / "EndStatement.lean").write_bytes(data)
-        modules = ("Reduction", "Machine", "Encoder", "Table", "Link", "Audit")
+        modules = ("Reduction", "Machine", "Encoder", "Table", "Link", "Return", "Audit")
         for name in modules:
             (path / f"{name}.lean").write_bytes((here / f"{name}.lean").read_bytes())
         for name in ("EndStatement", *modules):

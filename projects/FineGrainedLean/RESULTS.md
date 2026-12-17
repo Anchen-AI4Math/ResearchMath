@@ -113,3 +113,125 @@ outside −8 through −1, including the complete encoder output.
 This cost excludes header construction, packing, input checks and the
 choice of the pair. No all-pairs search, caller returning from a solver,
 or end-to-end CNF complexity transfer has been established.
+
+## Fourth review · 17 December 2026
+
+### Returning through both verdicts
+
+[Return.lean](Return.lean) proves `Fine.Encoder.Return.resume`
+in the pinned RAM semantics. Let $P$ be a callee and $H$ the surrounding
+program. Let $\ell$ translate program counters, and $e_1,e_0$ be the
+continuation labels in $H$. Require the following at every source PC.
+
+* The instruction fetched at its translated label is the same, except
+  branch targets are translated, and accept/reject become branches to
+  $e_1,e_0$ on the sign of register $-9$.
+* $\ell(i+1)=\ell(i)+1$ whenever the source instruction is not reject.
+  Fetches beyond the program are implicit rejects.
+
+Suppose $P$ from $(i,m)$ halts with verdict $b$ and memory $r$ at
+**exactly** $t>0$ steps, and $r[-9]$ is signed negative. Then for every
+$s\ge 0$,
+
+$$
+\mathrm{exec}(H,t+s,\ell(i),m)=\mathrm{exec}(H,s,e_b,r).
+$$
+
+Indeed each nonterminal step performs the same memory update and
+transfers control to the translated PC. The last instruction consumes
+one step on either side. Its replacement takes the required branch.
+Induction on the number of nonterminal steps proves the equation.
+Setting $s=0$ gives timeout at the transfer boundary.
+
+A concrete way to discharge both fetch obligations is to put the
+translated $P$ at offset $a$, immediately followed by a branch to $e_0$
+on the same sign. Use $\ell(i)=a+\min(i,|P|)$ even inside jump targets.
+Then all implicit rejections are directed to that extra instruction.
+A PC producing any instruction other than reject is strictly inside $P$,
+so its successor translates correctly, including a last fall-through.
+This instantiation argument is on paper.
+
+**Repeated calls.** Suppose a caller actually reaches a sequence of $q$
+entries, with $c_0$ setup steps, exact callee times $t_j$, and $c_j$
+caller steps from the $j$th returned verdict to the next entry or to a
+final halt. Include the halt in $c_q$. If each entry satisfies that
+callee's memory contract and each exit satisfies its sentinel condition,
+the total time is exactly
+
+$$
+c_0+\sum_{j=1}^q(t_j+c_j).
+$$
+
+Apply the equation in trace order, consuming the caller segments by
+ordinary execution. The budget ending one step before the final halt
+gives timeout by the same calculation, hence so do all shorter budgets
+by determinism. This argument permits varying query sizes and early
+termination. It charges all caller work. The two fixed continuations
+implement one return site per verdict for a copy of a callee. Additional
+return sites require explicit dispatch or separate copies.
+
+### Application on paper · a single program decides orthogonality
+
+`allPairs` is the 76-instruction program in [Return.lean](Return.lean).
+For $n,d\ge1$ put $L=nd$ and take
+$W\ge5(\lfloor\log_2 L\rfloor+1)$. Use standard zero-initialized memory
+with $[L,\text{interleaved bits},d,n]$ in nonnegative cells. The bits
+are the $2L$ bits from the third review, in row order with each red bit
+followed by the corresponding blue bit. The input shape is promised.
+All negative registers start at zero.
+
+| PC | Work | Steps |
+| --- | --- | ---: |
+| 0–9 | Set negative sentinel, read $d,n$ into $-10,-13$, initialize $i,j$ to zero | 10 |
+| 10–37 | Encode the table once and branch to the scanner | $19L+8$ |
+| 38–65 | Scan one pair and return to 67 on yes or 68 on no | $9d+19$ |
+| 66 | Extra branch for implicit rejection, unreachable on promised inputs | 0 |
+| 67 | Halt with yes | 1 |
+| 68–70 | Increment $j$, branch back if $j<n$ | 3 |
+| 71–74 | Reset $j$, increment $i$, branch back if $i<n$ | 4 |
+| 75 | Halt with no | 1 |
+
+The adapter saves both trailing headers before the encoder overwrites
+them. The linked code starts at 10, so $\ell(i)=10+\min(i,56)$.
+The encoder's last branch enters PC 38. By the previous table and scan
+lemmas, at every scanner entry the original encoded table suffices to
+compare the red row $i$ with the blue row $j$. The scanner preserves
+all cells outside $-8$ through $-1$ and sets $-1$ to one during setup.
+No later scanner write targets $-1$. Hence both exits have the required
+sentinel, and the increment code can reuse this one. The scanner uses
+no other incoming scratch values. The caller changes only $-2,-11,-12$.
+The signed comparisons are valid because all indices, the temporary
+index $n$, dimensions, and addresses $2L+1,2L+2$ are at most $8L$,
+strictly below $2^{W-1}$. The differences used in the loop lie in
+$[1-n,0]$. Scanner memory safety is as in the third review.
+
+Initially $i=j=0$. After a negative answer at $(i,j)$ the program
+advances to $(i,j+1)$, or to $(i+1,0)$ at a row boundary, or rejects
+after the last pair. Thus it examines all $n^2$ pairs in lexicographic
+order until success. Each pair contributes a scanner time and a
+three-step update on failure. Every completed row of failures adds
+four steps. If the first orthogonal pair has **one-based** rank $h$,
+the exact time is
+
+$$
+10+(19L+8)+h(9d+19)+3(h-1)+4\lfloor(h-1)/n\rfloor+1
+=19L+16+h(9d+22)+4\lfloor(h-1)/n\rfloor.
+$$
+
+If no pair is orthogonal, the exact time is
+
+$$
+19L+19+n^2(9d+22)+4n.
+$$
+
+This is a decision problem, with no output-array promise. For every
+$L\ge1$ the worst-case bound is at most $73L^2$ using $n^2d=nL\le L^2$
+and $n\le L$. This uses $L$ as the input parameter, an important
+distinction for the public RAM time convention. The objective is to
+test code reuse, without improving quadratic pair enumeration.
+
+**Status.** The generic return equation and the finite tests are Lean
+checks. The construction proof, caller invariant and formulas for
+arbitrary $n,d$ are paper arguments. There is no formal all-input
+`SolvedInTime` proof for this program. Packing, shape validation, empty
+dimensions, and a second independent reduction remain outside the result.

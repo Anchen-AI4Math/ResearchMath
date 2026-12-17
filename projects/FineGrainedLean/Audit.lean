@@ -1,4 +1,4 @@
-import Link
+import Return
 import Lean.Elab.Command
 import Lean.Util.CollectAxioms
 
@@ -8,7 +8,7 @@ open Lean in
 run_meta do
   let env ← getEnv
   let mut count := 0
-  for mod in #[`EndStatement, `Reduction, `Machine, `Encoder, `Table, `Link] do
+  for mod in #[`EndStatement, `Reduction, `Machine, `Encoder, `Table, `Link, `Return] do
     let mut localCount := 0
     for (n, _) in env.constants do
       let some idx := env.getModuleIdxFor? n | continue

@@ -36,3 +36,22 @@ bit pair, indices zero and the same budget in each test.
 The `cross` checks read both row combinations (0,0) and (0,1) of
 `twoRows` at W = 10. Distances 3 and 1 differ despite shared packing.
 A consumer tied to matched indices would miss this distinction.
+
+## Fourth review · implicit rejection and shape
+
+* The one-instruction program that writes one to cell 1 rejects at
+  step two by falling off the end. Simply appending accept changes its
+  answer. This holds even if all explicit rejects have been replaced
+  correctly, since there are none. An explicit stub plus clamping also
+  handles jumps beyond the last valid PC.
+* At $W=10$, $[2,1,1,1,0,1,2]$ records two rows of one bit per color.
+  The second pair is orthogonal and the machine accepts in 116 steps.
+  Replacing the trailing 2 by 1 makes the machine test only the first
+  pair, rejecting within 92 steps. The adapter trusts the shape.
+* A cost upper bound alone cannot replace exact timing in the return
+  rule. A one-step accept followed by a one-step accepting continuation
+  has halted after two steps. Substituting the valid upper bound two
+  for its first step predicts timeout at that same budget.
+
+The first two failures are exercised in [Return.lean](Return.lean).
+The last is a paper counterexample.

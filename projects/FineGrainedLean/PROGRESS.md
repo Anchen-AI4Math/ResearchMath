@@ -74,3 +74,37 @@ include an incorrect prediction corrected by kernel evaluation. The
 standalone audit covers this project and its pinned machine dependency.
 The ResearchMath library root remains separate. Status L1 for the research
 direction, with one machine-level composition checked.
+
+## Fourth review · 2026-12-17
+
+At `25d7847`, reviewed both boards, open draft PRs #8–14, the fourth
+plan and the existing Hamming and machine modules in Mathlib `fc4f59e5`.
+The new file imports only Link. No external source changes. Ran
+`python -B replay.py PATH_TO_PUBLIC_3SUM_CHECKOUT` from this folder,
+same platform, toolchain and 3SUM pin as in the second review. First
+attempt failed at conversion of Boolean to natural verdicts and the
+conditional branch through a translated PC. Explicit reduction and a
+lemma commuting translation with if-then-else repaired both issues.
+
+Cold single-thread replay started with 2.78 GiB free. Every command
+exited 0 with warnings as errors.
+
+| Module | Seconds | Declarations audited |
+| --- | ---: | ---: |
+| EndStatement | 1.263 | 118 |
+| Reduction | 2.366 | 116 |
+| Machine | 1.470 | 13 |
+| Encoder | 4.643 | 281 |
+| Table | 1.288 | 25 |
+| Link | 5.716 | 244 |
+| Return | 3.201 | 17 |
+| Audit | 4.142 | driver |
+
+Total 814 imported declarations passed the three-axiom audit. Local
+files contain 68 named theorems and 30 examples. The new theorem
+`resume` depends on propext and Quot.sound. Ten new examples include
+the program length, positive and negative verdicts, re-entry across
+a row boundary (timeout at 150 steps, accept at 151), malformed shape
+and implicit rejection. The exact general [all-pairs proof](RESULTS.md)
+is on paper. This standalone audit does not cover the ResearchMath
+library root.

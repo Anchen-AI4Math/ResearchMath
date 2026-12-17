@@ -1,20 +1,16 @@
-# Third review · retain as infrastructure
+# Fourth review · keep as infrastructure, L1
 
-[Link.lean](Link.lean) verifies one accept-to-consumer composition with
-absolute labels. It checks one specified row pair and preserves the full
-table. Keep the research direction at L1.
-
-1. Replace the preloaded negative-register header with a charged adapter
-   from a conventional input layout. Address the sentinel, dimensions and
-   index validity. Test malformed dimensions and overwritten scratch.
-2. Determine whether the same rule can handle multiple calls without
-   rebuilding the table. Specify both verdict continuations, relocation,
-   available scratch cells and an explicit charge per invocation.
-   Test a block decomposition with variable query sizes. Stop if the
-   implementation cannot express a second reduction without rewriting
-   each loop proof.
-3. Keep CNF enumeration and any machine-model change separate. Use the
-   SAT stage to test resource accounting. See the [fixed-width counting
-   result](LITERATURE.md) for the limits of the former SETH motivation.
-   Compare the resulting interface to prior verified RAM compilers before
-   making any originality claim.
+1. Pick a different reduction with variable-size calls and both outcomes.
+   Compare the direct accounting to the [two-exit rule](RESULTS.md).
+   A promising test is exact triangle via min-plus product under a
+   suitable threshold promise. First check that minimum aggregation
+   really decides the predicate. In general a negative and a zero path
+   can coexist, so checking only the minimum for equality would fail.
+2. Charge table layout, caller scratch, initialization and return routing.
+   A single pair of static continuations is only one call site. Require
+   a reusable loop or a costed dispatcher and prove width compatibility
+   in the original source size parameter.
+3. Compare those obligations to existing verified RAM compilation and
+   reduction frameworks before expanding the Lean code. Keep the
+   fourth-round all-pairs result on paper unless it unblocks reuse.
+   No claimed subquadratic saving follows from the current scanner.

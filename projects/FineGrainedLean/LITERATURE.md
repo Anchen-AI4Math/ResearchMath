@@ -41,3 +41,11 @@ The encoder uses the number of bit pairs as its size parameter. Its
 proof depends on neither a 3SUM solver nor a 3SUM hardness hypothesis.
 An independent simulation would be needed to import a tape-machine
 time bound into this RAM model.
+
+## Fourth review · machine model
+
+Rechecked the pinned [instruction and execution definitions](https://github.com/Anchen-AI4Math/3sum/blob/0c6cfff904fce422ccef62617faff4a468673589/results/2026-10-15_1p960614/proof-source/Submission/EndStatement.lean#L12-L58).
+In particular, a fetch after the end costs one rejecting step and
+branch targets are absolute natural numbers. The [two-exit rule](RESULTS.md)
+is a direct simulation in this semantics. We make no priority claim for
+relocation, continuation passing, or the elementary all-pairs algorithm.
