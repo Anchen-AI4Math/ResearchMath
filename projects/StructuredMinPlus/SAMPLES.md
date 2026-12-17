@@ -2,6 +2,10 @@
 
 17 December 2026 · [Prior work](ROUND6_PRIOR.md) · [Prototype](samples.py) · [Tests](check_samples.py)
 
+**Round 7 update.** [A new threshold reporter](GUARDS.md) gives the
+stronger expected linear bound in the complete case. This note keeps
+the independent derivation from published primitives for comparison.
+
 **Status.** Paper proof for internal review. The reduction below needs
 only row minima, batched threshold reporting and ordinary linear selection.
 In particular it is independent of the proposed deterministic results in
@@ -38,7 +42,10 @@ Theorem 5.2, p. 1477](https://par.nsf.gov/servlets/purl/10300143#page=13).
 For positive quotas the $m$ term is absorbed by $Q$. The comparison is
 to the printed $O((n+Q)\log^* n)$ upper bound, especially when $Q=o(n)$.
 For example, at $m=s$, $q_i=s$, $n=s^3$ the new bound is linear in $n$.
-No lower bound on the older algorithm or claim of priority is intended.
+That example also gives linear time under the **first** sampling bound
+on p. 1476. Use [the oscillating family](ROUND7_PRIOR.md) to separate
+all three displayed estimates. No lower bound on the older algorithm
+or claim of priority is intended.
 
 Here leftmost total monotonicity means that for rows $i<i'$ and columns
 $j<j'$, if $j'$ strictly beats $j$ at $i$, it still does at $i'$.
@@ -173,6 +180,13 @@ by a reporting algorithm are charged via its own running time. There
 is no claim that each column is probed only twice. The analysis gives
 expected time, without a deterministic bound on the reported volume.
 
+The reduction itself, excluding primitive workspaces, uses expected
+$O(m+n+Q)$ words, since the sum of materialized lists has this bound.
+Even without taking expectations their total length is $O(m+n+mn)$
+by the width sum and at most $m$ rows per instance. For the published
+black boxes we use only the bound by expected time on words accessed
+in a unit-cost model.
+
 ## 5. Staircases and the external theorems
 
 **Defined intervals.** For a staircase all restrictions still have the
@@ -200,11 +214,13 @@ $f(v)=\log^{(c)} v$, $g=1$ for each fixed $c$. The remarks specify
 only within-row comparisons and comparisons to the threshold.
 Use the strict key order and compare to the row pivot for the latter.
 This simulates a single common threshold, since each row can be
-relabeled by its ranks minus its pivot rank. It preserves the
-implication for total monotonicity. Computing ranks is unnecessary.
-In particular, breaks toward the left use the leftmost premise
-above, not the weak implication on raw tied values with the opposite
-tie convention.
+relabeled by the rank difference from its pivot minus $(i+1)/(m+1)$
+for zero-based row $i$. This makes the threshold zero and avoids ties
+even between rows. No ranks are computed. Chan's original weak
+implication on raw comparisons is covered by using $(A[i,j],-j)$
+instead of leftmost tie breaking. For example, rows $(1,0),(0,0)$
+satisfy the weak implication, but the leftmost winners move backwards.
+The two tie conventions must be matched with their respective promises.
 
 **Monge case.** Use [Chan, Theorem 3.1, p. 1472](https://par.nsf.gov/servlets/purl/10300143#page=8)
 for staircase reporting and row minima, with $f=g=1$.
@@ -263,7 +279,11 @@ sample for just the insufficient rows. The two widths still contract,
 and the retry can be charged using only an unconditional rank mean.
 See [the search record](ROUND6_PRIOR.md) for the limits of the comparison.
 
-**Implementation boundary.** [samples.py](samples.py) implements the
+**Implementation boundary.** With the new option `guarded=True`,
+complete inputs use [the new reporter](threshold.py). The following
+describes the older alternatives used by default for reproducibility.
+
+[samples.py](samples.py) implements the
 reduction and [checks](check_samples.py) its outputs. On complete
 matrices it uses SMAWK for singletons. Its reference reporters either
 scan a row or grow the threshold component containing the pivot, mask

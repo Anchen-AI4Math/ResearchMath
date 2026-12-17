@@ -1,5 +1,18 @@
 # Exact min-plus convolution with point edits
 
+**Seventh review, 17 December.** [Threshold reporting and selection](GUARDS.md)
+on a **complete** totally monotone matrix take Las Vegas expected time
+$O(m+n+K)$ for $K$ reported cells. This includes independent row
+thresholds, arbitrary row quotas and global selection with a global
+comparison oracle. The main new argument uses a single recursively
+solved half sample and degree-bounded guards. [Source](threshold.py)
+and [differential checks](check_guards.py) implement the full reporting
+method. [Global selection](global_selection.py) and the guarded option
+of [row selection](samples.py) are executable. Keep this at L2 pending
+[priority review](LITERATURE.md). The new proof concerns complete
+matrices. The earlier staircase Monge extension still uses Chan's
+result. No unrestricted min-plus speedup follows.
+
 **Sixth review, 17 December.** [Two disjoint samples](SAMPLES.md)
 reduce arbitrary row selection to row minima and threshold reporting.
 With Chan's external theorems this yields Las Vegas expected

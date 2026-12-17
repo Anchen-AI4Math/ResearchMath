@@ -171,3 +171,26 @@ earlier retry and selection methods, notably Chan's three geometric
 structures. It also separates the displayed two-sample bound from
 the costs of padding and grouping across full-width calls. No
 claim of originality follows from this comparison.
+
+### Threshold reporting addendum · 17 December
+
+Rechecked the [NSF paper](https://par.nsf.gov/servlets/purl/10300143).
+See [the proof comparison](GUARDS.md) for credit to §§2, 4 and 5.
+Theorem 4.1 and its remarks on printed p. 1475 ask about reducing
+the iterated logarithm further. This differs from the specific target
+on p. 1477. The [round seven survey](ROUND7_PRIOR.md) focuses on the
+selection reduction. A second search looked specifically for linear
+threshold reporting in the evaluation-only, preordered model.
+
+OpenAlex searches from 2021 onward returned counts 1 for “offline
+halfplane range reporting”, 0 for “pseudo-halfplane range reporting”,
+0 for “totally monotone” plus “threshold reporting”, 11 for “totally
+monotone matrices” plus “reporting” and 5 for “totally monotone” plus
+“pseudolines”. These are overlapping index counts. The reviewer also
+screened three sets of 30 nearby Undermind results at metadata level.
+For example [Chan and Zheng](https://doi.org/10.1145/3591357)
+remove a logarithmic factor for point-line incidence problems, and
+[Agarwal, Ezra and Sharir](https://doi.org/10.1007/s00454-025-00792-9)
+consider offline range searching with semialgebraic sets. Their
+abstracts do not supply the required bound here for an arbitrary
+totally monotone oracle. The review identified no matching theorem. Coverage remains incomplete.

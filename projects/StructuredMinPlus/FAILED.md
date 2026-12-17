@@ -149,3 +149,28 @@ exact code valuation conclusion at cost $M$ without checking the cap.
   Chan's Theorem 5.2. The column improvement needs sparse output to
   separate those displayed bounds. Deterministic linear time on the
   unrestricted problem remains open in this study.
+
+## Seventh review · pitfalls in threshold reporting
+
+* **Using the wrong tie rule.** In the two rows $(1,0),(0,0)$ the
+  raw weak right-win implication holds. Leftmost minima move from
+  column 1 to 0. Use the rightmost rule for that promise. For the
+  strict right-win premise the leftmost rule works.
+* **A conditional backup bound.** Take a width-seven row of distinct
+  ranks, request two and sample two disjoint singletons. A miss selects
+  rank 1 first. The next mean rank becomes $4.5$, exceeding $4k=4$.
+  The unconditional charge in [SAMPLES](SAMPLES.md) survives this test.
+* **Freezing the active set after the draw.** The selected rows depend
+  on which winners were peeled. Use the deterministic superset of
+  rows with at least $\max(1,t-1)$ hits before sampling. Bounding just
+  the expected number of survivors also misses the work on deleted
+  columns. The filter-input charge in [Section 5](GUARDS.md) is essential.
+* **Fixed half-samples.** A single row of increasing values, first half
+  qualifying, second half sampled, yields a triangular sum of peel widths.
+  A deterministic fixed sample may be forced into that case. See
+  [the construction](GUARDS.md). The theorem is an expectation.
+* **Insufficient comparison.** $m=q_i=s,\ n=s^3$ already costs only
+  linear time under Chan's first approach on p. 1476. It separates
+  the printed Theorem 5.2 expression alone. A [different family](ROUND7_PRIOR.md)
+  addresses several full-width charges. The balanced linear-output
+  regime suffices to compare the seventh-round displayed bounds.

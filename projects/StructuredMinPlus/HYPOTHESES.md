@@ -18,6 +18,7 @@ Input values can be negative and a single change can be arbitrarily large.
 | H9. Are many changes in demand alone an obstacle to linear reporting? | [No](FRONTIER.md). Bounded Strahler number suffices after rounding, even for unboundedly many scales and rises. |
 | H10. Can the current explicit layer reconstruction always charge the total width just once? | [No](FRONTIER_LIMITS.md). The perfect-tree Monge family forces repeated assignment. |
 | H11. Can we meet the expected bound asked after Chan Theorem 5.2 for arbitrary requests? | [The two-sample argument](SAMPLES.md) gives $O(m+n+Q\log^* n)$ on complete TM and linear expected time on Monge, using Chan's reporting algorithms. Priority remains open. |
+| H12. Can complete TM threshold reporting drop the iterated logarithm without transposition? | [The guard proof](GUARDS.md) gives Las Vegas expected $O(m+n+K)$. This implies linear expected arbitrary row selection via H11's reduction. The bound fails in the worst case for a fixed draw. Priority open. |
 
 Priority and usefulness are separate tests. The proposed gap is an additive
 repair term including **upward** edits, with no supplied convex approximation.

@@ -1,29 +1,28 @@
-# Decision after round six · 17 December
+# Decision after round seven · 17 December
 
-Prioritize [two disjoint samples](SAMPLES.md) as a short, self-contained
-paper argument using published reporting theorems. Keep it at L2.
-The deterministic results are separate. The next review should try to
-invalidate the result or narrow the claimed contribution.
+Make [linear expected threshold reporting](GUARDS.md) the lead paper
+candidate. Keep the two selection corollaries in the same argument.
+L2 means internal proof and tests. Independent priority and external
+review are unresolved.
 
-1. Have a reader reconstruct both bounds from the published primitive
-   interfaces. Test the tie convention, fresh randomness conditional
-   on the retry set, ordered projection, staircase short samples and
-   the arithmetic model. Charge costs per call and per entry separately.
-2. Check for prior reductions from batched range reporting to selection
-   using two disjoint samples or adaptive retries. Search the follow-up
-   literature on offline halfplane queries, variable nearest neighbors,
-   Monge selection and randomized selection. Check the current version
-   of Chan's paper. If an earlier result covers a claim, credit it and
-   re-evaluate the remaining theorem separately.
-3. The unrestricted linear TM target would follow from a linear
-   threshold reporter. Try to remove the rescan on dispersed components
-   or prove a limitation of the proposed replacement. Report total
-   oracle probes on the existing sparse and perfect-tree fixtures. A
-   width-only counter does not establish a speedup.
-4. Limit formalization to one next lemma if useful, such as the uniform
-   gap mean or an exchangeability argument. The current Lean files
-   cover only deterministic deductions. No full formalization yet.
+1. Ask a fresh referee to reconstruct the light-survivor count without
+   seeing its proof. Red-team the use of exact sample degrees and the
+   deterministic row superset. Check whether implicit comparisons and
+   storage obey the advertised model at every depth.
+2. Trace preprints and journal versions on reporting for pseudolines,
+   matrix searching and lower envelopes, including results stated in a
+   transposed or dual model. Separate a matching **theorem** from a
+   matching **technique**. Document any earlier solution and narrow
+   the paper claim accordingly.
+3. Test a hybrid on dispersed predicates and sparse tall or wide input.
+   Record oracle counts, memory and time against both older methods,
+   including deterministic frontier. Any shortcut must retain an
+   expected bound or be labeled experimental. Try a fixed-sample
+   alternative only after addressing the triangular counterexample.
+4. Prepare an internal short manuscript after those checks. A useful
+   small Lean follow-up is the incidence double count on a fixed row
+   superset. Do not start a full probability library at this stage.
 
-Keep the deterministic [bounded-order theorem](FRONTIER.md), earlier
-[monotone theorem](QUOTAS.md) and [valuation experiment](OFFSET.md)
-as independent tracks. The new proof needs none of them.
+The one-sided convex witness result, point edits, and scalar valuation
+limitations remain separate. The new proof has no requirement for
+arithmetic tensor geometry.

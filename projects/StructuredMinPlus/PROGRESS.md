@@ -270,3 +270,64 @@ independent sorting oracle on a shift-perturbed quadratic family.
 Two local Lean checks in the coordination branch cover rank arithmetic
 and the previous deterministic allocation rule. No Lean proof of the
 sampling distribution, expectation or program is claimed.
+
+## Seventh review · 2026-12-17
+
+Plan 4e93719 on the coordination branch. Study start 58bed6a,
+[prior review](ROUND7_PRIOR.md) b053bba. Python 3.14.7 on Windows
+x64 with the standard library. Use this directory and leave assertions
+enabled. All matrices are synthetic. Results below are local runs.
+The coordinator separately checks a boundary lemma in Lean.
+
+| Command | Seconds | Scope |
+| --- | ---: | --- |
+| `python -B -S check_guards.py --full` | 165.480 | All 151 strict TM row-order pairs and 578 triples on four columns, all prefix lengths and both levels of half-sample choices. Respectively 45,300 and 867,000 paths with the real SMAWK. |
+| `python -B -S global_selection.py` | 4.270 | 4,200 comparisons against full sorting, including repeated values, both tie conventions, zero and excess requests. Rejected a negative size. |
+| `python -B -S check_samples.py` | 8.019 | Earlier two-sample regression, including 277,352 ordered pairs and ten invalid inputs. |
+
+The first command also compares **each** filter with a reconstruction
+from all light sample columns. It checks the guard list, rows surviving
+the peels, actual accepted hits and two width inequalities. On 30 more
+matrices, enumerating 5,253 first draws checks the light-survivor mean
+by integer cross multiplication. The root sets alone determine this
+event. The test uses fixed choices deeper in the recursion. The 600
+random matrices (400 violating Monge) were checked in both orientations,
+including selection, with 523,260 hits in the instrumented reports.
+Another 200 convolution cases used the guarded backend. Empty dimensions
+and four invalid uses were tested.
+
+An independent reviewer replaced the external SMAWK in memory with
+direct row minima and tested the reported invariants, including all
+6,912 paths on strict 3 by 3 orders and all 867,000 paths on 3 by 4.
+This is a separate review observation. The checked-in exhaustive script
+uses the actual implementation. For a quick replay omit `--full`,
+which skips only the 3 by 4 loop.
+
+### Arbitrary row selection with the same value oracle
+
+Run `python -B -S bench_guards.py`. Counts include all oracle calls,
+including repeated probes, tie handling, sample thresholds and extraction.
+Time excludes answer checks. The deterministic frontier used one run.
+Each randomized entry is the mean of three runs, seeds 6170–6172 for
+trees and sparse tests, 617–619 for scattered. The reporter consumes
+randomness, so the two randomized methods need not make identical
+later draws. Tests use the same matrices and output requests.
+The sparse and tree answers come from the distance formula. Scattered
+answers come from direct stable sorting.
+
+| Family | Rows | Width | Q | Frontier reads | Masked reads | Guarded reads | Seconds, frontier / masked / guarded |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | --- |
+| Tree | 127 | 7,680 | 448 | 164,386 | 273,027.3 | 411,217.0 | .1965 / .2415 / .3209 |
+| Tree | 1,023 | 86,016 | 5,120 | 2,664,434 | 3,982,644.0 | 5,806,255.0 | 3.3057 / 3.7845 / 4.8680 |
+| Sparse | 24 | 13,824 | 576 | 150,464 | 177,154.7 | 404,087.7 | .1724 / .1988 / .3445 |
+| Sparse | 36 | 46,656 | 1,296 | 548,160 | 514,256.0 | 1,172,418.0 | .6071 / .5591 / .9487 |
+| Scattered | 255 | 2,048 | 5,626 | 261,372 | 838,455.0 | 311,332.3 | .2939 / .5918 / .3654 |
+| Scattered | 1,023 | 8,192 | 23,593 | 1,282,711 | 11,769,939.3 | 1,493,991.0 | 1.4366 / 7.1812 / 1.5017 |
+
+On the larger scattered instance the old reference backend rescanned
+11,037,653.3 cells on average. The guarded reporter eliminated this
+fallback. Frontier still made fewer calls. On the other two families
+the guards cost more than either earlier method. No general wall-time
+speedup follows. The coordinator's `shared/scripts/threshold_digest.py`
+also checks seven deliberately bad draws and one independent numerical
+benchmark for threshold reporting alone.

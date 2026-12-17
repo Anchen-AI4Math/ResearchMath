@@ -1,6 +1,7 @@
 """Two disjoint samples reduce arbitrary row quotas to threshold reports.
 
-The reference threshold backends are *not* Chan's algorithms. See SAMPLES.md.
+Use guarded=True for the expected-linear complete TM reporter in GUARDS.md.
+The two older reference backends remain available. See SAMPLES.md.
 All returned column IDs are zero-based, in arbitrary order.
 """
 from collections import Counter
@@ -9,6 +10,7 @@ from random import Random
 from arbitrary import minima
 from product_bound import _smawk
 from quotas import _take
+from threshold import report as threshold_report
 
 
 def _reports(jobs, width, key, certify, stats):
@@ -64,19 +66,23 @@ def _split(n, rng):
     return tuple([j for j, z in enumerate(labels) if z == t] for t in (1, 2))
 
 
-def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True):
+def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True,
+           guarded=False):
     """Unsorted best columns under (cost(i, j), j), clipping excess quotas.
 
     With bounds=None require a complete leftmost totally monotone matrix.
     Otherwise supply one valid half-open interval per row. Partial inputs use
     scans for minima and reports, so even irregular interval masks are safe.
-    Use exact values. Set certify=False for a plain threshold scan on full
+    Use exact values. guarded=True selects the new reporter on complete
+    inputs. Otherwise set certify=False for a plain threshold scan on full
     inputs. For counters pass a fresh Counter or dict. Python's seeded
     shuffle is for reproduction, the proof assumes fresh uniform draws.
     """
     if type(n) is not int or n < 0:
         raise ValueError("width")
     m = len(quotas)
+    if guarded and bounds is not None:
+        raise ValueError("guarded reporting needs a complete matrix")
     if bounds is not None and len(bounds) != m:
         raise ValueError("bounds")
     rng = Random() if rng is None else rng
@@ -149,7 +155,21 @@ def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True):
                 assert len(chosen) == (q+1)//2
                 pivot = max((pos[x] for x in chosen), key=lambda x: key(r, x))
                 jobs.append((r, lo, hi, pivot))
-            reports = _reports(jobs, w, key, certify and bounds is None, st)
+            if guarded:
+                caps = [key(r, pivot) for r, _, _, pivot in jobs]
+                metrics = Counter()
+
+                def entry(i, x):
+                    return key(jobs[i][0], x)
+
+                reports = threshold_report(len(jobs), w, entry,
+                                           lambda i, x: entry(i, x) <= caps[i],
+                                           rng=rng, stats=metrics)
+                st["batches"] += 1
+                st["report_width"] += w
+                st.update({"guard_"+k: v for k, v in metrics.items()})
+            else:
+                reports = _reports(jobs, w, key, certify and bounds is None, st)
             active = []
             for i, candidates in zip(owner, reports, strict=True):
                 r, lo, hi, q = rows[i]
@@ -173,7 +193,7 @@ def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True):
     return out
 
 
-def witnesses(a, b, quotas, *, rng=None, stats=None, certify=True):
+def witnesses(a, b, quotas, *, rng=None, stats=None, certify=True, guarded=False):
     """Unrestricted quotas for all convolution diagonals, b discrete convex."""
     if not a or not b or len(quotas) != len(a)+len(b)-1:
         raise ValueError("shape")
@@ -189,4 +209,5 @@ def witnesses(a, b, quotas, *, rng=None, stats=None, certify=True):
     if any(type(k) is not int or k < 0 for k in quotas):
         raise ValueError("quota")
     clipped = [min(q, n, last+1, t+1, n+last-t) for t, q in enumerate(quotas)]
-    return select(n, cost, clipped, rng=rng, stats=stats, certify=certify)
+    return select(n, cost, clipped, rng=rng, stats=stats, certify=certify,
+                  guarded=guarded)
