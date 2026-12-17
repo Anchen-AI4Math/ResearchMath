@@ -1,28 +1,26 @@
-# Decision after the third round · 17 December
+# Decision after round four · 17 December
 
-Prioritize [explicit exclusions](MASKED.md) and keep edit convolution as
-an application. The mathematical evidence is internal L2. Do not elevate
-to L3 without closing the priority gaps in [the review](ROUND3_PRIOR.md).
+Lead with the [monotone quota theorem](QUOTAS.md). Keep the status L2
+for the paper argument only. Retain the one-minimum algorithm for
+unrestricted masks and the convex-edit result as separate statements.
 
-1. Search beyond the row-selection vocabulary. Try sparse overrides of
-   implicit totally monotone matrices, forbidden pairs in geometric data
-   structures and every intermediate result in both SODA 2021 papers by
-   Chan. Compare determinism, the presence of a complete oracle, whether
-   masks arrive by column, and space. Archive the standalone theorem if
-   it follows directly from previous work.
-2. Have a reviewer reconstruct the degree partition and sweep without
-   seeing the code. Test sparse overrides and a second application where
-   the sum of exclusions is small and both maximum degrees are large.
-   For the existing convolution problem the Cartesian mask already has
-   regular degrees. Do not use it as evidence of an additional speedup.
-3. Look for a second result on a meaningful generalization, such as
-   per-row lists of a few permitted minima. The present proof finds one
-   surviving minimum per row. It does not resolve selection for arbitrary
-   quotas.
-4. Keep [valuation encodings](VALUATION.md) as a side note. Search for
-   earlier local-coding necessity results and broader output models before
-   spending more time on formalization. Stop if all applications require
-   exponentially long encodings in the original entry bit size.
+1. Seek a direct reduction to earlier equal-rank and rectangular matrix
+   search. Reconstruct the comparison in [the fourth audit](ROUND4_PRIOR.md)
+   from full versions and subsequent work. Include all intermediate
+   column elimination lemmas, linear selection and tie handling. A known
+   deterministic rectangular bound on monotone quotas would stop the
+   standalone priority claim.
+2. Attack nonmonotone quotas. First test a long alternation of increases
+   and decreases with large prefix and suffix envelopes and many scales.
+   Track separately what protects a discarded column at a later jump and
+   what pays for revisiting a still-live prefix. Do not reorder the rows
+   by demand. The literal rising-quota pop already fails.
+3. Reconstruct the replay induction independently with nested pops and
+   partially filled higher buckets. If formalization becomes useful,
+   prioritize this single invariant over a complete complexity framework.
+4. Check when sparse forbidden entries preserve a small monotone
+   envelope after inflation. The convolution application only requires
+   one convex kernel. Do not assume repeated merges preserve convexity.
 
-Retain the integer MinConv correction and the failure of closure under
-repeated merges. Neither is a source of hardness.
+Keep scalar valuation as a side note. A new research investment needs
+a larger model or an application. Keep the general MinConv correction.

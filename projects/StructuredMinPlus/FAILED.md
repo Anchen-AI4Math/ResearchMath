@@ -72,3 +72,32 @@ replace that premise by changing the cost model. See [TENSOR.md](TENSOR.md).
   the maximum cost is only 1. The ATG wire inequality has a direct
   support proof, so the earlier argument cannot establish that arithmetic
   tensor geometry was necessary.
+
+## Round 4 · two distinct ways to overstate selection
+
+1. **Rising demand breaks the forward stack.** Take two copies of the row
+   $(2,1,0,3,4,\dots,12)$, zero-based columns and requests $(1,3)$.
+   The first two columns fill the first bucket. Column 2 triggers a pop,
+   eliminating column 0 permanently. It is the third-best in the second
+   row. [The regression](check_quotas.py) deliberately runs the internal
+   routine outside its contract to expose the lost column, then checks
+   the direction-aware public algorithm. Reversing one axis alone would
+   generally destroy the promise. When reversing both, preserve original
+   tie priorities.
+2. **Uniform padding with a new sweep for each group has limits.** Let
+   $n=2^L$, and for $i=0,\dots,\lfloor L-\log_2 L\rfloor$ take
+   $\lfloor n/(L2^i)\rfloor$ rows requesting $2^i$. Their total request
+   is $\Theta(n)$. In a model charging $n+$ (padded output count) for
+   each full-width uniform call, one can assume consecutive groups of
+   levels. Assign each row to the cheapest adequate open capacity and
+   discard unused capacities. A group of $b$ levels costs at least
+   $n\max(1,2^b/(4L))$ just from its smallest level and one scan.
+   This is $\Omega(nb/\log L)$, by splitting at $b=2\log_2 L$.
+   Summing gives $\Omega(nL/\log L)$. Groups of about $\log_2 L$
+   levels give the matching upper bound by summing the geometric counts.
+   This limits only the stated padding strategy. Even this family can be
+   solved in linear time by [the new method](QUOTAS.md) if the levels
+   occur in monotone order.
+
+The [saturated readout](OFFSET.md) also rules out applying the uncapped
+exact code valuation conclusion at cost $M$ without checking the cap.

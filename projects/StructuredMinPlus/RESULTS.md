@@ -1,8 +1,18 @@
 # Exact min-plus convolution with point edits
 
-**17 December.** [Arbitrary forbidden entries](MASKED.md) can be
+**Fourth review, 17 December.** [Monotone quotas](QUOTAS.md) on a
+complete $m\times n$ leftmost totally monotone matrix take deterministic
+$O(m+n+\sum_i q_i)$ time and space. This includes equal requests and
+yields output-sensitive [convolution witnesses](witnesses.py) for one
+convex input. It does not settle the general variable-quota problem.
+[Chan's two manuscripts](ROUND4_PRIOR.md) are now available for
+comparison. [Offset and saturation](OFFSET.md) extend the scalar model.
+The four [Lean lemmas](QuotaCut.lean) verify local deletion implications
+only. Priority is open for all paper claims.
+
+**Third review, 17 December.** [Arbitrary forbidden entries](MASKED.md) can be
 handled in deterministic $O(R+u+H)$ time, with linear workspace in the
-dimensions for column streams. This is the lead paper candidate. The
+dimensions for column streams. This was the third-round lead. The
 [priority check](ROUND3_PRIOR.md) rules out using the previous
 bounded-degree guarantee alone as a contribution. The
 [prime-valuation note](VALUATION.md) studies a separate restricted model.

@@ -131,3 +131,18 @@ of holes, filters, and selects. Compare against both expected bounds,
 including the alternative with an additive output term. The other
 paper's Theorem 3.3 selects one rank per row. The distinction matters
 for output-sensitive comparisons. Priority is open.
+
+### Monotone-demand follow-up, 17 December
+
+[Our restricted theorem](QUOTAS.md) addresses equal requests and,
+more generally, monotone requests in rectangular matrices.
+[The fourth comparison](ROUND4_PRIOR.md) gives direct Chan citations.
+Two additional 32-result semantic searches used equal-quota batch
+reduction and presorted pseudoline reporting terminology. An Undermind
+full-text query on [Mansour, Park, Schieber and Sen](https://doi.org/10.1142/S0218195993000087)
+pointed to a 20-page report version, Theorem 2 and §7. The latter
+apparently notes that the algorithm can also locate earlier ranks.
+This is a secondary lead from an automated reader with imperfect OCR.
+Recheck the journal text and rectangular parameter conventions before
+drawing any conclusion about the intermediate lemmas. No absence of
+prior work follows from the search.

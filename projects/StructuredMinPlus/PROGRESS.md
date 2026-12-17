@@ -152,3 +152,31 @@ matched the local replay. The command emits its hashes and counts as JSON.
 These are correctness tests against direct search. They exercise the
 same code on two machines. They do not constitute an independent proof,
 a claim of literature priority or a comparison of hardware performance.
+
+## Fourth review · 2026-12-17
+
+Started from 09ab25b, with plan b2dad77 on the coordinator branch.
+Checked the library board, all seven open study and coordinator drafts,
+and Mathlib fc4f59e5. [Full-text update](ROUND4_PRIOR.md). Independent
+review raised the dormant-bucket issue. The [paper proof](QUOTAS.md)
+now uses induction on entry depth, and one live list for each recursive
+call. The test code checks ordering and accounting at runtime.
+Use CPython with assertions on. All new inputs are synthetic.
+
+| Command from this folder | Seconds | Observations |
+| --- | ---: | --- |
+| `python -B -S check_quotas.py` | 4.148 | 44,991 exhaustive cases from strict 2 by 4 and 3 by 3 orders with arbitrary quotas and binary 2 by 3 matrices with every exclusion mask and quota. 960 additional generated inputs, boundary shapes, wrong-direction regression and 6 rejections. |
+| `python -B -S witnesses.py` | 3.842 | 17,280 small and 500 generated convolutions versus direct sorting. Rejected a nonconvex kernel. |
+| `python -B -S check_offset.py` | 0.935 | Offset 1, cap 2, standard costs 0 or 1. Accepted 0 of 4,096 coefficient arrays modulo 8 and 72 of 531,441 modulo 27. Also 16 cases at the lower cap boundary. |
+| `lean -j1 -DwarningAsError=true QuotaCut.lean` | 3.872 | Four named theorems, each reporting no axiom dependencies. Lean 4.36.0 (611c117b) with Init alone. First attempts relied on unimported order names and incorrect named arguments. Explicit natural-number lemmas resolved both. |
+| `python -B -S batch_quotas.py` | 28.081 local, 8.491 remote | Eight seeds 271218 through 271225. Each ran 1,500 comparisons against sorting. |
+
+Windows CPython 3.14.7 locally. One private OpenMathOS worker used
+CPython 3.12.14. The per-seed dictionaries and the three LF-normalized
+source hashes matched exactly. The program outputs both as JSON.
+12,000 matrices had 19,578,215 cells, 616,197 exclusions and 11,745
+inputs with ties. Counters recorded 498,056 pops, 691,811 column replays
+and 995,981 permanent stack deletions. The runs include arbitrary quotas
+using the public fallback and nonincreasing requests using the core.
+Two machines executing the same files verify reproducibility. Timings
+are not a speed comparison. No Lean proof of the algorithm is claimed.
