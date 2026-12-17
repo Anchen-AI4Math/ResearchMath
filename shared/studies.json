@@ -18,7 +18,7 @@
     },
     "StructuredMinPlus": {
       "branch": "m0/minplus",
-      "commit": "09ab25b38b4db5d7d49fe83354256b5bbc5d97e7",
+      "commit": "547fd064d29867c4a23e11007a1f5a517b3552f4",
       "pr": 11,
       "hours_ceiling": 4,
       "level": "L2"
@@ -39,7 +39,7 @@
     },
     "FineGrainedLean": {
       "branch": "m0/fine",
-      "commit": "25d78473ee0720ee42886eac2aa3b5764963575d",
+      "commit": "c4868b9258564bcd4d64c73d0e4206463ecbca02",
       "pr": 13,
       "hours_ceiling": 2,
       "level": "L1"

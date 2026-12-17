@@ -1,6 +1,6 @@
 # 第三轮评审 · 2026 年 12 月 17 日
 
-[事前计划](ROUND3_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](studies.json) · [第二轮及勘误](ROUND2.md)
+[事前计划](ROUND3_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [六个固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/52535e14c4e75270db99ba8477dfff2d2147822f/shared/studies.json) · [第二轮及勘误](ROUND2.md)
 
 **继续 C 的查新和反例搜索，保留 F 的程序组合验证。** 本轮最有价值的变化是把一个按最大度数计费的问题改成按实际禁位总数计费。旧的局部结论已有直接推导。新结论有纸面证明和可复现实验，原创性待查。B 保持归档，A、D、E 暂停。没有 L3。
 
