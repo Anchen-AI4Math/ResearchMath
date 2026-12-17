@@ -194,3 +194,12 @@ remove a logarithmic factor for point-line incidence problems, and
 consider offline range searching with semialgebraic sets. Their
 abstracts do not supply the required bound here for an arbitrary
 totally monotone oracle. The review identified no matching theorem. Coverage remains incomplete.
+
+## Round 8 · 2026-12-17
+
+[Threshold reporting and duality](ROUND8_PRIOR.md) checks the
+Agarwal–Sharir construction and a local obstacle to supplying the
+transpose comparisons of Chan's Theorem 2.1. It also checks multiple
+ranks in Alon–Azar and interval threshold queries in Zheng–Prigan.
+The search found no stronger general oracle bound than Theorem 4.1
+in the examined passages. Batched reductions and priority remain open.
