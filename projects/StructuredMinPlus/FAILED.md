@@ -174,3 +174,21 @@ exact code valuation conclusion at cost $M$ without checking the cap.
   the printed Theorem 5.2 expression alone. A [different family](ROUND7_PRIOR.md)
   addresses several full-width charges. The balanced linear-output
   regime suffices to compare the seventh-round displayed bounds.
+
+## Round eight · time in expectation does not bound peak storage
+
+* Repeatedly sampling one shared hitting column can retain $m$ row IDs
+  at every depth, even for $K=m$. The iterative [reporter](threshold.py)
+  stores disjoint lists of dropped rows and restores them in row order.
+* With $m=n=N$ divisible by four and identical increasing rows, asking
+  for two items per row can produce $N(3N/4+1)$ intermediate hits
+  when the first sample is the last quarter. A global request for $N$
+  can yield $N^2$ hits when the maximum cell is drawn every time.
+  Both events have positive probability. The uncapped expectation
+  argument is intact. The implementation now restarts **before**
+  exceeding the limits in [Sections 7–8](paper/reporting.tex). See
+  [forced draws](check_storage.py). Truncating the lists in encounter
+  order would be unsound because report order need not follow key order.
+* A direct transpose comparison can require a linear search in the
+  [restricted zero-preprocessing setting](ROUND8_PRIOR.md). This leaves
+  batched comparisons after preprocessing open.

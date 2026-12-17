@@ -47,6 +47,8 @@ def inspect(a, n, limits, rng, right=False, trace=None):
             small = [x for x in after if sum(hit(r, x) for r in rows) <= t]
             assert all(any(beats(r, x) for r in eligible) for x in small)
             trace[t] += len(small)
+            trace["U"] += t*len(after)
+            trace["V"] += t*len(before)
 
     st = Counter()
     result = report(len(a), n, key, hit, rng=rng, stats=st, audit=audit)
@@ -56,6 +58,12 @@ def inspect(a, n, limits, rng, right=False, trace=None):
     assert st["peel_width"] <= st["weighted_after"]
     assert st["guard_entries"] <= 2*st["weighted_before"]
     return st
+
+
+def check_weights(sums, draws, n, d):
+    # Root contributions only, summing over draws including skipped stages.
+    assert sums.pop("U", 0) <= draws*5*sum(d)
+    assert sums.pop("V", 0) <= draws*(n+10*sum(d))
 
 
 def tiny(m=2):
@@ -71,6 +79,7 @@ def tiny(m=2):
                 for first in combinations(range(4), 2):
                     inspect(table, 4, [k-1 for k in q], Forced(first, second), trace=sums)
                     count += 1
+                check_weights(sums, 6, 4, q)
                 for t, num in sums.items():
                     assert num*3 <= 6*2*sum(k >= max(1, t-1) for k in q)
     print(f"{m}x4 strict TM orders, complete sample paths with quotas", matrices, count)
@@ -90,6 +99,7 @@ def exact():
                     trace=sums)
             tests += 1
         d = [sum(z <= limit for z in row) for row, limit in zip(a, q)]
+        check_weights(sums, comb(n, b), n, d)
         for t, num in sums.items():
             assert num*(b+1) <= comb(n, b)*(n-b)*sum(k >= max(1, t-1) for k in d)
         cases += 1

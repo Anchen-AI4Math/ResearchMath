@@ -4,10 +4,10 @@ from time import perf_counter
 
 from product_bound import _smawk
 from quotas import _nth, _take
-from threshold import report
+from threshold import ReportLimitExceeded, report
 
 
-def global_best(m, n, cost, count, *, rng=None, rightmost=False):
+def global_best(m, n, cost, count, *, rng=None, rightmost=False, stats=None):
     """Return (row, col) pairs, resolving ties by row and oriented column."""
     if any(type(z) is not int or z < 0 for z in (m, n, count)):
         raise ValueError("negative or non-integral size")
@@ -36,7 +36,13 @@ def global_best(m, n, cost, count, *, rng=None, rightmost=False):
         # A draw index gives distinct selection keys even for repeated cells.
         draws = [(entry(rng.randrange(u), rng.randrange(n)), i) for i in range(n)]
         pivot = _nth(draws, rank-1)[0]
-        hits = report(u, n, entry, lambda i, j: entry(i, j) <= pivot, rng=rng)
+        try:
+            hits = report(u, n, entry, lambda i, j: entry(i, j) <= pivot,
+                          rng=rng, limit=16*k)
+        except ReportLimitExceeded:
+            if stats is not None:
+                stats["budget_restarts"] = stats.get("budget_restarts", 0)+1
+            continue
         candidates = [(r, j) for r, group in zip(rows, hits, strict=True) for j in group]
         if len(candidates) >= k:
             return _take(candidates, k, key)

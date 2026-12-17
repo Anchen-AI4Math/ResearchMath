@@ -260,8 +260,11 @@ them. Each row has at most one live deletion record. Free the temporary
 row arrays before descent, rematerialize rows by traversal on ascent
 and allocate the stage arrays only after the child has finished.
 Stage retirements use temporary arrays, leaving the shared list
-intact. Total saved column widths are at most $2n$. The Python code
-uses the simpler expected-space version.
+intact. Total saved column widths are at most $2n$. The current [Python version](threshold.py)
+saves discarded row IDs in order and merges on return, with the same
+worst-case space. See [the manuscript](paper/README.md) for this
+variant and the bounded selection algorithms superseding the uncapped
+reductions in Section 7.
 
 **A bad draw.** Let $m=1$, $n=2b$, with increasing keys and exactly
 the first $b$ hits. If the sample consists of the last $b$ columns,

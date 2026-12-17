@@ -331,3 +331,46 @@ the guards cost more than either earlier method. No general wall-time
 speedup follows. The coordinator's `shared/scripts/threshold_digest.py`
 also checks seven deliberately bad draws and one independent numerical
 benchmark for threshold reporting alone.
+
+## 17 December 2026 · round eight
+
+[Internal manuscript](paper/README.md) · [Duality and priority review](ROUND8_PRIOR.md)
+
+A fresh internal reader saw the algorithm before the count. For each
+fixed eligible row, order all light columns first in key order. The first
+sample position bounds all the light survivors witnessed in that row.
+The gap calculation independently reproduces the insertion bound.
+Both proofs appear in Section 5. A separate reader identified oversized
+intermediate reports. Sections 6–8, the iterative reporter and capped
+selectors address this. See [the counterexamples](FAILED.md).
+The explicit-output lower bound of Section 9 assumes that $K$ is unknown.
+The resulting reporting time is tight in this oracle model. Priority open.
+
+CPython 3.14.7 on Windows, single process, assertions on. Commands are
+in [the reproduction guide](paper/README.md). Local observations in seconds
+include driver work and omit interpreter startup.
+
+| Driver | Observation | Seconds |
+| --- | --- | ---: |
+| check_guards.py --full | 151 and 578 TM order tables, all prefix lengths and sample paths (45,300 and 867,000). Both root weight bounds checked in addition to light counts. Further 5,253 draws on 30 inputs, 600 random matrices including 400 non-Monge, both tie conventions, 200 witness instances and four invalid cases. | 119.040 |
+| check_storage.py | 30 report caps, invalid limits, empty and restored rows, four forced sizes for both selection schemes | 2.095 |
+| global_selection.py | 4,200 requests against direct sorting | 4.082 |
+| check_samples.py | Includes 277,352 ordered sample pairs | 6.700 |
+
+Forced runs use identical increasing rows, quotas 2 and global $k=N$.
+The first uncapped lengths are computed from the construction. The
+budget and restart count are per algorithm. Peaks are local Python
+tracemalloc bytes including returned objects. They do not measure RSS.
+
+| $N$ | Row length / budget / restarts | Global length / budget / restarts | Peak bytes, row / global |
+| ---: | ---: | ---: | ---: |
+| 64 | 3,136 / 8,192 / 0 | 4,096 / 1,024 / 1 | 239,354 / 88,225 |
+| 128 | 12,416 / 16,384 / 0 | 16,384 / 2,048 / 1 | 461,171 / 169,480 |
+| 256 | 49,408 / 32,768 / 1 | 65,536 / 4,096 / 1 | 1,225,627 / 309,961 |
+| 512 | 197,120 / 65,536 / 1 | 262,144 / 8,192 / 1 | 2,170,771 / 444,467 |
+
+The probe counts from bench_guards.py matched round seven. On the
+largest scattered input ($m=1023$, $n=8192$, $Q=23593$), frontier,
+mask and guards gave 1,282,711, 11,769,939.3 and 1,493,991.0 calls,
+taking 0.9985, 5.4101 and 1.1704 seconds respectively. No speed
+claim over frontier. No hybrid was used.

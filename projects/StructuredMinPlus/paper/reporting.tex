@@ -1,0 +1,583 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[letterpaper,left=1.08in,right=1.08in,top=1.04in,bottom=1.02in,headheight=15pt,headsep=17pt,footskip=30pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor,fancyhdr}
+\usepackage[unicode,colorlinks=true]{hyperref}
+\definecolor{ink}{HTML}{12334A}
+\definecolor{sea}{HTML}{00695F}
+\definecolor{muted}{HTML}{485D68}
+\definecolor{fog}{HTML}{EDF4F4}
+\hypersetup{pdftitle={Output-Sensitive Reporting and Selection in Totally Monotone Matrices},
+pdfauthor={},linkcolor=sea,citecolor=sea,urlcolor=sea}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}Reporting and selection in totally monotone matrices}
+\fancyhead[R]{\footnotesize\sffamily\color{sea}RESEARCH DRAFT}
+\fancyfoot[L]{\footnotesize\sffamily\color{muted}17 December 2026}
+\fancyfoot[R]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\setlength{\parindent}{1.15em}
+\setlength{\parskip}{2.6pt}
+\setlength{\emergencystretch}{1.4em}
+\renewcommand{\arraystretch}{1.12}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{corollary}{Corollary}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\OO}{\mathcal{O}}
+\newcommand{\win}{\operatorname{win}}
+\newcommand{\secname}[1]{\section{\texorpdfstring{\color{ink}#1}{#1}}}
+\newcommand{\lead}[1]{\par\smallskip\noindent\textbf{\color{ink}#1}\enspace}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{\textsf{doi:\,#1}}}
+\newcommand{\codeline}[2]{\par\noindent\makebox[1.8em][r]{\scriptsize\sffamily\color{muted}#1}\hspace{.85em}#2}
+\begin{document}
+\thispagestyle{first}
+\noindent{\footnotesize\sffamily\bfseries\color{sea}ALGORITHMS \quad / \quad INTERNAL REVIEW DRAFT}
+\hfill{\footnotesize\sffamily\color{muted}17 December 2026}\par
+\vspace{4pt}
+\noindent{\color{ink}\rule{\linewidth}{1.05pt}}\par
+\vspace{8pt}
+{\centering\LARGE\bfseries\color{ink}
+Output-Sensitive Reporting and Selection\\[3pt]
+in Totally Monotone Matrices\par}
+\vspace{12pt}
+\begin{quote}\small
+\noindent\textbf{\color{sea}Abstract.}
+Given a complete $m\times n$ totally monotone matrix and an independent
+threshold for each row, we give a Las Vegas algorithm that reports all
+$K$ qualifying entries in expected $O(m+n+K)$ time. We recursively solve
+one half of the columns. A sampled column with a short output list can
+certify the locations of hits in many other columns. We increase the
+allowed list length in powers of two, removing layers of row minima
+between stages. Although the set of surviving rows depends on the sample,
+a deterministic superset suffices for a backwards count. Two reductions
+give the same input-plus-output bound for arbitrary row quotas and for
+global selection. The latter requires comparisons across rows. All three
+algorithms admit worst-case linear space in the dimensions and output size.
+\end{quote}
+
+\secname{Introduction}
+Consider the following offline search problem. Columns are alternatives,
+rows are queries, and each query orders the alternatives. Once a column
+beats an earlier column, it continues to do so on all subsequent queries.
+The best alternative in every row can be found in linear time by
+SMAWK~\cite{smawk}. What if we want all alternatives that meet a
+row-specific threshold? Even in one row they can be scattered among
+arbitrarily many disjoint intervals of column indices.
+
+Chan~\cite[Theorem 4.1]{chan} obtained expected $O(m+n+K\log^* n)$ time
+for complete totally monotone matrices and asked whether the iterated
+logarithm could be reduced further. A linear bound was known when the
+transpose is also totally monotone, in particular for Monge matrices.
+We obtain a linear bound without the transpose assumption. Section~9
+shows that it is tight for explicit reporting in our oracle model.
+
+The obstacle is to avoid repeatedly scanning a wide set of columns for
+rows with very different output sizes. Our algorithm measures the output
+sizes of just the sampled columns. It uses this information twice.
+Short lists can be inspected cheaply. A column that evades inspection
+is either sufficiently prolific to pay for further work or would be a
+row minimum if inserted into the eligible sample. The second event
+admits an output-sensitive count even when the rows have been selected
+adaptively.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & Chan~\cite[Thms.\ 4.1, 5.2, 5.1]{chan} & This draft\\
+\midrule
+Thresholds & $O(m+n+K\log^* n)$ & $O(m+n+K)$\\
+Row quotas, all positive & $O((n+Q)\log^* n)$ & $O(m+n+Q)$\\
+Global selection & $O(m+n+k\log^* n)$ & $O(m+n+k)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small All entries are expected time bounds. For reporting, Chan also gives
+$O(m+n\log^{(c)}n+K)$ for any fixed positive integer $c$. The notation
+$\log^{(c)}$ denotes $c$ successive logarithms.}
+
+\newpage
+\secname{Model and results}\label{sec:model}
+Let $[s]=\{1,\ldots,s\}$. Each row $r\in[m]$ has a strict total order
+$\prec_r$ on $[n]$, with smaller keys preferred. We assume $m,n\ge1$ unless stated otherwise. Our convention for total
+monotonicity is
+\begin{equation}\label{tm}
+ r<s,\quad a<b,\quad b\prec_r a \quad\Longrightarrow\quad b\prec_s a .
+\end{equation}
+An earlier column's win therefore persists upwards. The input also
+provides a predicate on cells. In each row its true entries, called
+\emph{hits}, form a prefix of the key order, possibly empty. Its length
+is unknown. Ordered restrictions of rows and columns preserve both
+promises. The matrix is complete, including cells that miss.
+
+For values $A[r,c]$ with the strict right-win implication
+($A[r,b]<A[r,a]$ persists downwards for $a<b$), use keys
+$(A[r,c],c)$. For the weak implication (replace $<$ by $\le$) of
+Chan~\cite[p.~1465]{chan}, use $(A[r,c],-c)$. Either convention gives
+\eqref{tm} under its corresponding promise and permits the predicate
+$A[r,c]\le t_r$. The distinction matters. Rows $(1,0)$ and $(0,0)$
+satisfy the weak implication, yet their leftmost winners move backwards.
+
+We count within-row comparisons, predicate calls and word RAM operations
+at unit cost. A word holds a cell index or output count. Array access
+and generation of a uniform integer in a word-sized range cost constant
+time. Each independent trial uses fresh randomness. All output orders are
+arbitrary. Space includes output and excludes the read-only oracle.
+
+\begin{theorem}\label{main}
+All $K$ hits can be reported in $O(m+n+K)$ expected time and
+$O(m+n+K)$ worst-case words.
+\end{theorem}
+\begin{corollary}\label{row}
+Given requests $0\le q_r\le n$, one can report the first $q_r$ columns
+in every row in expected $O(m+n+Q)$ time and worst-case $O(m+n+Q)$
+words, where $Q=\sum_r q_r$.
+\end{corollary}
+\begin{corollary}\label{global}
+Given constant-time comparisons under a strict global order extending
+the row orders, one can report the first $k$ cells in expected
+$O(m+n+k)$ time and worst-case $O(m+n+k)$ words.
+\end{corollary}
+
+\lead{Related work.}
+Kravets and Park~\cite{kp} report a common quota $q$ per row in
+$O(q(m+n))$ time. The winning layers used below occur in
+Park~\cite[\S3.1.1]{park}. Our sampling argument follows the general
+backwards-analysis principle of Clarkson and Shor~\cite{cs}.
+Chan~\cite[\S\S2,4]{chan} uses sampled envelopes, conflict lists and
+multiscale sampling. Here one exact recursive report supplies every
+degree cutoff. We use no geometric intersection or transposition oracle.
+
+Agarwal and Sharir~\cite{as} preserve sidedness under pseudoline
+duality, but evaluating an order in the dual arrangement has a cost.
+Chan~\cite[p.~1468, n.~3]{chan} notes the same difficulty. We cannot
+assume constant-time comparisons of dual objects. The comparison
+bounds of Alon and Azar~\cite{aa} concern selecting ranks. Reporting
+every member of an unknown prefix also requires accounting for the
+work of organizing and emitting the output.
+
+\newpage
+\secname{Two uses of row minima}\label{sec:local}
+On ordered subsets of rows $R$ and nonempty columns $G$, let $w(r)$ be
+the best column of $G$ in row $r$. The winners $w(r)$ are nondecreasing
+in row order by \eqref{tm}. SMAWK obtains them in $O(|R|+|G|)$ time.
+Write $W$ for the distinct winners in column order.
+
+\begin{lemma}[A winning layer]\label{peel}
+All hits on $R\times W$ can be listed in $O(|R|+|G|+z)$ time,
+where $z$ is the number listed. A row whose winner misses has no hits
+in $G$.
+\end{lemma}
+\begin{proof}
+For a fixed row $r$, consider consecutive members $a<b$ of $W$.
+If $b\le w(r)$, then $b$ wins in some row no later than $r$, so
+$b\prec_r a$. If $a\ge w(r)$, then $a$ wins in some row no earlier than
+$r$, so $a\prec_r b$. Along $W$, keys decrease to $w(r)$ and then
+increase. Compress the consecutive runs of equal winners and remember
+the run index for each row. Walk from that index in both directions
+to the first miss, testing the center only once. At most two extra
+misses per row are tested. A miss at the center rules out the whole row.
+\end{proof}
+
+\begin{lemma}[Two boundary rows]\label{boundary}
+Let $x\notin G$. Split $R$ at the transition from $w(r)<x$ to $w(r)>x$.
+Compare $x$ with the winner in the last row $i$ of the prefix and
+the first row $j$ of the suffix, omitting a test on an empty side.
+If $x$ loses every available test, all its prefix hits are hits of
+$w(i)$ and all its suffix hits are hits of $w(j)$. Otherwise it wins
+some row on insertion into $G$.
+\end{lemma}
+
+\begin{center}
+\setlength{\unitlength}{1pt}
+\begin{picture}(407,89)
+\color{fog}\put(92,45){\rule{174pt}{36pt}}\put(92,5){\rule{174pt}{35pt}}
+\color{muted}\small
+\put(0,64){\makebox(80,10)[r]{earlier rows}}
+\put(0,13){\makebox(80,10)[r]{later rows}}
+\put(71,46){\makebox(14,11)[r]{$i$}}
+\put(71,28){\makebox(14,11)[r]{$j$}}
+\put(92,42){\line(1,0){174}}
+\color{sea}\linethickness{.75pt}
+\put(177,5){\line(0,1){75}}\put(177,80){\makebox(0,10){$x$}}
+\put(177,51){\vector(-1,0){31}}\put(177,33){\vector(1,0){36}}
+\color{ink}
+\put(104,75){\circle*{4}}\put(123,63){\circle*{4}}\put(143,51){\circle*{5}}
+\put(216,33){\circle*{5}}\put(234,21){\circle*{4}}\put(250,10){\circle*{4}}
+\put(279,51){\makebox(120,12)[l]{$w(i)\prec_i x$ persists up}}
+\put(279,23){\makebox(120,12)[l]{$w(j)\prec_j x$ persists down}}
+\end{picture}
+\par\smallskip
+\begin{minipage}{.94\linewidth}\small
+\textbf{Figure 1.} Dots are sample winners in six active rows. Each arrow
+points from the tested column to a guard. One guard list per side
+covers every possible hit of the tested column if both comparisons pass.
+\end{minipage}
+\end{center}
+\begin{proof}
+In the prefix, $w(i)<x$ and $w(i)\prec_i x$ imply $w(i)\prec_r x$
+for every $r\le i$. The suffix follows from \eqref{tm} with $x<w(j)$.
+Use the prefix property of hits. A winning comparison against a row
+minimum gives the converse immediately.
+\end{proof}
+
+\lead{Computing all cuts.}
+Store the first and last active row of each winner run.
+For an ordered set $D$ disjoint from $G$, merge $D$ with $W$.
+The predecessor of $x$ in $W$ supplies $i$ and the successor supplies
+$j$. The merge and all boundary tests cost $O(|D|+|W|)$ after SMAWK.
+We need neither pairwise crossing locations nor comparisons across rows.
+
+\newpage
+\secname{Reporting from a single recursive sample}\label{sec:algorithm}
+A call has ordered row and column sets $I,C$ of sizes $u,v$. It appends
+row indices to shared lists $L_x$, one per original column. Each list
+is empty on entry to the first call processing its column. Write
+$P$ for the rows with a hit in $C$. Sampling columns from $C$ is done
+without replacement and all subsets retain their original order.
+
+\begin{center}
+\begin{minipage}{.96\linewidth}
+\color{ink}\hrule\smallskip
+\textbf{Report}$(I,C)$\hfill\small Shared output lists $L_x$\par
+\color{black}
+\codeline{1}{If either set is empty, return. If $v=1$, test all rows and return the hits.}
+\codeline{2}{Compute $P$ by testing each row minimum. If $P=\varnothing$, return.}
+\codeline{3}{Draw a uniform $b=\lfloor v/2\rfloor$ element set $B\subseteq C$. Call \textbf{Report}$(P,B)$.}
+\codeline{4}{Set $R=P$, $D=C\setminus B$, $t=1$. For $a\in B$ fix $e_a=|L_a|$.}
+\codeline{5}{\textbf{While} $R,D$ are both nonempty \textbf{do}}
+\codeline{6}{\quad Set $G_t=\{a\in B:e_a\le t\}$.}
+\codeline{7}{\quad Filter $D$ using winners on $R\times G_t$ as described below.}
+\codeline{8}{\quad Repeat at most $t$ times, stopping if $R$ or $D$ becomes empty.}
+\codeline{9}{\qquad Find the winners $W$ on $R\times D$. Report their hits by Lemma~\ref{peel}.}
+\codeline{10}{\qquad Retire rows whose winner misses and remove all of $W$ from $D$.}
+\codeline{11}{\quad Double $t$.}
+\smallskip\color{ink}\hrule
+\end{minipage}
+\end{center}
+
+\lead{Filtering.}
+An empty guard set $G_t$ leaves $D$ unchanged. Otherwise apply
+Lemma~\ref{boundary} to each $x\in D$ against this same set. Retain $x$ if it
+wins an available test. If it loses all tests, scan $L_{w(i)}$ for
+row IDs at most $i$ and $L_{w(j)}$ for IDs at least $j$, omitting
+absent sides. Retest the predicate at $(r,x)$ for each such row $r$,
+append each hit to $L_x$, and remove $x$. The two scans concern
+disjoint row ranges. Even sample columns with no hits are eligible
+guards.
+
+\lead{Why the report is exact.}
+We induct on $v$. After the call on $B$, all columns outside $D$ have
+been reported exactly, and rows outside $R$ have no hits in $D$.
+Indeed the initial minimum tests discarded only empty rows. The
+invariant permits a guard scan to read a retired row, since the retest
+must fail. For active rows, Lemma~\ref{boundary} covers every hit of a
+removed column, including when one side is empty. Peeling preserves
+the invariant by Lemma~\ref{peel}. No column processed in one step is
+processed in a later step of this call. Every nonempty peel removes
+at least one column, so termination and correctness hold for every draw.
+
+\lead{The role of a stage.}
+The cost of testing a discarded column is at most two lists of length
+$t$ plus constant work. A retained column may participate in
+$t$ subsequent searches. We next bound both costs in the same units.
+
+\lead{Example.}
+Let the first row order be $1,2,\ldots,6$ and the second its reverse,
+with three hits per row. For $B=\{2,4,6\}$ the three lists are
+$\{1\},\{2\},\{2\}$ in row IDs. All are eligible at $t=1$.
+The winners are 2 and 6. Columns 3 and 5 both lose both boundary
+tests, but retesting the two lists gives different hits, row 1 for
+column 3 and row 2 for column 5. Column 1 beats 2 in the first row.
+It survives the filter and is reported by the first peel.
+
+\newpage
+\secname{Counting survivors without conditioning on a stage}
+Fix the input to one call before drawing $B$. Write $d_r$ and $e_x$
+for the true hit counts in each row and column of $I\times C$.
+Write $K_0=\sum_r d_r=\sum_x e_x$. These counts are for analysis.
+The algorithm learns $e_x$ only for sampled columns before filtering.
+
+For dyadic $t\ge1$ let $V_t,U_t$ be the pending columns just before
+and after filtering, both empty if the stage is never reached. A row
+still active at stage $t$ survived $1+2+\cdots+t/2=t-1$ peels, each
+reporting at least one new hit in it. It also passed the initial test.
+Thus every active row belongs to the fixed set
+\[
+ H_t=\{r\in I:d_r\ge\max(1,t-1)\},
+ \qquad
+ \sum_t t|H_t|\le\sum_{d_r>0}(2d_r+1)\le3K_0 .
+\]
+Indeed the powers of two through $d_r+1$ sum to at most $2d_r+1$.
+Using $H_t$ lets us count over the original sample space.
+
+\begin{lemma}\label{light}
+Let $F_t=\{x\in C:e_x\le t\}$ be the light columns. Then
+\[
+ \E|U_t\cap F_t|\le (v-b)|H_t|/(b+1)\le |H_t| .
+\]
+\end{lemma}
+\begin{proof}
+A light survivor $x$ beats every column of $B\cap F_t$ in some row
+$r\in H_t$, by Lemma~\ref{boundary}. If the guard set is empty choose
+any active row. Choose the first such active witness when several
+exist. Map $(B,x)$ to $(B\cup\{x\},r)$. Given the image $(S,r)$, the
+unique best member of $S\cap F_t$ in row $r$ recovers $x$, hence also
+$B$. Lightness is fixed across all possible preimages. Internal random
+choices of the recursive call cannot alter its exact sets of hits.
+There are at most $\binom{v}{b+1}|H_t|$ images. Divide by
+$\binom{v}{b}$ and use $b=\lfloor v/2\rfloor$.
+\end{proof}
+
+\lead{A second count.}
+For each fixed $r\in H_t$, order all $v$ columns with the light columns
+first in row-key order, followed by the remaining columns in index order.
+Every light survivor witnessed by $r$ is before the first sampled
+position, even if all sampled columns are heavy. The $b+1$ gaps around
+the sampled positions are uniform over weak compositions of $v-b$.
+Each has mean $(v-b)/(b+1)$. Summing the first gap over these fixed
+rows gives the lemma again.
+
+\lead{Heavy columns.}
+Column $x$ is heavy only for $t<e_x$. The sum of these powers of two
+is at most $2e_x$. Combining this deterministic charge with
+Lemma~\ref{light} gives
+\begin{equation}\label{weights}
+ \sum_t t\,\E|U_t|\le5K_0,\qquad
+ \sum_t t\,\E|V_t|\le v+10K_0 .
+\end{equation}
+The second inequality uses $V_{2t}\subseteq U_t$. Neither bound assumes
+a fresh sample at a later stage.
+
+\newpage
+\secname{Accounting for all work and storage}
+\lead{Building the eligible sets.}
+Bucket columns $a\in B$ by the least dyadic $t\ge e_a$ starting at one.
+A table up to $|P|$ maps degrees to bucket indices in $O(u)$ setup time.
+For example the index starting at zero is the bit length of
+$\max(1,e_a)-1$, with zero assigned length zero. Append columns in
+order. Buckets beyond the table are empty.
+
+The conceptual set $G_t$ need never be scanned in full. At the first
+stage use its bucket. At each subsequent stage merge only the previous
+distinct guard winners with the new bucket. Every currently active row
+was active earlier, so its old best guard, if any, is still represented.
+The winner in the merge is therefore exactly the winner in $G_t$.
+The total length of these merges, including the initial bucket, is at
+most $b+\sum_t |H_t|$. Constructing fresh arrays only for the current
+subproblem avoids clearing any universe-sized table per stage.
+
+\lead{Cost of one call outside its child.}
+Sampling and partitioning take $O(u+v)$ time. The SMAWK calls for the
+guards and the cut sweeps cost in total
+$O(b+\sum_t(|H_t|+|V_t|))$. At most $2\sum_t t|V_t|$ list entries are
+inspected. Peeling scans at most $\sum_t t|U_t|$ column positions.
+Each visit to a row in a peel either emits at least one new hit or
+permanently retires the row for this call. There are at most $K_0+u$
+such visits. Further work to write hits is $O(K_0)$. Equation~\eqref{weights}
+bounds the conditional expected local work by $O(u+v+K_0)$.
+
+\lead{The recursive chain.}
+Let $u_i,v_i,K_i$ be the row count, width and hit count at depth $i$,
+using zeros for absent calls. Widths sum to at most $2n$. Each hit
+enters the child with conditional probability $b/v\le1/2$ when a child
+exists. Also $u_{i+1}\le K_i$ since we drop empty rows before recursing.
+Consequently
+\[
+  \sum_i\E K_i\le2K,\qquad
+  \sum_i\E u_i\le m+2K .
+\]
+Summing the local bounds proves the time claim of Theorem~\ref{main}.
+
+\lead{Worst-case space.}
+On descent keep the partitioned column lists but save only the
+\emph{discarded} rows in each frame. These discarded sets are disjoint.
+On return the child restores its input rows, which are exactly $P$.
+Use a temporary copy for the shrinking active set, then merge $P$
+with the saved rows to restore $I$. This adds $O(u)$ local work.
+Release search scratch space before descending. At most one call uses
+stage scratch space at a time. Each hit is written once into a shared
+column list. Regrouping by row once at the end also fits the claimed
+$O(m+n+K)$ words. This finishes the proof of Theorem~\ref{main}.
+
+\lead{A bad draw.}
+For one increasing row with hits in the first $b$ of $2b$ columns,
+sampling the last $b$ leaves every pending column better than every
+guard. The sum of peel widths is $b(b+1)/2$. This event has positive
+probability, so the time analysis genuinely uses expectation.
+
+\newpage
+\secname{Selection with different quotas in each row}
+We prove Corollary~\ref{row}. First analyze an unrestricted run. At a
+node of width $v$, ignore zero requests, handle all unit requests
+together by SMAWK and put $h_r=\lceil q_r/2\rceil$ for the rest.
+If $h_r>a=\lfloor v/4\rfloor$, read the row and select directly in
+$O(v)=O(q_r)$ time. All truncations and order statistics use linear
+selection~\cite{bfprt} and preserve original IDs.
+
+\lead{Two disjoint samples.}
+Take the first and second blocks of $a$ columns of a uniform permutation
+as sets $S,T$. Restore their column order by a scan. Recursively ask for
+the first $h_r$ columns of $S$ for each remaining row. Use the worst
+returned key in each row as an inclusive pivot. Call Theorem~\ref{main}
+once for these rows on the \emph{full parent columns}. If at least
+$q_r$ hits are found in a row, keep its best $q_r$. For all short rows
+repeat the recursive selection on $T$ and report again on the parent.
+A second short answer would put $2h_r\ge q_r$ distinct columns among
+the first $q_r-1$ ranks, a contradiction. This proves exactness by
+induction on width.
+
+\lead{Expected demand.}
+Fix the node input. A short report requires at least $h_r$ members of
+$S$ among the first $q_r-1$ columns in key order. By Markov's inequality,
+the expected sum of this row's child requests is at most
+\[
+ h_r+h_r\Pr(\text{short})\le h_r+(q_r-1)a/v
+ \le h_r+(q_r-1)/4\le 5q_r/6 .
+\]
+The last inequality follows for even $q_r\ge2$ and odd $q_r\ge3$
+separately. The expected total demand over the tree is at most $6Q$.
+The two child widths sum to at most $v/2$, so total width is at most $2n$.
+
+\lead{Expected report length.}
+In either marginal sample the $h_r$-th key has expected parent rank
+$h_r(v+1)/(a+1)\le4h_r$, by the gap symmetry of Section~5.
+Charge the rank in $T$ even when the row succeeds on $S$. This avoids
+conditioning on a short first report. Both charges sum in expectation
+to at most $8h_r\le16q_r/3$. Hence the total number $Z$ of hits across
+parent reports has $\E Z\le32Q$, counting each emitted pair once per
+report. Fresh randomness inside each report and the preceding sums
+give $O(m+n+Q)$ expected work, including all truncations.
+
+\lead{A worst-case storage limit.}
+For $Q>0$ give the whole selection tree a budget of $64Q$ emitted pairs.
+Abort just before the next excess write, discard the attempt and restart
+with fresh randomness. By Markov's inequality an attempt succeeds with
+probability at least $1/2$. Each costs at most its unrestricted work
+up to constant overhead. Independence from earlier attempts gives the
+expected bound by a geometric sum. On a live recursion path widths
+decrease by a factor of at least four and child demand is at most two
+thirds of parent demand. Thus all auxiliary arrays, retained reports
+and pending answers fit in $O(m+n+Q)$ words on every draw.
+
+\newpage
+\secname{Global selection}
+Now assume the global order in Corollary~\ref{global}. For scalar values
+break ties by row ID and then oriented column ID. Clip the request to
+$mn$ and handle zero immediately. Use SMAWK and linear selection to
+keep the $u=\min(m,k)$ rows with the best minima, in original row order.
+Every entry in an omitted row has at least $k$ strictly better entries.
+If $M=un\le2k$, select directly from the retained cells.
+
+\lead{Sampling a pivot.}
+For $M>2k$ we use a variant of the reduction in Chan~\cite[\S5.1]{chan}.
+Make $n$ independent uniform draws from the retained cells with
+replacement. Take the sampled key of rank
+$s=\lceil2k/u\rceil\le n$, counting multiplicity and using a draw index
+to order copies. Report all retained cells no worse than that key by
+Theorem~\ref{main}. Write $L$ for the length of this report without any
+storage limit. Each reported cell appears once. If $L<k$, draw again.
+Otherwise linear selection within the report returns exactly the answer.
+
+\lead{Two tails.}
+A short report requires at least $s$ draws among the first $k-1$ ranks,
+which has probability at most
+\[
+ \Pr(L<k)\le \frac{n(k-1)}{Ms}<\frac12 .
+\]
+For the other tail, couple a uniform rank to $\lceil MX\rceil$ with
+$X$ uniform on $(0,1)$. This monotone map commutes with order
+statistics. The $n+1$ gaps of the sorted independent uniforms have
+equal means since their joint density on the simplex is constant.
+Thus the $s$-th uniform has mean $s/(n+1)$ and
+\[
+ \E L\le \frac{Ms}{n+1}+1\le2k+u+1\le4k .
+\]
+Only integer draws are needed by the algorithm. Abort before emitting
+a pair beyond $16k$ and retry. The probability of such a large report
+is at most $1/4$. By a union bound the probability of success in a
+trial is at least $1/4$. Its unconditional expected work is $O(n+k)$
+since $u\le k$. Reaching trial $j$ depends only on previous draws.
+Summing against $(3/4)^{j-1}$ and adding the initial $O(m+n)$ pruning
+cost proves the expected time bound. Reusing trial memory proves the
+worst-case space bound.
+
+\lead{Why cap reports?}
+Let $m=n=N$ be divisible by four and let $A[r,j]=j$. For global
+$k=N$, all draws can equal the maximum cell, yielding $N^2$ hits.
+For row quotas $q_r=2$, the first quarter sample can consist of the
+last $N/4$ columns, giving $N(3N/4+1)$ hits even though $Q=2N$.
+These rare events invalidate a bound on peak storage inferred solely
+from an expected report length. The caps reject the entire affected
+attempt, so incomplete output is never returned.
+
+\newpage
+\secname{Scope and reproducibility}
+\lead{Comparison of bounds.}
+For $m=p$, $n=p^2$ and $q_r=p$, we have $Q=p^2$.
+Taking $K=k=p^2$ for the other two problems gives a regime where the
+displayed general bounds on page~1 exceed the linear expression by
+a diverging factor. This is a comparison of upper bounds. The paper
+makes no claim of uniform speedup, deterministic linear time, or a
+result for inaccessible cells. For example, explicitly forbidden
+cells can be handled for row selection if they remain queryable.
+Clip each request to the legal count and add the number of forbidden
+columns in its row. Select this enlarged prefix, remove the forbidden
+entries, and truncate. Each excluded column can displace at most one
+legal candidate. Marking per row and clearing touched marks costs
+$O(m+n+Q+H)$ expected time in total for $H$ listed exclusions.
+
+\lead{Checks.}
+The companion implementation uses seeded pseudorandom permutations
+and integer draws. Its tests enumerate all strict two- and three-row
+orders on four columns satisfying~\eqref{tm}, all prefix lengths and
+all recursive half samples. They compare to a full scan, checking
+the boundary decision and the bounds in~\eqref{weights}. Separate
+tests exercise ties, retries and the two large reports of Section~8.
+For $N=256$, those first attempts would report 49,408 and 65,536
+cells for row and global selection respectively. The limits are 32,768
+and 4,096. Both forced attempts are discarded and the next answers
+agree with direct selection. Finite tests cannot establish expectations
+for unrestricted inputs. Independent verification of priority remains open.
+
+\lead{Matching lower bound for reporting.}
+In the oracle model of Section~2, $K$ is unknown. Fix any feasible $K$.
+Each row requires a predicate test, since its prefix length can otherwise
+change without altering any answer observed. Writing the output costs
+$\Omega(K)$. When $K<n$, use identical increasing row orders, $K$ hits
+in row one and none elsewhere. If a column outside the first $K$ is
+untouched, move it to the front in every row and add it to row one's
+hits. All observed answers are unchanged and both inputs satisfy~\eqref{tm}.
+Thus at least $(n-K)/2$ calls are needed since a call touches at most
+two columns. Together these bounds give $\Omega(m+n+K)$, also for
+zero-error randomization by fixing the coins on this finite input family.
+
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+\bibitem{smawk} A.~Aggarwal, M.~M. Klawe, S.~Moran, P.~Shor and R.~Wilber.
+Geometric applications of a matrix-searching algorithm.
+\emph{Algorithmica} 2 (1987), 195--208. \doi{10.1007/BF01840359}.
+\bibitem{as} P.~K. Agarwal and M.~Sharir.
+Pseudoline arrangements: duality, algorithms, and applications.
+\emph{SIAM J. Comput.} 34 (2005), 526--552. \doi{10.1137/S0097539703433900}.
+\bibitem{aa} N.~Alon and Y.~Azar.
+\href{https://www.cs.tau.ac.il/~azar/mon.pdf}{Comparison-sorting and selecting in totally monotone matrices}.
+\emph{SODA} (1992), 403--408.
+\bibitem{bfprt} M.~Blum, R.~W. Floyd, V.~Pratt, R.~L. Rivest and R.~E. Tarjan.
+Time bounds for selection. \emph{J. Comput. System Sci.} 7 (1973), 448--461.
+\doi{10.1016/S0022-0000(73)80033-9}.
+\bibitem{chan} T.~M. Chan. (Near-)linear-time randomized algorithms for
+row minima in Monge partial matrices and related problems.
+\emph{SODA} (2021), 1465--1482. \doi{10.1137/1.9781611976465.88}.
+\bibitem{cs} K.~L. Clarkson and P.~W. Shor. Applications of random
+sampling in computational geometry, II. \emph{Discrete Comput. Geom.} 4
+(1989), 387--421. \doi{10.1007/BF02187740}.
+\bibitem{kp} D.~Kravets and J.~K. Park. Selection and sorting in totally monotone
+arrays. \emph{Math. Systems Theory} 24 (1991), 201--220. \doi{10.1007/BF02090398}.
+\bibitem{park} J.~K. Park.
+\href{https://hdl.handle.net/1721.1/27984}{\emph{The Monge Array: An Abstraction and Its Applications}}.
+PhD thesis, MIT, 1991, pp.~54--56.
+\end{thebibliography}
+\endgroup
+\end{document}

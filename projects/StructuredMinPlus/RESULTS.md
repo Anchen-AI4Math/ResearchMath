@@ -1,5 +1,14 @@
 # Exact min-plus convolution with point edits
 
+**Eighth review, 17 December.** [Nine-page internal manuscript](paper/README.md).
+Theorem 1 reports all $K$ hits in a complete totally monotone matrix in
+expected $O(m+n+K)$ time with $O(m+n+K)$ worst-case words. Section 9
+gives the matching oracle lower bound when the hit count is unknown.
+Sections 7–8 cap the intermediate lists, giving the same worst-case
+space guarantee in dimensions plus the requested output for both
+selection problems. See [the failure cases](FAILED.md) and [prior
+work](ROUND8_PRIOR.md). Internal L2. External review and priority open.
+
 **Seventh review, 17 December.** [Threshold reporting and selection](GUARDS.md)
 on a **complete** totally monotone matrix take Las Vegas expected time
 $O(m+n+K)$ for $K$ reported cells. This includes independent row

@@ -10,7 +10,7 @@ from random import Random
 from arbitrary import minima
 from product_bound import _smawk
 from quotas import _take
-from threshold import report as threshold_report
+from threshold import ReportLimitExceeded, report as threshold_report
 
 
 def _reports(jobs, width, key, certify, stats):
@@ -75,7 +75,8 @@ def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True,
     scans for minima and reports, so even irregular interval masks are safe.
     Use exact values. guarded=True selects the new reporter on complete
     inputs. Otherwise set certify=False for a plain threshold scan on full
-    inputs. For counters pass a fresh Counter or dict. Python's seeded
+    inputs. Guarded calls restart the whole selection on budget overflow.
+    For counters pass a fresh Counter or dict. Python's seeded
     shuffle is for reproduction, the proof assumes fresh uniform draws.
     """
     if type(n) is not int or n < 0:
@@ -99,6 +100,7 @@ def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True,
             root.append((r, lo, hi, min(q, hi-lo)))
 
     def solve(cols, rows, depth):
+        nonlocal remaining
         w = len(cols)
         st["nodes"] += 1
         st["width"] += w
@@ -164,7 +166,8 @@ def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True,
 
                 reports = threshold_report(len(jobs), w, entry,
                                            lambda i, x: entry(i, x) <= caps[i],
-                                           rng=rng, stats=metrics)
+                                           rng=rng, stats=metrics, limit=remaining)
+                remaining -= metrics["outputs"]
                 st["batches"] += 1
                 st["report_width"] += w
                 st.update({"guard_"+k: v for k, v in metrics.items()})
@@ -184,7 +187,16 @@ def select(n, cost, quotas, *, rng=None, stats=None, bounds=None, certify=True,
         return answer
 
     if root:
-        replies = solve(list(range(n)), root, 0)
+        budget = 64*sum(q for _, _, _, q in root)
+        while True:
+            remaining = budget
+            try:
+                replies = solve(list(range(n)), root, 0)
+                break
+            except ReportLimitExceeded:
+                if not guarded:
+                    raise
+                st["budget_restarts"] += 1
         for (r, _, _, q), selected in zip(root, replies, strict=True):
             assert len(selected) == q
             out[r] = selected

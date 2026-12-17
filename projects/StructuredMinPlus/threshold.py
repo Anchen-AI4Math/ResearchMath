@@ -9,6 +9,10 @@ from random import Random
 from product_bound import _smawk
 
 
+class ReportLimitExceeded(Exception):
+    """The report would exceed the supplied output budget. No partial result."""
+
+
 def _merge(a, b):
     """Increasing disjoint subsequences."""
     i = j = 0
@@ -43,7 +47,7 @@ def _winners(rows, cols, key):
     return winners, ends, ids
 
 
-def _filter(rows, pending, guards, key, hit, by_col, st):
+def _filter(rows, pending, guards, key, hit, by_col, st, emit):
     """Project winners onto pending columns, then test up to two rows each."""
     wins, ends, ids = _winners(rows, guards, key)
     if not wins:
@@ -73,27 +77,27 @@ def _filter(rows, pending, guards, key, hit, by_col, st):
             st["guard_entries"] += len(by_col[a])
             for r in by_col[a]:
                 if r <= i and hit(r, x):
-                    by_col[x].append(r)
+                    emit(x, r)
         if hi:
             st["guard_entries"] += len(by_col[b])
             for r in by_col[b]:
                 if r >= j and hit(r, x):
-                    by_col[x].append(r)
+                    emit(x, r)
     return wins, survive
 
 
-def _peel(rows, cols, key, hit, by_col):
+def _peel(rows, cols, key, hit, emit):
     wins, _, idx = _winners(rows, cols, key)
     active = []
     for r, k in zip(rows, idx, strict=True):
         if not hit(r, wins[k]):
             continue
         active.append(r)
-        by_col[wins[k]].append(r)
+        emit(wins[k], r)
         for step in (-1, 1):
             j = k+step
             while 0 <= j < len(wins) and hit(r, wins[j]):
-                by_col[wins[j]].append(r)
+                emit(wins[j], r)
                 j += step
     rest = []
     p = 0
@@ -106,34 +110,52 @@ def _peel(rows, cols, key, hit, by_col):
     return active, rest
 
 
-def report(m, n, key, hit, *, rng=None, stats=None, audit=None):
+def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None):
     """Return lists of qualifying column IDs by row, in arbitrary order.
 
     key(r,j) breaks ties before comparing. For standard leftmost TM data
     return (value, j). For Chan's weak rightmost convention use (value, -j).
     Only use hit functions downward closed for these exact keys.
+    limit, if supplied, aborts before writing pair number limit+1.
     audit, if present, is a read-only test hook outside the running time.
     """
     if type(n) is not int or type(m) is not int or min(n, m) < 0:
         raise ValueError("dimensions")
+    if limit is not None and (type(limit) is not int or limit < 0):
+        raise ValueError("limit")
     rng = Random() if rng is None else rng
     st = Counter()
     by_col = [[] for _ in range(n)]
 
-    def solve(rr, cc):
+    used = 0
+
+    def emit(x, r):
+        nonlocal used
+        if limit is not None and used >= limit:
+            raise ReportLimitExceeded(used)
+        by_col[x].append(r)
+        used += 1
+
+    # Save only rows dropped on descent. Each row is in at most one frame.
+    rr, cc = list(range(m)), list(range(n))
+    frames = []
+    while rr and cc:
         v = len(cc)
-        if not rr or not v:
-            return
         st["node_rows"] += len(rr)
         st["node_cols"] += v
         if v == 1:
             x = cc[0]
-            by_col[x].extend(r for r in rr if hit(r, x))
-            return
+            for r in rr:
+                if hit(r, x):
+                    emit(x, r)
+            break
         winners = _smawk(len(rr), v, lambda i, j: key(rr[i], cc[j]))
-        rows = [r for r, j in zip(rr, winners, strict=True) if hit(r, cc[j])]
+        rows, dropped = [], []
+        for r, j in zip(rr, winners, strict=True):
+            (rows if hit(r, cc[j]) else dropped).append(r)
         if not rows:
-            return
+            # rr still denotes this node's input, needed on return.
+            break
         perm = list(range(v))
         rng.shuffle(perm)
         chosen = bytearray(v)
@@ -141,7 +163,12 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None):
             chosen[j] = 1
         blue = [x for j, x in enumerate(cc) if chosen[j]]
         pending = [x for j, x in enumerate(cc) if not chosen[j]]
-        solve(rows, blue)
+        frames.append((cc, blue, pending, dropped))
+        rr, cc = rows, blue
+
+    while frames:
+        cc, blue, pending, dropped = frames.pop()
+        rows = rr
 
         # Group once by rounded sample column degree, preserving column order.
         buckets = [[] for _ in range(len(rows).bit_length()+1)]
@@ -156,7 +183,7 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None):
             st["guard_width"] += len(guards)
             st["weighted_before"] += t*len(pending)
             before = pending
-            prior, pending = _filter(active, pending, guards, key, hit, by_col, st)
+            prior, pending = _filter(active, pending, guards, key, hit, by_col, st, emit)
             st["weighted_after"] += t*len(pending)
             if audit is not None:
                 audit(rows, cc, blue, t, active, before, prior, pending, by_col)
@@ -166,15 +193,16 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None):
                 st["peels"] += 1
                 st["peel_width"] += len(pending)
                 st["peel_rows"] += len(active)
-                active, pending = _peel(active, pending, key, hit, by_col)
+                active, pending = _peel(active, pending, key, hit, emit)
             level += 1
 
-    solve(list(range(m)), list(range(n)))
+        rr = _merge(rows, dropped)
+    assert len(rr) == m
     out = [[] for _ in range(m)]
     for j, rows in enumerate(by_col):
         for r in rows:
             out[r].append(j)
-    st["outputs"] = sum(map(len, out))
+    st["outputs"] = used
     if stats is not None:
         stats.update(st)
     return out
