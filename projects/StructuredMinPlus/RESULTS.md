@@ -1,5 +1,14 @@
 # Exact min-plus convolution with point edits
 
+**Ninth review, 17 December.** [Revised manuscript](paper/README.md)
+and [new algorithms](short_seed.py). In the word model of Appendix A
+the same expected time and worst-case space bounds hold using
+$O(\log(2n))$ worst-case random bits for reporting, $O(\log(2n))$
+expected bits for row quotas and $O(\log(2mn))$ expected bits for
+global selection. Appendix F characterizes a class of interval masks
+and rules out two restricted sampling shortcuts. L2, priority open.
+The new appendices require independent end-to-end review.
+
 **Eighth review, 17 December.** [Nine-page internal manuscript](paper/README.md).
 Theorem 1 reports all $K$ hits in a complete totally monotone matrix in
 expected $O(m+n+K)$ time with $O(m+n+K)$ worst-case words. Section 9

@@ -212,3 +212,19 @@ dual sweep in Agarwal, Ezra and Sharir, SoCG 2024, §2.2. A suffix-array
 construction answers a prescribed batch in linear total time given the
 hit lists. Obtaining those lists remains the task. The ISVD paper's
 full text and priority remain open.
+
+### Random-bit accounting
+
+[Thorup, pp. 2 and 6](https://arxiv.org/pdf/1509.04549v3#page=2)
+gives polynomial hashing and a [fourth-moment estimate](https://arxiv.org/pdf/1509.04549v3#page=6).
+The proof in the manuscript applies them to fixed lists, avoiding
+conditioning on a specified key. [Gries and Misra](https://doi.org/10.1145/359657.359660)
+give the linear sieve with unit-cost multiplication.
+[Knudsen and Thorup, SODA 2018](https://doi.org/10.1137/1.9781611975031.56)
+require a distribution supporting universal cost functions in their
+entropy lower bounds. [Sections 1.4–1.5](https://arxiv.org/pdf/1704.04509v1#page=6)
+contrast problem-specific low-randomness analyses. Our nested sets are
+not fixed-size batches. The polynomial construction and moment inequality
+are standard. The application to the reporting chain and the first-turn
+quota charge need separate priority checks. Limited metadata screening
+for related bounds does not establish originality.

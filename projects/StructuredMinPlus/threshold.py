@@ -110,7 +110,7 @@ def _peel(rows, cols, key, hit, emit):
     return active, rest
 
 
-def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None):
+def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None, _schedule=None):
     """Return lists of qualifying column IDs by row, in arbitrary order.
 
     key(r,j) breaks ties before comparing. For standard leftmost TM data
@@ -118,12 +118,18 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None):
     Only use hit functions downward closed for these exact keys.
     limit, if supplied, aborts before writing pair number limit+1.
     audit, if present, is a read-only test hook outside the running time.
+    _schedule is internal, a field size and one hash per local column.
     """
     if type(n) is not int or type(m) is not int or min(n, m) < 0:
         raise ValueError("dimensions")
     if limit is not None and (type(limit) is not int or limit < 0):
         raise ValueError("limit")
-    rng = Random() if rng is None else rng
+    if _schedule is None:
+        rng = Random() if rng is None else rng
+    else:
+        cutoff, labels = _schedule
+        if cutoff < 1 or len(labels) != n:
+            raise ValueError('schedule')
     st = Counter()
     by_col = [[] for _ in range(n)]
 
@@ -143,11 +149,12 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None):
         v = len(cc)
         st["node_rows"] += len(rr)
         st["node_cols"] += v
-        if v == 1:
-            x = cc[0]
-            for r in rr:
-                if hit(r, x):
-                    emit(x, r)
+        if v == 1 or (_schedule is not None and cutoff == 1):
+            st["leaf_tests"] += v*len(rr)
+            for x in cc:
+                for r in rr:
+                    if hit(r, x):
+                        emit(x, r)
             break
         winners = _smawk(len(rr), v, lambda i, j: key(rr[i], cc[j]))
         rows, dropped = [], []
@@ -156,18 +163,28 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None):
         if not rows:
             # rr still denotes this node's input, needed on return.
             break
-        perm = list(range(v))
-        rng.shuffle(perm)
-        chosen = bytearray(v)
-        for j in perm[:v//2]:
-            chosen[j] = 1
-        blue = [x for j, x in enumerate(cc) if chosen[j]]
-        pending = [x for j, x in enumerate(cc) if not chosen[j]]
-        frames.append((cc, blue, pending, dropped))
+        if _schedule is None:
+            perm = list(range(v))
+            rng.shuffle(perm)
+            chosen = bytearray(v)
+            for j in perm[:v//2]:
+                chosen[j] = 1
+            blue = [x for j, x in enumerate(cc) if chosen[j]]
+            pending = [x for j, x in enumerate(cc) if not chosen[j]]
+        else:
+            cutoff //= 2
+            blue = [x for x in cc if labels[x] < cutoff]
+            pending = [x for x in cc if labels[x] >= cutoff]
+            st["no_shrink"] += not pending
+            st["empty_child"] += not blue
+        # Child widths need not halve for a fixed hash. Save each column once.
+        frames.append((pending, dropped))
         rr, cc = rows, blue
 
     while frames:
-        cc, blue, pending, dropped = frames.pop()
+        pending, dropped = frames.pop()
+        blue = cc
+        cc = _merge(blue, pending)
         rows = rr
 
         # Group once by rounded sample column degree, preserving column order.
@@ -197,7 +214,7 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None):
             level += 1
 
         rr = _merge(rows, dropped)
-    assert len(rr) == m
+    assert len(rr) == m and len(cc) == n
     out = [[] for _ in range(m)]
     for j, rows in enumerate(by_col):
         for r in rows:

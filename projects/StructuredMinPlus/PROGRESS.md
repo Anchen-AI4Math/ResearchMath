@@ -374,3 +374,47 @@ largest scattered input ($m=1023$, $n=8192$, $Q=23593$), frontier,
 mask and guards gave 1,282,711, 11,769,939.3 and 1,493,991.0 calls,
 taking 0.9985, 5.4101 and 1.1704 seconds respectively. No speed
 claim over frontier. No hybrid was used.
+
+## 17 December 2026 · ninth review
+
+[Manuscript and commands](paper/README.md) · [Source checks](ROUND9_PRIOR.md)
+
+The internal reader of the frozen round-eight text found no blocker.
+The revision specifies valid requests, fixed oracles, almost sure
+termination, constant-word counters and exactly which writes are
+charged. The example with seven columns records a failed conditional
+estimate. The new appendices are a separate development.
+
+The [new implementations](short_seed.py) share the reporting loop
+with the original. The loop restores rows and columns by merging and
+can now handle equal-width children or an empty sample. The selectors
+use exact uniform field coefficients. Only the single reporter uses
+the bounded-density reduction modulo the prime.
+
+Windows, CPython 3.14.7, assertions enabled, local driver seconds.
+
+| Check | Result | Seconds |
+| --- | --- | ---: |
+| check_short_seed.py | All 22,032 tiny report combinations and 16,906 quota configurations, plus 240 random reports, 240 quota vectors and 720 global requests | 5.570 |
+| check_guards.py --full | 912,300 uniform paths, 5,253 further draws, 600 matrices, 200 witnesses, four invalid cases | 143.741 |
+| check_storage.py | All limits, failed attempts and row restorations passed | 1.816 |
+| global_selection.py | 4,200 comparisons with direct selection | 3.857 |
+| check_samples.py | Includes 277,352 ordered sample pairs | 6.150 |
+
+The short-seed checks use all coefficient tuples over fields of size
+3 for reporting and 5 and 7 for quota partitions. The latter use a
+fixed stress schedule for reports, so they check correctness only.
+All four-column projections of the cubic family over size 5 were
+bijective. For n=521 a fixed-size report consumed 40 bits. Forcing
+two rejected global pivots gave one short, one overflow and one
+success in three trials using 490 requested bits, including rejected
+coefficient words. Among random reports there were 34 equal-width
+and 25 empty child calls. Random quota runs had 139 second-sample
+row requests. Appendix F's checks covered 619 admissible order pairs
+and rejected 50 incompatible masks on two rows and four columns.
+
+For parity sampling, the minimum total peel widths over all eight
+choices at widths 32, 64, 128, 256, 512, 1024 and 2048 were
+14, 36, 139, 518, 2030, 8170 and 32656. Root-only lower bounds are
+4, 12, 40, 144, 544, 2112 and 8320. These are counts of work in
+the specified algorithm. No general deterministic lower bound follows.

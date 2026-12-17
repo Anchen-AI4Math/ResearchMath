@@ -192,3 +192,22 @@ exact code valuation conclusion at cost $M$ without checking the cap.
 * A direct transpose comparison can require a linear search in the
   [restricted zero-preprocessing setting](ROUND8_PRIOR.md). This leaves
   batched comparisons after preprocessing open.
+
+## Round nine · correlated samples
+
+* At width seven with quota two, a short first singleton has rank one.
+  The conditional mean rank of the second singleton is 4.5, exceeding
+  the unconditional bound of four. Charge both samples marginally.
+* A constant cubic can keep every column through every level. Storing
+  a copy of each parent can require $n\log n$ column IDs. Instead save
+  only disjoint sibling differences and reconstruct on return.
+* Alternating ranks in a reference row fails even if the row and
+  parity are chosen adaptively. [Appendix F](paper/reporting.tex) and
+  [the test](check_short_seed.py) exhibit four rows with quadratic work.
+* A cap on emitted pairs alone does not bound work before the first
+  write. We use a fourth-moment estimate for the uncapped global pivot
+  rank. Pairwise Chebyshev alone gives a nonsummable reciprocal tail.
+  No impossibility claim for pairwise sampling follows.
+* If a left or right endpoint retreats, some fully defined rectangles
+  may satisfy the partial promise while no completion ranks blanks
+  last. This rules out that universal padding method only.

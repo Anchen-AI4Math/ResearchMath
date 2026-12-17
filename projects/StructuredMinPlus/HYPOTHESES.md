@@ -20,6 +20,9 @@ Input values can be negative and a single change can be arbitrarily large.
 | H11. Can we meet the expected bound asked after Chan Theorem 5.2 for arbitrary requests? | [The two-sample argument](SAMPLES.md) gives $O(m+n+Q\log^* n)$ on complete TM and linear expected time on Monge, using Chan's reporting algorithms. Priority remains open. |
 | H12. Can complete TM threshold reporting drop the iterated logarithm without transposition? | [The guard proof](GUARDS.md) gives Las Vegas expected $O(m+n+K)$. This implies linear expected arbitrary row selection via H11's reduction. The bound fails in the worst case for a fixed draw. Priority open. |
 | H13. Does input-plus-output space hold on every selection path? | Uncapped intermediate lists can be quadratic. [Sections 6–8](paper/reporting.tex) restore rows and cap reports with fresh restarts for worst-case linear space and linear expected time. [Forced draws](check_storage.py) exercise both failures. |
+| H14. Can one seed control the whole reporting chain? | [Appendices A–B](paper/reporting.tex) use a cubic and fourth moments. The worst-case random-bit bound is logarithmic. A restricted matching lower bound applies to explicit peeling with an order-independent first sample and a constant probability of shrinkage. |
+| H15. Can all selection levels share seeds? | [Appendices C–E](paper/reporting.tex) give logarithmic expected bits. Row selection uses a partition hash independent of its shared reporting hash. |
+| H16. Can inaccessible row intervals always be filled with losing keys? | [Appendix F](paper/reporting.tex) gives the criterion for nonempty intervals. Both endpoint sequences must be nondecreasing for the rule to work on all admissible inputs of that shape. |
 
 Priority and usefulness are separate tests. The proposed gap is an additive
 repair term including **upward** edits, with no supplied convex approximation.

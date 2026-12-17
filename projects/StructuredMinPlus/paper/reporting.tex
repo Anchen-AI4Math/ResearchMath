@@ -54,6 +54,7 @@ a deterministic superset suffices for a backwards count. Two reductions
 give the same input-plus-output bound for arbitrary row quotas and for
 global selection. The latter requires comparisons across rows. All three
 algorithms admit worst-case linear space in the dimensions and output size.
+A variant uses logarithmically many random bits for reporting.
 \end{quote}
 
 \secname{Introduction}
@@ -119,9 +120,11 @@ $A[r,c]\le t_r$. The distinction matters. Rows $(1,0)$ and $(0,0)$
 satisfy the weak implication, yet their leftmost winners move backwards.
 
 We count within-row comparisons, predicate calls and word RAM operations
-at unit cost. A word holds a cell index or output count. Array access
+at unit cost. Fix both oracles before sampling. A word holds a cell
+index or output count. Counters that exceed this by a constant factor
+use a constant number of words. Array access
 and generation of a uniform integer in a word-sized range cost constant
-time. Each independent trial uses fresh randomness. All output orders are
+time. Trials use fresh randomness and retries terminate almost surely. All output orders are
 arbitrary. Space includes output and excludes the read-only oracle.
 
 \begin{theorem}\label{main}
@@ -134,7 +137,8 @@ in every row in expected $O(m+n+Q)$ time and worst-case $O(m+n+Q)$
 words, where $Q=\sum_r q_r$.
 \end{corollary}
 \begin{corollary}\label{global}
-Given constant-time comparisons under a strict global order extending
+Given an integer $0\le k\le mn$ and constant-time comparisons under
+a strict global order extending
 the row orders, one can report the first $k$ cells in expected
 $O(m+n+k)$ time and worst-case $O(m+n+k)$ words.
 \end{corollary}
@@ -155,6 +159,13 @@ assume constant-time comparisons of dual objects. The comparison
 bounds of Alon and Azar~\cite{aa} concern selecting ranks. Reporting
 every member of an unknown prefix also requires accounting for the
 work of organizing and emitting the output.
+
+\lead{Further results.}
+Appendices A--E reduce the random-bit cost without changing the time
+or space bounds. The main issue is that the surviving rows and the
+sampled columns now depend on the same small random seed. Appendix F
+characterizes which interval shapes always allow a completion with
+all missing entries ranked last.
 
 \newpage
 \secname{Two uses of row minima}\label{sec:local}
@@ -371,7 +382,7 @@ subproblem avoids clearing any universe-sized table per stage.
 Sampling and partitioning take $O(u+v)$ time. The SMAWK calls for the
 guards and the cut sweeps cost in total
 $O(b+\sum_t(|H_t|+|V_t|))$. At most $2\sum_t t|V_t|$ list entries are
-inspected. Peeling scans at most $\sum_t t|U_t|$ column positions.
+inspected. The sum of peel widths is at most $\sum_t t|U_t|$.
 Each visit to a row in a peel either emits at least one new hit or
 permanently retires the row for this call. There are at most $K_0+u$
 such visits. Further work to write hits is $O(K_0)$. Equation~\eqref{weights}
@@ -443,7 +454,9 @@ The two child widths sum to at most $v/2$, so total width is at most $2n$.
 In either marginal sample the $h_r$-th key has expected parent rank
 $h_r(v+1)/(a+1)\le4h_r$, by the gap symmetry of Section~5.
 Charge the rank in $T$ even when the row succeeds on $S$. This avoids
-conditioning on a short first report. Both charges sum in expectation
+conditioning on a short first report. For example, if $v=7$ and $q_r=2$,
+a short first report takes rank one, so the other singleton has conditional
+mean rank $9/2>4h_r$, despite its marginal mean of four. Both charges sum in expectation
 to at most $8h_r\le16q_r/3$. Hence the total number $Z$ of hits across
 parent reports has $\E Z\le32Q$, counting each emitted pair once per
 report. Fresh randomness inside each report and the preceding sums
@@ -451,7 +464,9 @@ give $O(m+n+Q)$ expected work, including all truncations.
 
 \lead{A worst-case storage limit.}
 For $Q>0$ give the whole selection tree a budget of $64Q$ emitted pairs.
-Abort just before the next excess write, discard the attempt and restart
+Count each append to a shared report list once, including those inside
+recursive reporting calls. Regrouping copies consume space but no extra
+budget. Abort before growing a list past the budget, discard the attempt and restart
 with fresh randomness. By Markov's inequality an attempt succeeds with
 probability at least $1/2$. Each costs at most its unrestricted work
 up to constant overhead. Independence from earlier attempts gives the
@@ -519,7 +534,7 @@ Taking $K=k=p^2$ for the other two problems gives a regime where the
 displayed general bounds on page~1 exceed the linear expression by
 a diverging factor. This is a comparison of upper bounds. The paper
 makes no claim of uniform speedup, deterministic linear time, or a
-result for inaccessible cells. For example, explicitly forbidden
+result for arbitrary patterns of inaccessible cells. For example, explicitly forbidden
 cells can be handled for row selection if they remain queryable.
 Clip each request to the legal count and add the number of forbidden
 columns in its row. Select this enlarged prefix, remove the forbidden
@@ -552,8 +567,393 @@ Thus at least $(n-K)/2$ calls are needed since a call touches at most
 two columns. Together these bounds give $\Omega(m+n+K)$, also for
 zero-error randomization by fixing the coins on this finite input family.
 
+\lead{Why count random bits?}
+A uniform half sample has exponentially many possible values. A
+short seed would make the entire reporting run reproducible with a
+few words, but the later choices would be correlated with earlier
+ones. Appendices~A--E give the following alternatives. The bounds
+include generating the samples and retain the time and space bounds
+on page~2 under the arithmetic assumptions of Appendix~A.
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Task & Independent polynomials per attempt & Random bits\\
+\midrule
+Thresholds & One for every level together & $O(\log(2n))$ worst case\\
+Row quotas & Partition and reports & $O(\log(2n))$ expected\\
+Global selection & Two coordinates and reports & $O(\log(2mn))$ expected\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent The central difficulty for row quotas is that a small
+number of seeds must control both the branching of the recursion
+and the sizes of its intermediate outputs. We bound the probability
+of the first branch to the second sample and charge exceptionally
+large outputs even at nodes the algorithm never reaches.
+
+\newpage
+\appendix
+\secname{A short seed for the entire reporting chain}\label{seed}
+\begin{theorem}\label{bits}
+The bounds in Theorem~\ref{main} and Corollaries~\ref{row}--\ref{global}
+hold with $O(\log(2n))$ random bits in the worst case for reporting,
+$O(\log(2n))$ in expectation for row quotas and $O(\log(2mn))$ in
+expectation for global selection.
+\end{theorem}
+We use a word RAM supporting constant-time products and remainders
+on a constant number of words. By Bertrand's postulate and a linear
+sieve~\cite{sieve}, in $O(N)$ time and space we may choose a prime
+$N\le p<2N$ for $N\ge2$. For reporting and row selection set
+$N=\max(2,n)$. Label the columns by distinct field elements, starting
+at zero. Draw a polynomial
+\[
+  f(x)=a_0+a_1x+a_2x^2+a_3x^3 \pmod p .
+\]
+For independent uniform coefficients the labels $f(x)$ of any four
+or fewer distinct columns are independent uniform residues. This
+follows by interpolation~\cite{thorup}. If $X$ counts successes of
+four-wise independent indicators of total mean $\mu$, then
+\begin{equation}\label{four}
+ \E(X-\mu)^4\le \mu+3\mu^2,\qquad
+ \E X^4=O(\mu+\mu^4).
+\end{equation}
+In the centered expansion only a single index or two pairs contribute.
+Use the variance bound for each surviving factor. The raw bound follows
+from $(a+b)^4\le8(a^4+b^4)$.
+
+\lead{Nested samples.}
+Use integer representatives in $[0,p)$. At depth $i$ take
+$C_i=\{x:f(x)<\ell_i\}$ where $\ell_i=\lfloor p/2^i\rfloor$.
+Let $z_i=\ell_i/p$. For $\ell_i\ge2$ the child has density between
+$z_i/3$ and $z_i/2$. Use $C_{i+1}$ in place of the uniform half in
+Section~4. Empty and singleton cases still return directly. Scan all
+remaining cells if $\ell_i=1$. The depth bound gives termination even
+when $C_{i+1}=C_i$. An empty child leaves the full parent to peel.
+The correctness argument never used the size of a sample.
+
+\lead{A gap estimate.}
+Fix $i$ with $\ell_i\ge2$ and any deterministic list of distinct
+columns. Let $G$ count entries of $C_i$ strictly before the first entry
+of $C_{i+1}$ in this list, counting the entire parent subsequence if
+there is no such entry. Then
+\[
+ \Pr(G\ge s)=O(s^{-2})\qquad(s\ge1).
+\]
+For integer $s\ge4$ inspect the first $\lceil s/(4z_i)\rceil$ entries,
+or the whole list if shorter. At least $s$ parents there is an upper
+tail event with mean at most $s/4+1\le s/2$. Otherwise the list must
+reach the indicated length and contain no child in that prefix,
+despite a mean of at least $s/12$. Both probabilities are $O(s^{-2})$
+by~\eqref{four}. Small $s$ are covered by increasing the constant.
+
+\newpage
+\secname{Charging correlated stages and restoring space}
+For any event $A$ of probability $a$, summing the lesser of $a$ and
+the gap tail from Appendix~A gives
+\[
+ \E[G\,\mathbf 1_A]\le \sum_{s\ge1}\min(a,O(s^{-2}))=O(\sqrt a).
+\]
+For $a>0$ split at $1/\sqrt a$. No independence of $A$ and $G$ is
+needed. Conditioning on the parent sample could invalidate the gap law.
+
+\lead{A fixed list despite adaptive rows.}
+At depth $i$, a column of $C_i$ has exactly its original number of
+hits. A row dropped earlier had no hits in any descendant. Hence for
+each row $r$ and dyadic $t$ we can use the fixed list of all original
+columns of degree at most $t$, ordered by their keys in $r$. A light
+survivor witnessed in $r$ precedes the first child in this list.
+This follows from Lemma~\ref{boundary} even with no eligible guard,
+using any active row in that case.
+
+Let $d_r$ be the original number of hits in $r$, $D_i$ the number
+of those in $C_i$ and $\lambda=d_r z_i$. Activity at stage $t$
+requires $D_i\ge\max(1,t-1)\ge t/2$. The expected weighted charge
+of light survivors to this row at this depth is therefore at most
+\[
+ \sum_{t=1,2,4,\ldots} O\left(
+ t\min\left\{1,\frac{\sqrt{\lambda+\lambda^4}}{t^2}\right\}\right)
+ =O(\sqrt\lambda+\lambda).
+\]
+Here we used Markov's inequality and~\eqref{four}. For $\lambda<1$
+sum the second term throughout. For $\lambda\ge1$ split at $\lambda$.
+Since $z_i\le2^{-i}$ and $d_r$ is integral, summing over all depths
+costs $O(d_r)$, including zero when $d_r=0$.
+
+\lead{Remaining costs.}
+Write $K_i$ for hits on all rows in $C_i$. Its mean is $Kz_i$.
+Heavy charges are at most $2K_i$. The deterministic prefilter and
+bucket estimates of Sections~5--6 still apply to any partition.
+The sum of expected widths is at most $2n$ and descendants have at
+most $K_i$ rows one step later. The last scan costs at most $m$ times
+a width of mean $n/p\le1$. These estimates include potential levels
+that terminate early. They give expected $O(m+n+K)$ total work.
+
+\lead{Storage and random bits.}
+In each frame save only $C_i\setminus C_{i+1}$ and the discarded rows.
+Restore both ordered inputs by merging on ascent, even on early returns.
+The saved differences are disjoint and the extra work is linear locally.
+Thus space is still worst-case linear. Finally use exactly four
+$\lceil\log_2 p\rceil$-bit words reduced modulo $p$ for the coefficients.
+Each coefficient vector has probability at most $16$ times its ideal
+probability. Transfer the expectation of the entire nonnegative work
+function once, without assuming unbiased residues under this change.
+
+The same estimates hold for a fixed restriction to $v$ original columns,
+using the original field and original column identities. The expected
+sum of widths is now at most $2v$, and the last width has mean $v/p$.
+An extra $O(\log p)$ stack for levels with no discarded items fits in
+the original input space. This observation will let many reports share
+one hash, provided their inputs are fixed independently of that hash.
+
+\newpage
+\secname{One partition for every row quota}
+The proof of Section~7 uses fresh randomness on every recursive input.
+We now give a different accounting. Use two independent uniform cubics
+on the same prime field, one for the entire quota tree and one for
+all calls to reporting. In Appendices~C--E use exact field coefficients,
+obtained by rejecting words at least $p$. Each coefficient takes fewer
+than two words in expectation. We first analyze an attempt without caps.
+
+\lead{Quota tree.}
+Start with the field interval $[0,p)$. An interval of length $\ell$
+has children $S,T$ given by its first and second disjoint subintervals
+of length $\lfloor\ell/4\rfloor$. Assign columns according to their
+quota hash, preserving index order within each node. Width counts
+assigned columns, independently of interval length. For a row of
+original positive quota $q$ the demand at depth $i$, if reached, is
+$h_i=\lceil q/2^i\rceil$. Handle unit requests by SMAWK. Scan and
+select directly if $\ell<4$ or either child width is below $h_{i+1}$.
+Otherwise apply Section~7 with these two children. Both recursive
+requests fit and the two-short-answers contradiction still applies.
+
+\lead{The first right turn.}
+Fix the row and a potential interval at depth $i$ with demand
+$h=h_i\ge2$, length $\ell\ge4$ and density $z=\ell/p$.
+Use the original row key order throughout this argument. A request
+sent to $T$ requires $\lceil h/2\rceil$ members of $S$ among the
+first $h-1$ parent ranks. This necessary event, including the requirement
+that $h$ parent entries exist, has probability at most $24/h$.
+
+Indeed take the first $b=\lfloor4h/(3z)\rfloor$ original keys, or
+the whole row when shorter. If $b\le n$, the parent count there has
+mean in $(4h/3-1,4h/3]$. The probability of fewer than $h$ parents
+is at most $12/h$ by Chebyshev, since the count must be at most $h-1$.
+Outside that event the prefix includes the first $h$ parents if
+they exist. The same is automatic when $b>n$. The $S$ count in the inspected prefix has mean at most $h/3$.
+Reaching $h/2$ costs another $12/h$ by the same argument. These
+unconditional estimates also cover nodes that are never visited.
+
+\lead{One cost variable.}
+At a fixed potential node with $h\ge2$, set $Z=0$ if there are
+fewer than $h$ parent columns. For direct selection let $Z$ be the
+parent width. Otherwise let $Z$ be the larger of the two child
+pivot ranks in the parent row, using both even when $T$ is unneeded.
+Then a visit contributes at most $2Z$ reported pairs or at most
+$Z$ direct scan entries. The following estimate separates the cost
+of an exceptionally long prefix from the probability of a visit.
+
+\newpage
+\secname{Summing the quota tree without fresh samples}
+\begin{lemma}\label{quotaTail}
+For every integer $s\ge64h$, $\Pr(Z\ge s)\le128^2/s^2$.
+Consequently
+\[
+   \E[(Z-64h)_+]\le \sum_{s>64h}128^2/s^2\le256/h .
+\]
+\end{lemma}
+\begin{proof}
+If $\ell<4$, the parent width has mean at most three. Apply~\eqref{four}
+at distance at least $s/2$. Otherwise use the first
+$\lfloor s/(2z)\rfloor$ original keys or the entire row if shorter.
+The parent count has mean at most $s/2$. Its probability of reaching
+$s$ is at most $13/s^2$ by~\eqref{four}. If the prefix was truncated
+and there are fewer than $s$ parents, then $Z<s$.
+
+In the remaining case each child density is between $z/7$ and $z/4$.
+Each child count in the prefix has mean greater than $s/14-1$ and at
+most $s/8$. Falling below $\lceil h/2\rceil$ requires a deviation
+greater than $s/18$, since the count is then less than $h/2$ and
+$s\ge128$. If neither child falls short and the parent count is below
+$s$, both pivots have rank below $s$. The union bound gives the stated
+constant since $13+2\cdot18^4(3/64+1/1024)<128^2$. Summing the tail
+above $64h$ gives the second assertion.
+\end{proof}
+
+\lead{Charging the first right turn.}
+Let $d=\lceil\log_2 q\rceil$. There are fewer than $2q$ potential
+nodes above depth $d$. Charge the excess in Lemma~\ref{quotaTail}
+even at unvisited nodes, at most $256q$ in expectation in total.
+The all-$S$ path contributes at most $64\sum_{j<d}h_j\le192q$ in
+truncated costs. At depth $j<d$, group other nodes by the first
+$T$ edge, leaving depth $i<j$. Every such visit requires the same
+event at the all-$S$ ancestor. The group's expected truncated cost is
+at most
+\[
+  64\cdot 2^{j-i-1}h_j\cdot24/h_i\le1536 ,
+\]
+since $h_i>2^{j-i}(h_j-1)\ge2^{j-i-1}h_j$.
+Since $d(d-1)/2\le q$, total expected $Z$ over visits is at most
+$1984q$. Thus all reports emit at most $3968Q$ pairs in expectation.
+
+\lead{Work and caps.}
+Unit visits at depth $d$ number at most $2q$ per row. Other visited
+demands are bounded by $2Z$ since a pivot returns at least half the
+demand. The $2^i$ potential widths at depth $i$ each have expectation
+at most $n/4^i$, giving at most $2n$ altogether. Given the partition hash, the uncapped report
+inputs are fixed by exact answers. The independent reporting hash
+may thus be reused on original column IDs by linearity of expectation.
+The prime and labels are computed once. Cap aggregate visited width
+at $8n$ and total report writes at $2^{14}Q$. Markov and a union bound
+give success probability at least $1/2$. Restart with two fresh seeds.
+Section~7's path argument for demands and these caps bound worst-case
+storage. Expected time is $O(m+n+Q)$ and expected random bits are
+$O(\log(2n))$.
+
+\newpage
+\secname{Global pivots from a bounded number of coefficients}
+Use the pruning of Section~8. Keep $u=\min(m,k)$ rows, with
+$M=un$ and $k>0$. For $M\le256k$ select directly. Otherwise let
+$N=\max(n,u)$, choose a prime as in Appendix~A and take two independent
+uniform cubic polynomials $f,g$. Draw $n$ cells indexed by $0\le j<n$
+using zero-based local indices
+\[
+   (f(j)\bmod u,\ g(j)\bmod n).
+\]
+The draws are four-wise independent. For $1\le b\le p$ a reduced
+residue modulo $b$ has probability between $1/(2b)$ and $2/b$, by
+counting its preimages. Thus each cell has probability between
+$1/(4M)$ and $4/M$ in each draw. Choose the sample pivot of rank
+$s=\lceil16k/u\rceil\le n$ with the same multiplicity convention
+as in Section~8. Use one further independent cubic to report up to
+the pivot, giving the uncapped output length $L$.
+
+\lead{The two tails.}
+The expected number of draws among the first $k-1$ cells is at most
+$4(k-1)/u$. Markov gives $\Pr(L<k)\le1/4$.
+For integers $256k\le j<M$, let $X$ count draws among the first
+$j$ cells. Then $\mu=\E X\ge j/(4u)\ge64k/u\ge2s$. Hence
+\[
+ \Pr(L>j)=\Pr(X<s)
+ \le \frac{16(\mu+3\mu^2)}{\mu^4}
+ \le \frac{64}{\mu^2}\le\frac{1024u^2}{j^2}.
+\]
+In particular $\Pr(L>256k)\le1/64$. Summing the tail gives
+$\E L=O(k+u^2/k)=O(k)$, since $u\le k$.
+
+\lead{Completing the proof of Theorem~\ref{bits}.}
+Abort before exceeding $256k$ report writes, and retry on overflow
+or a short report. Success probability exceeds $1/2$. The uncapped
+length estimate is important. A cap alone does not account for work
+before the first write. Conditional on the pivot, Appendix~B bounds
+the expected work of an uncapped report by $O(u+n+L)$. The capped
+attempt does no more than this work up to constant overhead. Three
+independent cubics per attempt and fresh coefficients on each retry
+give expected $O(\log(2mn))$ random bits, expected $O(m+n+k)$ time
+and worst-case $O(m+n+k)$ words.
+
+\lead{Scope of the randomness claim.}
+The entropy lower bounds of Knudsen and Thorup~\cite{entropy} concern
+distributions supporting whole classes of backwards analyses.
+Here the gap and prefix estimates depend specifically on reporting
+and on the order statistics needed for selection. A field partition
+does not produce a uniform permutation or a uniformly sized half.
+
+\newpage
+\secname{Two limits of deterministic simplifications}
+\lead{Which interval masks can always be completed?}
+Suppose row $r$ is defined on a nonempty interval $[l_r,u_r]$.
+Assume~\eqref{tm} only for fully defined rectangles. Every such
+instance admits a completion satisfying~\eqref{tm} with blanks
+ranked after all defined entries in each row if and only if both
+endpoint sequences are nondecreasing. This characterizes a universal
+completion rule for a mask. An individual instance can be easier.
+
+For sufficiency, after the defined entries rank the left blanks in
+decreasing column order and then the right blanks in increasing order.
+Suppose $a<b$ and $b$ wins. Then $b$ is defined or a left blank.
+If it is a left blank, both columns remain left blanks below.
+If $b$ is defined, it cannot later become a right blank. While it
+stays defined, $a$ is either a left blank or still defined, so use
+the blank rule or~\eqref{tm}. If $b$ becomes a left blank, so does
+$a$. Each comparison uses constant time and never reads a blank.
+Clip row quotas to the interval sizes, and global $k$ to the total
+defined count. For global selection put all blanks after all defined
+cells, ordering them by row and then by the stated rule. Threshold
+tests return false on blanks. The bounds of Theorem~\ref{bits} apply.
+
+Conversely, if $l_s<l_r$ for $r<s$, take columns $l_s,l_r$ and give
+all defined rows increasing key order. The later column must win in
+$r$ and lose in $s$. If $u_s<u_r$, take $u_s,u_r$ and decreasing key
+order to force the same reversal. Both partial inputs obey the promise.
+
+\lead{Why a reference row does not suffice.}
+Consider replacing the root sample in Section~4 by every other column
+in the key order of any one row, with either parity. Even choosing
+the row and parity adaptively can give quadratic work. Split $8a$
+columns into consecutive blocks $L,A,B,R$ of size $2a$ each. Let
+$A'$ list odd IDs first and $B'$ even IDs first, preserving order
+within a parity. Let $T$ interleave $L$ and $R$, starting with $L$.
+The four rows in preference order are
+\[
+    (1,\ldots,8a),\quad A' B' T,\quad B' A' T,\quad (8a,\ldots,1).
+\]
+Only inversions are added down the rows. Give each row $a$ hits.
+Sampling in an outer row misses the first $a$ keys of an inner row.
+Sampling in an inner row omits $L$ or $R$ and misses an outer prefix.
+Until the missed prefix is exhausted, its row stays active and every
+remaining member of the prefix beats every guard. A peel removes at
+most four columns. The sum of root peel widths is at least
+$\sum_{j\ge0}\max(a-4j,0)=\Omega(a^2)$ despite $K=4a$.
+This concerns only the specified replacement rule.
+
+\lead{A restricted bit lower bound.}
+Consider the explicit peeling implementation on one row. Suppose
+the first sample is independent of the input order, has size at
+most $3n/4$ with probability at least $1/3$, and uses at most $b$
+bits. This size condition holds for the uniform half and the ideal
+cubic schedule by Markov's inequality. Some such set occurs with
+probability at least $1/(3\cdot 2^b)$. Put all columns outside it
+first in the row order and let every entry hit. On this draw the
+filter removes none of the remaining columns. Each explicit peel
+scans the pending list and removes one column, costing $\Omega(n^2)$
+in total. Linear expected work for every order therefore requires
+$b\ge\log_2 n-O(1)$. This argument allows arbitrary dependence
+between the samples at later levels. It does not apply to an
+order-dependent first sample or other deterministic algorithms.
+
+\newpage
+\section*{\color{ink}Checks for the appendices}
+The driver \texttt{check\_short\_seed.py} compares output to direct
+enumeration. With two rows and three columns it tests every strict
+totally monotone order pair, all prefix lengths and all cubics over
+$\mathbb F_3$. At primes five and seven it exhausts the quota hash
+on two oppositely ordered rows for every common quota from two through
+the prime. The report hash in this latter check is a deterministic
+stress input. The analysis uses independent seeds.
+
+\begin{center}\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+Family & Checks\\
+\midrule
+Two rows, three columns, all reporting coefficients & 22,032\\
+Quota partitions at widths five and seven & 16,906\\
+Random reports, quota vectors and global requests & 240, 240, 720\\
+Admissible two-row partial order pairs at width four & 619\\
+Interval masks with a forced reversal at width four & 50\\
+\bottomrule
+\end{tabular}
+\end{center}
+Constant hashes force chains with no shrinkage or an empty first
+child. A separate global test supplies first a short pivot and then
+an oversized pivot before allowing ordinary seeded draws. For the
+four-row family of Appendix~F with $n=2048$ and $K=1024$, the lower
+bound on root peel widths is 8,320. The least total over the eight
+tested choices was 32,656, including recursive calls. These tests
+check the implementation on specific inputs. The time and random-bit
+bounds follow from the preceding arguments.
 \begingroup\small
-\begin{thebibliography}{9}
+\begin{thebibliography}{11}
 \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
 \bibitem{smawk} A.~Aggarwal, M.~M. Klawe, S.~Moran, P.~Shor and R.~Wilber.
 Geometric applications of a matrix-searching algorithm.
@@ -578,6 +978,15 @@ arrays. \emph{Math. Systems Theory} 24 (1991), 201--220. \doi{10.1007/BF02090398
 \bibitem{park} J.~K. Park.
 \href{https://hdl.handle.net/1721.1/27984}{\emph{The Monge Array: An Abstraction and Its Applications}}.
 PhD thesis, MIT, 1991, pp.~54--56.
+\bibitem{sieve} D.~Gries and J.~Misra. A linear sieve algorithm for
+finding prime numbers. \emph{Commun. ACM} 21 (1978), 999--1003.
+\doi{10.1145/359657.359660}.
+\bibitem{thorup} M.~Thorup.
+\href{https://arxiv.org/abs/1509.04549v3}{Lecture notes on linear probing
+with 5-independent hashing}. arXiv:1509.04549v3 (2017), pp.~2, 6.
+\bibitem{entropy} M.~B.~T. Knudsen and M.~Thorup.
+The entropy of backwards analysis. \emph{SODA} (2018), 867--880.
+\doi{10.1137/1.9781611975031.56}.
 \end{thebibliography}
 \endgroup
 \end{document}
