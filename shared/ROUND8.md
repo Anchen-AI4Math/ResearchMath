@@ -1,6 +1,6 @@
 # 第八轮 · 论文级内部审查
 
-2026 年 12 月 17 日　[事前计划](ROUND8_PLAN.md) · [看板](../RESEARCH_BOARD.md) · [六个固定版本](studies.json) · [第七轮](ROUND7.md)
+2026 年 12 月 17 日　[事前计划](ROUND8_PLAN.md) · [看板](../RESEARCH_BOARD.md) · [六个固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/ba9e15463750114d4a284ab3c34f4dadadd695bf/shared/studies.json) · [第七轮](ROUND7.md)
 
 **决定继续 C，评级保持内部 L2。** [九页英文初稿及复现说明](https://github.com/Anchen-AI4Math/ResearchMath/blob/a088be593e76d3fa35ce1f0d681e996eb8d7803d/projects/StructuredMinPlus/paper/README.md)和 [TeX 源码](https://github.com/Anchen-AI4Math/ResearchMath/blob/a088be593e76d3fa35ce1f0d681e996eb8d7803d/projects/StructuredMinPlus/paper/reporting.tex)已固定。内部独立推导支持主要计数论证，选择算法的最坏存储问题已修复。仍须确认优先权并接受外部审查。未署名、未选定会场、未投稿。其余五个项目不改版本或评级。
 
