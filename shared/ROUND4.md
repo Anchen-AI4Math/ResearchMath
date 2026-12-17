@@ -1,6 +1,6 @@
 # 第四轮评审 · 2026 年 12 月 17 日
 
-[事前计划](ROUND4_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [本轮六项目固定版本](studies.json) · [上一轮](ROUND3.md)
+[事前计划](ROUND4_PLAN.md) · [研究看板](../RESEARCH_BOARD.md) · [本轮六项目固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/82fb081fee332cc1f90d6faba20f5fc457d81911/shared/studies.json) · [上一轮](ROUND3.md)
 
 **继续 C 的矩阵选择方向，F 作为辅助案例。** 最值得审查的是一个确定性的矩形矩阵算法。纸面推导覆盖等额和单调配额，保留任意配额的缺口。没有认定论文创新。B 继续归档，A、D、E 继续暂停。
 
