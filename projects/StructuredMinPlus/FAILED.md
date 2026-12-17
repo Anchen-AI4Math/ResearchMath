@@ -53,3 +53,22 @@ See [the primary results and reduction](LITERATURE.md). The padding and
 its tests remain useful as a parameter transfer only. No optimality or
 conditional hardness result is claimed. Arithmetic tensor geometry cannot
 replace that premise by changing the cost model. See [TENSOR.md](TENSOR.md).
+
+## 17 December
+
+* Monotonicity only of the full row winners is insufficient. The rows
+  $(0,0,0),(1,0,0),(1,1,0)$ have leftmost winners 0, 1, 2. Forbidding
+  the last entry in row 2 makes the true winner 0. The first two columns
+  violate total monotonicity. A winner-based stop at 1 would be wrong.
+* Neither [one-sided traversal](MASKED.md) alone guarantees the
+  total-hole bound. A blocked $d$ by $d$ corner with identical
+  increasing rows of length $d^2$ makes both uniform strategies do
+  cubic work in $d$. The mask itself has $d^2$ pairs.
+* [Earlier work](ROUND3_PRIOR.md) already implies our bounded-degree
+  search guarantee. Replacing the local search implementation by another
+  derivation of this guarantee alone is insufficient.
+* [Valuation counterexamples](VALUATION.md) include failure at $p=2$
+  with a two-way collision, and failure of saturated unit rigidity when
+  the maximum cost is only 1. The ATG wire inequality has a direct
+  support proof, so the earlier argument cannot establish that arithmetic
+  tensor geometry was necessary.

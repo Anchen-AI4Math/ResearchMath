@@ -1,5 +1,13 @@
 # Exact min-plus convolution with point edits
 
+**17 December.** [Arbitrary forbidden entries](MASKED.md) can be
+handled in deterministic $O(R+u+H)$ time, with linear workspace in the
+dimensions for column streams. This is the lead paper candidate. The
+[priority check](ROUND3_PRIOR.md) rules out using the previous
+bounded-degree guarantee alone as a contribution. The
+[prime-valuation note](VALUATION.md) studies a separate restricted model.
+Both are paper arguments, with no originality or Lean certification.
+
 **16 December update.** [The product bound](PRODUCT.md) improves the two
 first-round upper bounds to deterministic $O(N+ab)$ time and $O(N)$ space
 and extends the padding reduction to unequal edit counts. **Correction.**

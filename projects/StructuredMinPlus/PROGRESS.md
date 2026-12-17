@@ -107,3 +107,48 @@ For 14,400 exhaustive ternary pairs and 250 random pairs (seed 20261216)
 it evaluated the distance products naively and compared every blocked
 answer with direct convolution. This tests indices, finite padding and
 recombination. It does not implement or verify the cited fast product.
+
+## 17 December · arbitrary masks and prime valuations
+
+Base 5a22deaa36a030d4398415763fad170f0572d8e0. [Literature review](ROUND3_PRIOR.md)
+in fc1c131. No Lean library changes. Commands below run in this folder.
+All Python tests use assertions and generated inputs only. Windows x64,
+CPython 3.14.7, internal wall times, exit 0.
+
+| Command | Seconds | Evidence |
+| --- | ---: | --- |
+| `python -B check_arbitrary.py` | 22.731 | Both variants against direct search on 106,432 TM matrix/mask pairs (all ternary 2 by 3 and binary 3 by 3 TM inputs), 750 random cases, six malformed inputs rejected, boundary and skew families. Also 14,400 ternary convolution pairs via the default variant. |
+| `python -B -S stress_tm.py` | 3.817 | Independent generator, seed 270317. 1,800 cases, 1,280,392 cells and 412,967 holes. 1,545 cases violate Monge differences and 1,587 contain ties. Inversion inclusion checked row by row. |
+| `python -B check_valuation.py` | 0.464 | 109,072 restricted middle-output codes tested, 64 valid. 337,302 lists of units, 30,051 ordinary outputs and seven edge cases. Tests cover finite instances only. |
+| `python -B -S batch_tm.py` | 46.771 | Exact reproduction of all eight remote batches on a second interpreter. |
+
+The blocked-square run at d = 128 used 221,914 oracle calls for the
+default method with 16,384 rows, 16,384 columns and 16,384 holes.
+The alternate row routine handled 1,100 nested exclusions with an explicit
+stack. Tests bound column work, row participations, mask scans and batch
+counts. No wall-time speedup is inferred.
+
+### Remote replication
+
+One private OpenMathOS VM task, one worker, ran
+`python3 -B -S batch_tm.py` with CPython 3.12.14 in 17.018 s.
+No third-party packages. A model launched the command and aggregated
+the counters. Verification used the machine-readable output directly.
+Every per-seed count and all five LF-normalized source SHA-256 values
+matched the local replay. The command emits its hashes and counts as JSON.
+
+| Seed | Tests | Cells | Holes | Non-Monge | Ties |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 171216 | 1800 | 1866751 | 590793 | 1737 | 1735 |
+| 171217 | 1800 | 1980149 | 646023 | 1754 | 1744 |
+| 171218 | 1800 | 1972420 | 629666 | 1742 | 1728 |
+| 171219 | 1800 | 1924082 | 603981 | 1734 | 1743 |
+| 171220 | 1800 | 1934857 | 639478 | 1733 | 1733 |
+| 171221 | 1800 | 1953082 | 606884 | 1725 | 1747 |
+| 171222 | 1800 | 1898568 | 578032 | 1734 | 1736 |
+| 171223 | 1800 | 1876658 | 578176 | 1733 | 1733 |
+| Total | 14400 | 15406567 | 4873033 | 13892 | 13899 |
+
+These are correctness tests against direct search. They exercise the
+same code on two machines. They do not constitute an independent proof,
+a claim of literature priority or a comparison of hardware performance.

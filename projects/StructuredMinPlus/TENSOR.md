@@ -1,5 +1,10 @@
 # What arithmetic tensor geometry says about convolution
 
+**17 December.** [A follow-up on prime valuation decoding](VALUATION.md)
+derives the required support in a restricted scalar model. Its direct
+support argument also gives the wire inequality here without invoking
+the ATG two-error theorem.
+
 16 December 2026 · A derived example, with no priority claim.
 [Finite tests](check_tensor.py) · [Min-plus algorithm](PRODUCT.md)
 

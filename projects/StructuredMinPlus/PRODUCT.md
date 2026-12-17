@@ -1,5 +1,10 @@
 # Min-plus convolution in linear time plus the product of the edit counts
 
+**17 December.** The bound in §1 also follows from [classical
+selection with batching](ROUND3_PRIOR.md). A [stronger theorem](MASKED.md)
+uses the actual number of forbidden cells, with no degree promise.
+The convolution bound below remains valid.
+
 Second-round mathematical draft · 16 December 2026 · L2 for the paper argument.
 [Implementation](product_bound.py) · [Tests](check_product.py) · [Prior art](PRIORITY.md)
 

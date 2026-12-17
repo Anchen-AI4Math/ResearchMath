@@ -3,9 +3,9 @@
 17 December 2026 · review of commit 5a22deaa36a030d4398415763fad170f0572d8e0.
 [Dossier from round 2](PRIORITY.md) · [edit theorem](PRODUCT.md).
 
-**Decision.** Withdraw a standalone priority claim for the bounded-degree
+**Decision.** Do not make a standalone priority claim for the bounded-degree
 masked search bound. A direct use of classical selection suffices, including
-linear workspace by batching. The arbitrary-mask question has a stronger
+linear workspace by batching. The [arbitrary-mask theorem](MASKED.md) has a stronger
 target. The search below did not establish a previous deterministic
 $O(R+u+H)$ solution. This is an incomplete priority check, with no L3 claim.
 
@@ -92,7 +92,7 @@ an earlier column's weak win persists by contraposition.
    newly launched rows, totaling $O(R)$. Mark exclusions by column.
 
 Partition both sides by dyadic degree, assigning degree $e$ to level
-$\lfloor\log_2(1+e)\rfloor$. For rows at level $i$ and columns at level
+$\lfloor\log_2\max(1,e)\rfloor$. For rows at level $i$ and columns at level
 $j\ge i$, process each row level once with the union of those columns,
 using variant 1. For $i>j$, process each column level once with the union
 of those rows, using variant 2. With level populations $r_i,c_j$ the

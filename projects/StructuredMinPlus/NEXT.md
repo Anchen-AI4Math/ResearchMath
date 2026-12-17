@@ -1,31 +1,28 @@
-# Next decision · 16 December
+# Decision after the third round · 17 December
 
-Keep the [edit theorem](PRODUCT.md) as the lead candidate for independent
-scrutiny. The [first review](PRIORITY.md) identified much stronger baselines
-than the exception-by-exception scan.
+Prioritize [explicit exclusions](MASKED.md) and keep edit convolution as
+an application. The mathematical evidence is internal L2. Do not elevate
+to L3 without closing the priority gaps in [the review](ROUND3_PRIOR.md).
 
-1. Locate full texts on per-row selection, incompatible indices and offline
-   queries, starting with Chan, Kravets–Park, Weiß et al. and the Gabow–Tarjan
-   special case. Trace forward citations to earlier proofs involving marked
-   shifts, removed winners or degrees in both dimensions. Record exactly
-   which input, access, determinism and storage assumptions match.
-2. Try to derive the product time **and** linear space directly from the
-   best competitor. Use $a$ of order $N/\log N$ and $b$ of order $\log N$
-   as a diagnostic. Check whether an existing result already gets linear
-   time here. Independently check the edit-to-mask reduction, clean jumps,
-   block scans and exponent transfer. Treat general integer MinConv as an algorithmic competitor. Stop a separate algorithm paper
-   if the central theorem follows directly and no distinct contribution
-   remains.
-3. Test whether a full Monge matrix with just $H$ listed forbidden entries
-   admits deterministic $O(R+u+H)$ offline repair. The current cost uses
-   the degree bound and repeatable column access. Keep this generalization
-   separate until proved. Look for a family defeating the window cost first.
-4. Seek an improvement in the transition from $ab$ to general integer
-   MinConv, with all bit costs included. The [ATG example](TENSOR.md)
-   concerns a different resource. Only use it for a running-time claim
-   after a quantitative simulation theorem.
-5. Use the [one-merge obstruction](COMPOSITION.md) before pursuing a knapsack
-   application. A total bound across a real merge tree is still missing.
+1. Search beyond the row-selection vocabulary. Try sparse overrides of
+   implicit totally monotone matrices, forbidden pairs in geometric data
+   structures and every intermediate result in both SODA 2021 papers by
+   Chan. Compare determinism, the presence of a complete oracle, whether
+   masks arrive by column, and space. Archive the standalone theorem if
+   it follows directly from previous work.
+2. Have a reviewer reconstruct the degree partition and sweep without
+   seeing the code. Test sparse overrides and a second application where
+   the sum of exclusions is small and both maximum degrees are large.
+   For the existing convolution problem the Cartesian mask already has
+   regular degrees. Do not use it as evidence of an additional speedup.
+3. Look for a second result on a meaningful generalization, such as
+   per-row lists of a few permitted minima. The present proof finds one
+   surviving minimum per row. It does not resolve selection for arbitrary
+   quotas.
+4. Keep [valuation encodings](VALUATION.md) as a side note. Search for
+   earlier local-coding necessity results and broader output models before
+   spending more time on formalization. Stop if all applications require
+   exponentially long encodings in the original entry bit size.
 
-Do not launch a large Lean formalization or rely on wall-clock comparisons
-as evidence of novelty.
+Retain the integer MinConv correction and the failure of closure under
+repeated merges. Neither is a source of hardness.
