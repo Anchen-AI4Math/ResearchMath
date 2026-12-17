@@ -210,3 +210,63 @@ processing gaps in row order. Its `shared/scripts/row_digest.py`
 checks one additional synthetic integer matrix against sorting. These
 commands are available in the combined snapshot. The 8,000 cases above
 are local tests only.
+
+## Sixth review · 2026-12-17
+
+Plan b569dc4 on the coordination branch. Study start 6844bad,
+[priority search](ROUND6_PRIOR.md) at 593dbd6. Reviewed the full
+argument against Chan's §§2–5. Theorem 5.2 is a comparison, **not**
+a dependency of [the reduction](SAMPLES.md). No additional input
+files or downloaded code. All data below are synthetic. Local Windows
+CPython 3.14.7, assertions enabled, project directory.
+
+* `python -B -S check_samples.py` took 6.280 s. For 26 pairs of width
+  and demand it enumerated all 277,352 ordered disjoint sample pairs,
+  checking coverage on each, and the exact mean, retry inequality,
+  backup bound and contraction by integer arithmetic on each group.
+  Exhausted 104 binary leftmost-TM matrices of shape 2 by 4 and all
+  36 pairs of requests in 0 through 5 on each (3,744 cases).
+* The same run compared both threshold backends to stable direct
+  sorting on 800 complete inputs with ties, 926,570 cells, including
+  400 non-Monge inputs. There were 1,839 first-batch misses and
+  11,606 full rescans in the masked backend. An additional 800
+  prefix/suffix interval tests trapped any undefined read and exercised
+  8,642 short samples. Checked 400 convex convolutions at every diagonal,
+  a forced retry, empty dimensions and ten invalid inputs. The final run also tested
+a plain counter dictionary and rejected overriding the convolution
+domain through a keyword argument.
+* `python -B -S bench_samples.py` uses an independent closed-form
+  answer for each row of the [perfect-tree test](FRONTIER_LIMITS.md)
+  and the sparse family in [the literature check](ROUND6_PRIOR.md).
+  The latter uses equally spaced integer centers and absolute distance.
+  Every reported threshold set on either family is contiguous in the
+  ordered restriction. No full rescan occurred.
+
+### Counting width separately from reads
+
+Old is [frontier.py](frontier.py). New is [samples.py](samples.py)
+with the masked reference reporter. Assigned counts only the old
+exclusive column allocations. Width sums the sizes of all new recursive
+instances including the root. Reads count **all** calls to the input
+cost oracle including repeated accesses, base cases and extraction.
+New columns are means for seeds 6170 through 6175. Times in seconds
+exclude checking the answers. These metrics measure different things.
+
+| Family | m | n | Q | Assigned | Old reads | Width | Reported | Retries | New reads | Old s | New s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Tree | 31 | 1,408 | 80 | 4,126 | 21,506 | 2,394.5 | 238.2 | 5.8 | 42,487.3 | .018 | .025 |
+| Tree | 127 | 7,680 | 448 | 30,078 | 164,386 | 13,483.5 | 1,457.5 | 22.8 | 282,898.0 | .118 | .146 |
+| Tree | 511 | 38,912 | 2,304 | 190,974 | 1,084,362 | 72,095.8 | 7,935.3 | 97.2 | 1,731,429.0 | .756 | .890 |
+| Tree | 1,023 | 86,016 | 5,120 | 464,894 | 2,664,434 | 161,632.3 | 17,952.0 | 188.3 | 3,971,483.0 | 1.700 | 1.897 |
+| Sparse | 12 | 1,728 | 144 | 1,728 | 27,440 | 2,618.0 | 656.7 | 6.3 | 25,009.0 | .014 | .017 |
+| Sparse | 24 | 13,824 | 576 | 13,824 | 150,464 | 20,143.7 | 2,482.2 | 12.3 | 182,518.8 | .068 | .101 |
+| Sparse | 36 | 46,656 | 1,296 | 46,656 | 548,160 | 63,527.0 | 5,676.0 | 13.5 | 526,215.5 | .274 | .308 |
+
+The width bound survives the old hard family. At all four tree sizes
+the prototype made **more** entry queries. No wall-time win was seen on
+either family. This does not benchmark Chan's reporting algorithm.
+The joint snapshot adds `shared/scripts/sample_digest.py` with an
+independent sorting oracle on a shift-perturbed quadratic family.
+Two local Lean checks in the coordination branch cover rank arithmetic
+and the previous deterministic allocation rule. No Lean proof of the
+sampling distribution, expectation or program is claimed.

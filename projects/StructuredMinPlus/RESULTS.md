@@ -1,5 +1,18 @@
 # Exact min-plus convolution with point edits
 
+**Sixth review, 17 December.** [Two disjoint samples](SAMPLES.md)
+reduce arbitrary row selection to row minima and threshold reporting.
+With Chan's external theorems this yields Las Vegas expected
+$O(m+n+Q\log^* n)$ time for complete leftmost totally monotone matrices
+and $O(m+n+Q)$ for complete and staircase Monge matrices. Here $Q$ is
+the sum of clipped requests. The first bound matches the question
+after Chan's Theorem 5.2. The second gives output-linear expected time
+plus input size for **arbitrary witness counts** in convolution with
+one convex operand. [Priority is unconfirmed](ROUND6_PRIOR.md).
+The [prototype](samples.py) uses simpler reporters and does not
+realize the general time bound. [Measured limitations](PROGRESS.md).
+These are paper conclusions at L2.
+
 **Fifth review, 17 December.** [Nonmonotone requests](FRONTIER.md)
 can be handled in deterministic $O(m+nS+Q)$ time with $O(m+n+Q)$
 words. Here $S$ is the Strahler number of a maximum Cartesian tree of

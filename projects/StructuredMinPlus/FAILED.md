@@ -124,3 +124,28 @@ exact code valuation conclusion at cost $M$ without checking the cap.
   triggers a pop at every level. Among columns strictly to the right,
   only that final column can certify a win over each popped loser.
   Charging all their recovery to one direct witness can have linear fanout.
+
+## Two-sample reduction · 17 December
+
+* **Retry with replacement.** Take a width-four row of ranks 1 through
+  4 and request two. If both singletons hit rank 1, neither report is
+  sufficient. Independence of the two draws cannot certify completion
+  in two tries. Use disjoint samples.
+* **Conditioning on a miss.** On the same row, with disjoint samples,
+  a miss forces the first pivot to have rank 1. The conditional mean
+  rank of the second pivot is then 3, above the unconditional 5/2.
+  Charge the second report even on outcomes where it is skipped.
+* **Outgoing demand at one.** With a single requested item its
+  recursive half is still one. A geometric contraction proof fails
+  on a collection of such rows. Batch the unit rows separately.
+* **Stop at the first gap.** A single row of values $(0,2,1,3)$ is
+  Monge. For a threshold pivot in column 2 the qualifying columns
+  are 0 and 2. The pivot component misses column 0. This is why the
+  [executable](samples.py) checks the outside minimum. On scattered
+  inputs it can pay for repeated whole-row scans. Even on the tree
+  family the operation counts [do not establish a speedup](PROGRESS.md).
+* **Overstating the literature gap.** If $Q$ is comparable to or
+  exceeds $n$, the leading expected TM bound already follows from
+  Chan's Theorem 5.2. The column improvement needs sparse output to
+  separate those displayed bounds. Deterministic linear time on the
+  unrestricted problem remains open in this study.
