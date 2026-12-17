@@ -180,3 +180,33 @@ and 995,981 permanent stack deletions. The runs include arbitrary quotas
 using the public fallback and nonincreasing requests using the core.
 Two machines executing the same files verify reproducibility. Timings
 are not a speed comparison. No Lean proof of the algorithm is claimed.
+
+## Fifth review · 2026-12-17
+
+Plan 581cc0a. Study start 547fd06, then [prior audit](ROUND5_PRIOR.md)
+at 3fe20a6. Checked the library board, open PRs and Mathlib fc4f59e5.
+No changes to Lean imports or the library root in this study. The
+coordinator adds a separate local certificate about replay confinement.
+
+All runs below use Windows CPython 3.14.7 locally, assertions enabled.
+Use the project directory. Only synthetic matrices are needed.
+
+| Command | Seconds | Result |
+| --- | ---: | --- |
+| `python -B -S check_frontier.py` | 6.435 | 58,596 successor queries, 29,523 schedules, 41,216 exhaustive cases, 640 random cases, four rising and falling families, four degenerate dimensions, six invalid inputs rejected. |
+| `python -B -S batch_frontier.py` | 24.379 | 8,000 cases over seeds 172010 through 172017, 14,891,091 cells and 391,419 exclusions. 7,912 cases used more than one layer. |
+
+Tests compare each inflated anchor set and every final answer against
+direct sorting. In the batch, 82,453 jobs used 2,284,530 candidate
+column memberships, including 785,146 exclusive assignments. The batch
+script reports counts by seed and hashes five LF-normalized source
+files. The full batch was repeated after the accounting correction in
+[the failure log](FAILED.md), with identical counters. No speed claim.
+
+The coordinator's `shared/scripts/review_frontier.py` compares an exact
+formula against independent algorithm counters for five sizes, including
+the [tight family](FRONTIER_LIMITS.md), and tests a counterexample to
+processing gaps in row order. Its `shared/scripts/row_digest.py`
+checks one additional synthetic integer matrix against sorting. These
+commands are available in the combined snapshot. The 8,000 cases above
+are local tests only.

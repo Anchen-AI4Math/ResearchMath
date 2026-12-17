@@ -101,3 +101,26 @@ replace that premise by changing the cost model. See [TENSOR.md](TENSOR.md).
 
 The [saturated readout](OFFSET.md) also rules out applying the uncapped
 exact code valuation conclusion at cost $M$ without checking the cap.
+
+## Fifth review · column allocation
+
+* Processing the gaps in row order can lose an answer. In the
+  [five-row example](FRONTIER_LIMITS.md) the omitted candidate is
+  column 32, the fifth-best in row 2. Allocate unmarked columns by
+  nonincreasing demand, with independent copies of each boundary union.
+* The [perfect-tree example](FRONTIER_LIMITS.md) rules out erasing
+  the $S$ factor in the present explicit reconstruction by merely
+  changing the choice of a main child in a tie. The counts persist on
+  a Monge matrix. This gives no lower bound for the problem itself.
+* The initial accounting check used $8P$ as a putative cap on boundary
+  prefix scans. It did not distinguish the first scan from the next scan
+  on a list that can still have the original length. The proved cap used
+  now is $12P$. The $8P$ bound on the **sum of boundary union sizes**
+  is separate and unchanged. No failure of the old numerical check
+  occurred in the experiments.
+* A rightward challenge forest need not have bounded outdegree. Fill
+  successive two-column buckets of quota 1 in strictly increasing value
+  order with identical rows. One final column smaller than all predecessors
+  triggers a pop at every level. Among columns strictly to the right,
+  only that final column can certify a win over each popped loser.
+  Charging all their recovery to one direct witness can have linear fanout.

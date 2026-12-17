@@ -1,26 +1,23 @@
-# Decision after round four · 17 December
+# Decision after round five · 17 December
 
-Lead with the [monotone quota theorem](QUOTAS.md). Keep the status L2
-for the paper argument only. Retain the one-minimum algorithm for
-unrestricted masks and the convex-edit result as separate statements.
+Keep the [monotone proof](QUOTAS.md) and [layered extension](FRONTIER.md)
+together at internal L2. Neither priority nor a general linear algorithm
+has been established. The current family has an explicit bottleneck.
 
-1. Seek a direct reduction to earlier equal-rank and rectangular matrix
-   search. Reconstruct the comparison in [the fourth audit](ROUND4_PRIOR.md)
-   from full versions and subsequent work. Include all intermediate
-   column elimination lemmas, linear selection and tie handling. A known
-   deterministic rectangular bound on monotone quotas would stop the
-   standalone priority claim.
-2. Attack nonmonotone quotas. First test a long alternation of increases
-   and decreases with large prefix and suffix envelopes and many scales.
-   Track separately what protects a discarded column at a later jump and
-   what pays for revisiting a still-live prefix. Do not reorder the rows
-   by demand. The literal rising-quota pop already fails.
-3. Reconstruct the replay induction independently with nested pops and
-   partially filled higher buckets. If formalization becomes useful,
-   prioritize this single invariant over a complete complexity framework.
-4. Check when sparse forbidden entries preserve a small monotone
-   envelope after inflation. The convolution application only requires
-   one convex kernel. Do not assume repeated merges preserve convexity.
+1. Try to bypass the per-layer width on [the perfect-tree family](FRONTIER_LIMITS.md).
+   A new idea must avoid expanding broad intervals repeatedly. A symbolic
+   interval alone still leaves the full-width cost of the monotone calls.
+   Measure actual column accesses as well as the number of assigned IDs.
+2. Try an independent route to the expected bound from the question after
+   Chan's Theorem 5.2. Compare both dependence on width and output, even
+   for rectangular inputs where the output is much smaller than the width.
+3. Audit prior work on order-sensitive reporting and pseudoline queries.
+   Look for a licensed full version of Kravets–Park and check the batch
+   elimination itself. Record exactly which prior results would subsume
+   each theorem. See [the latest review](ROUND5_PRIOR.md).
+4. Defer full formalization. A useful next small target is an ordered
+   interval lemma for two separated jobs with unequal thresholds.
+   Keep input shape, tie priority and missing endpoints explicit.
 
-Keep scalar valuation as a side note. A new research investment needs
-a larger model or an application. Keep the general MinConv correction.
+The scalar valuation work and the independent certification projects
+remain separate. No general MinConv lower bound or speedup is inferred.

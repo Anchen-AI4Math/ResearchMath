@@ -15,6 +15,8 @@ Input values can be negative and a single change can be arbitrarily large.
 | H6. Can arbitrary scalar integer encoders bypass the bit cost of prime valuation? | [No in this model](VALUATION.md). Multiple channels, nonlocal encodings and other decoders remain outside the claim. |
 | H7. Can each row request a separate number of legal minima in total linear time? | [Yes if augmented demands are monotone](QUOTAS.md). Arbitrary demand remains open. A rising step can break a forward pop. |
 | H8. Does a per-output offset or saturation destroy the prime obstruction? | [No for cap at least M](OFFSET.md). The exact valuation at maximum cost can fail at cap M. |
+| H9. Are many changes in demand alone an obstacle to linear reporting? | [No](FRONTIER.md). Bounded Strahler number suffices after rounding, even for unboundedly many scales and rises. |
+| H10. Can the current explicit layer reconstruction always charge the total width just once? | [No](FRONTIER_LIMITS.md). The perfect-tree Monge family forces repeated assignment. |
 
 Priority and usefulness are separate tests. The proposed gap is an additive
 repair term including **upward** edits, with no supplied convex approximation.

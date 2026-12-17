@@ -1,5 +1,15 @@
 # Exact min-plus convolution with point edits
 
+**Fifth review, 17 December.** [Nonmonotone requests](FRONTIER.md)
+can be handled in deterministic $O(m+nS+Q)$ time with $O(m+n+Q)$
+words. Here $S$ is the Strahler number of a maximum Cartesian tree of
+the positive requests rounded up to powers of two. Ties use the leftmost
+maximum. [Two layers suffice for some oscillating demands, while a
+Monge example forces many repeated scans](FRONTIER_LIMITS.md).
+The latter is a limitation of the algorithm. Arbitrary linear reporting,
+priority and the broader generalization to both edited operands remain
+open. [Updated literature](ROUND5_PRIOR.md).
+
 **Fourth review, 17 December.** [Monotone quotas](QUOTAS.md) on a
 complete $m\times n$ leftmost totally monotone matrix take deterministic
 $O(m+n+\sum_i q_i)$ time and space. This includes equal requests and
