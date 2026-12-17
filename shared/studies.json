@@ -1,6 +1,6 @@
 {
   "base": "916c9042a63d5314bacc5c42ed8c170d3aef6669",
-  "date": "2026-12-16",
+  "date": "2026-12-17",
   "studies": {
     "CertifiedClique": {
       "branch": "m0/clique",
@@ -18,7 +18,7 @@
     },
     "StructuredMinPlus": {
       "branch": "m0/minplus",
-      "commit": "5a22deaa36a030d4398415763fad170f0572d8e0",
+      "commit": "09ab25b38b4db5d7d49fe83354256b5bbc5d97e7",
       "pr": 11,
       "hours_ceiling": 4,
       "level": "L2"
@@ -39,7 +39,7 @@
     },
     "FineGrainedLean": {
       "branch": "m0/fine",
-      "commit": "614fa76b60b2f472204ad3fcc18ed3a975055c51",
+      "commit": "25d78473ee0720ee42886eac2aa3b5764963575d",
       "pr": 13,
       "hours_ceiling": 2,
       "level": "L1"

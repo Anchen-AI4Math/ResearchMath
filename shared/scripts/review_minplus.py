@@ -1,4 +1,4 @@
-"""Independent checks for the two StructuredMinPlus arguments. Python 3.11+."""
+"""Independent checks for the StructuredMinPlus arguments. Python 3.11+."""
 
 from itertools import accumulate, product
 from math import inf, isqrt
@@ -12,6 +12,7 @@ src = Path(sys.argv[1]) if len(sys.argv) == 2 else (
     Path(__file__).resolve().parents[2] / "projects" / "StructuredMinPlus")
 sys.path.insert(0, str(src.resolve()))
 from convolution import mixed, solve
+import arbitrary
 import product_bound
 
 
@@ -105,8 +106,9 @@ def check_mixed(a, g, x, y):
     mixed(a, b, x, sorted(y), g, actual)
     alt, count = alternate(a, g, x, y)
     local = product_bound.mixed(a, g, x, sorted(y))
-    if not want == actual == alt == local:
-        raise AssertionError((a, g, x, y, want, actual, alt))
+    masked = arbitrary.mixed(a, g, x, sorted(y))
+    if not want == actual == alt == local == masked:
+        raise AssertionError((a, g, x, y, want, actual, alt, local, masked))
     return count
 
 
@@ -149,6 +151,8 @@ def skew_family():
             if not b[p-1]+b[p+1] < 2*b[p]:
                 raise AssertionError("missing spike witness")
         full = product_bound.solve(a, b)
+        if full != arbitrary.solve(a, b):
+            raise AssertionError(("masked convolution", d))
         tagged = product_bound.solve(a, b, (f, x), (f, y))
         partial = product_bound.mixed(a, f, x, y)
         opt = smawk(range(2*n-1), range(k),

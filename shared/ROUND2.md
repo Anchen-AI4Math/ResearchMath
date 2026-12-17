@@ -1,6 +1,6 @@
 # 第二轮评审 · 2026 年 12 月 16 日
 
-[研究看板](../RESEARCH_BOARD.md) · [本轮固定版本](studies.json) · [首轮记录与勘误](REVIEW.md)
+[研究看板](../RESEARCH_BOARD.md) · [本轮固定版本](https://github.com/Anchen-AI4Math/ResearchMath/blob/616d128a33f160181fe7409cebc7a19a1bc35989/shared/studies.json) · [首轮记录与勘误](REVIEW.md)
 
 **决策**　继续 C 的理论审稿，保留 F 做可复用的验证案例，B 归档。A、D、E 没有新的重启依据。本轮没有 L3。下次筛选首先回答一个问题，已发表的矩阵搜索工具能否直接给出 C 的整个时间界和线性空间界。
 
