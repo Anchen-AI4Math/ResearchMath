@@ -120,3 +120,14 @@ recover the earlier bounded-degree mixed-term bound, including workspace.
 Judge the new total-hole argument separately. Full-text checks now include
 Weiß et al. The two Chan papers and the Gabow–Tarjan proofs remain open
 for direct inspection.
+
+## Round 4 · 2026-12-17
+
+[Quotas with explicit exclusions](ROUND4_PRIOR.md) checks both SODA 2021
+accepted manuscripts directly in NSF PAR. Chan's Theorem 5.2 reports
+arbitrary positive row quotas in rectangular totally monotone matrices.
+The immediate masked version requests each row's quota plus its number
+of holes, filters, and selects. Compare against both expected bounds,
+including the alternative with an additive output term. The other
+paper's Theorem 3.3 selects one rank per row. The distinction matters
+for output-sensitive comparisons. Priority is open.
