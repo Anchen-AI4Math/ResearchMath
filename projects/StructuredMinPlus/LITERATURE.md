@@ -155,3 +155,11 @@ earlier ranks are located too. It compares specific bounds on the family
 of s rows, s² columns and s requests per row, and records a follow-up
 citation search for Chan and Kravets–Park. The Kravets–Park journal
 proof and possible later overlap remain open for independent review.
+
+## Round 6 · 2026-12-17
+
+[Targeted follow-up](ROUND6_PRIOR.md) rechecks Chan's question after
+Theorem 5.2 and distinguishes the sparse-output regime from the balanced
+test. It checks geometric reporting costs and gives explicit examples
+for the cost of finding an isolated crossing and storing all low levels.
+Priority for the rectangular and arbitrary-quota bounds remains open.
