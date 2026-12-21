@@ -76,16 +76,22 @@ jobs:
           python3 scripts/check.py
       - name: Cold source replay and independent verification
         if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
-        run: bash scripts/verify.sh --cold
-      - name: Stage only the verified dependency changes
+        run: |
+          set -euo pipefail
+          bash scripts/verify.sh --cold --index
+          python3 scripts/index.py --sync check
+          # Elaboration can change direct dependencies. Review any other drift manually.
+          git show HEAD:theorems.jsonl | jq -cS 'del(.direct)' > "$RUNNER_TEMP/index-before"
+          jq -cS 'del(.direct)' theorems.jsonl | diff -u "$RUNNER_TEMP/index-before" -
+      - name: Stage verified pins and any regenerated dependency index
         if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
         run: |
           set -euo pipefail
           python3 scripts/update_toolchain.py check-lock
           git diff --check
-          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' lake-manifest.json lakefile.toml lean-toolchain | LC_ALL=C sort)"
+          test "$(git diff --name-only -- . ':(exclude)theorems.jsonl' | LC_ALL=C sort)" = "$(printf '%s\n' lake-manifest.json lakefile.toml lean-toolchain | LC_ALL=C sort)"
           mkdir -p artifacts
-          git diff --binary -- lean-toolchain lakefile.toml lake-manifest.json > artifacts/toolchain.patch
+          git diff --binary -- lean-toolchain lakefile.toml lake-manifest.json theorems.jsonl > artifacts/toolchain.patch
           test -s artifacts/toolchain.patch
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
@@ -142,11 +148,11 @@ jobs:
           gh run download "$GITHUB_RUN_ID" --repo "$GITHUB_REPOSITORY" --name verified-toolchain-patch --dir "$RUNNER_TEMP/toolchain-patch"
           git apply --check "$RUNNER_TEMP/toolchain-patch/toolchain.patch"
           git apply "$RUNNER_TEMP/toolchain-patch/toolchain.patch"
-          test "$(git diff --name-only | LC_ALL=C sort)" = "$(printf '%s\n' lake-manifest.json lakefile.toml lean-toolchain | LC_ALL=C sort)"
+          test "$(git diff --name-only -- . ':(exclude)theorems.jsonl' | LC_ALL=C sort)" = "$(printf '%s\n' lake-manifest.json lakefile.toml lean-toolchain | LC_ALL=C sort)"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git checkout -b "$branch"
-          git add -- lean-toolchain lakefile.toml lake-manifest.json
+          git add -- lean-toolchain lakefile.toml lake-manifest.json theorems.jsonl
           git commit -m "chore: upgrade Lean and Mathlib to $VERSION"
           # Retry a previously interrupted PR creation only when its tree matches.
           if [[ -n "$(git ls-remote origin "refs/heads/$branch")" ]]; then
@@ -161,6 +167,7 @@ jobs:
           body=$(printf '%s\n' \
             "Stable Lean/Mathlib upgrade: $OLD_VERSION -> $VERSION." \
             'Exact Mathlib and transitive dependency commits are locked.' \
+            'The audited theorem index was regenerated. Only direct dependency lists may change.' \
             'Cold project-source build, public API test, axiom audit, root replay and Nanoda passed before this PR was opened.' \
             'Official Mathlib dependency cache was permitted; proof sources are unchanged.' \
             "Verification: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" \
