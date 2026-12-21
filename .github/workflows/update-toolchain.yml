@@ -56,12 +56,15 @@ jobs:
           test: false
           lint: false
           use-github-cache: false
+          # The manifest still pins the previous toolchain's dependencies.
+          use-mathlib-cache: false
       - name: Regenerate manifest with selected Lean and Mathlib
         if: steps.detect.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
         run: |
           set -euo pipefail
           rm -f lake-manifest.json
-          lake --keep-toolchain update
+          # verify.sh fetches the cache after check-lock accepts the new pins.
+          MATHLIB_NO_CACHE_ON_UPDATE=1 lake --keep-toolchain update
           python3 scripts/update_toolchain.py check-lock
           python3 scripts/check.py
       - name: Cold source replay and independent verification
