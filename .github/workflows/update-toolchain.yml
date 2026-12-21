@@ -1,6 +1,10 @@
 # Adapted for ResearchMath from Lean-Research-Template (see NOTICE)
 name: Update stable Lean toolchain
 on:
+  pull_request:
+    paths:
+      - .github/workflows/update-toolchain.yml
+      - scripts/update_toolchain.py
   schedule:
     # Monday 10:17 Beijing/Singapore time (UTC+8).
     - cron: '17 2 * * 1'
@@ -13,12 +17,15 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: stable-toolchain-update
+  group: stable-toolchain-update-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   verify-candidate:
     # Copied research repositories must not upgrade automatically.
-    if: github.repository == 'Anchen-AI4Math/ResearchMath' && github.ref_name == github.event.repository.default_branch
+    if: >-
+      github.repository == 'Anchen-AI4Math/ResearchMath' &&
+      (github.ref_name == github.event.repository.default_branch ||
+       (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     outputs:
@@ -96,7 +103,10 @@ jobs:
           if-no-files-found: warn
   open-pr:
     needs: verify-candidate
-    if: needs.verify-candidate.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
+    # PRs exercise candidate verification with read-only permissions.
+    if: >-
+      github.event_name != 'pull_request' && github.ref_name == github.event.repository.default_branch &&
+      needs.verify-candidate.outputs.version != '' && !(github.event_name == 'workflow_dispatch' && inputs.check_only)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
