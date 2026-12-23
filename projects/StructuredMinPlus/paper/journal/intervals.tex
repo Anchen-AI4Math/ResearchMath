@@ -1,0 +1,145 @@
+\section{Columns defined on intervals}\label{sec:vertical}
+
+A \emph{v-matrix}~\cite{chan} has a specified interval of defined
+rows in each column. Intervals may be empty. Assume Eq.~\eqref{tm}
+only when all four entries exist. The endpoints need not be sorted.
+For example, if the first row defines only column two and the second
+only column one, placing all defined entries before blanks would
+force the two minima out of order. We can still search the matrix.
+
+\begin{theorem}\label{thm:vertical}
+For every fixed $\epsilon>0$, each of the three tasks on the defined
+entries of a v-matrix takes expected
+$O_\epsilon(n+m^{1+\epsilon}+D)$ time. The algorithms use
+$O_\epsilon(m+n)$ working words, append-only output and the same
+worst-case bit bounds as Theorem~\ref{main}. Requests must fit
+the available counts.
+\end{theorem}
+
+Thus when $n\ge m^{1+\epsilon}$, all three time bounds are linear
+in the dimensions plus output. The argument generalizes the slab
+decomposition for wide matrices in Section~5.3 of Ref.~\cite{chan}.
+Two issues arise for selection. Restricting the rows must leave
+each column cheap to describe, and repeated searches on the same
+rows must not multiply the output term.
+
+\subsection{A partition into complete rectangles}
+
+Give each blank an artificial key larger than all defined keys,
+ordering blanks by row and then column. These are strict keys on
+the entire matrix, with no monotonicity assumption on the extension.
+In a restriction to $r$ rows and $v$ columns, a column has up to
+three fragments, one defined interval and up to two blank intervals.
+A rectangle using only defined entries is totally monotone.
+A rectangle using only blanks is also totally monotone.
+
+Fix an integer $d\ge2$. For $r>0$ take
+$b=2^{\max(1,\lceil(\log_2 r)/d\rceil)}$. Build a conceptual tree
+of fan-out $b$ and height at most $d$, padding to a power of $b$.
+At each node group a fragment's maximal run of complete children
+into a single interval. Use one rectangle for all fragments at the
+node with the same run and the same status (defined or blank).
+Send just the partial end pieces to their children. If both ends
+lie within a single child send the piece only once. A completely
+covered child receives nothing from that fragment. No rectangle
+contains a padded row.
+
+At each depth an original fragment has at most two unfinished
+pieces, at its two ends. Thus the sum of rectangle widths is at
+most $6dv$. Each node has at most $2b^2$ groups. At a fixed depth
+the nodes have disjoint row sets, so the sum of heights is at
+most $2db^2r$. The construction visits only nodes receiving pieces.
+A table indexed by the two child numbers and status costs $O(b^2)$
+per visited node. Appending pieces in incoming column order preserves
+the order in every list. This gives construction time
+$O_d(v+r^{1+2/d})$. In depth-first order only one table and the
+unprocessed pieces are needed, using $O_d(r+v)$ space since
+$b^2\le4r$. One can release a table before visiting the children.
+
+Apply SMAWK within each rectangle and merge the answers by row
+for minima. For reporting, a prefix restricted to a rectangle is
+still a prefix. Stream its hits using Section~\ref{sec:stream}.
+Each answer occurs in exactly one rectangle. If blanks are never
+eligible, their rectangles can be omitted.
+
+Let $p$ be the original prime. Use the same four ideal reporter
+coefficients for all rectangles, reducing each modulo the prime
+for the local width. The latter prime is at most $p$, so each
+residue has probability at most twice uniform. Each rectangle's
+mean time grows by at most a factor of 16. No joint independence
+between rectangles is used. This gives, for a fixed restricted
+input with $X$ hits, expected reporting time
+\begin{equation}\label{eq:vtime}
+ O_d(v+r^{1+2/d}+X).
+\end{equation}
+The final reduction from fair bits to the original prime is made
+just once as before.
+
+\subsection{Why selection preserves the bound}
+
+The selection reductions in Sections~\ref{sec:quota}
+and~\ref{sec:global} use total monotonicity only through row minima
+and batched threshold reports. Use the artificial keys for
+\emph{all} internal calculations, even for a pivot which is itself
+blank. A report up to such a pivot can include blanks. Dropping them
+could change its size and the event that a second child is needed.
+The final requested prefixes contain only defined cells.
+
+To restrict an ordered row set, count retained rows in each prefix
+once. The counts at the endpoints of any half-open column interval
+give its new endpoints in constant time. Child columns are copied
+in order by a merge. For consecutive quota batches first restrict
+once to the positive rows, then clip endpoints to each batch in
+$O(n)$ time. Row capacities, if needed, follow from a difference
+array in $O(m+n)$ time.
+
+For global selection there is one initial minima call and a constant
+number of passes per attempt. With Eq.~\eqref{eq:vtime}, the mean
+cost per attempt is $O_d(n+m^{1+2/d}+k)$. The rank tests, probabilities
+and fallback of Section~\ref{sec:global} depend only on the strict
+order. They are unchanged.
+
+For row selection, consider one batch with $s$ positive rows.
+We need one additional bound on the number of visits per row in
+an uncapped attempt. With original demand $q$, write
+$e=\lceil\log_2 q\rceil$. Include unit visits. At depth $j\le e$
+one potential node uses only first children. Every other visit
+has a first turn to the second child at a depth $i<j$. By
+Section~\ref{sec:quota}, the expected number at depth $j$ is at most
+\[
+  1+\sum_{i<j}2^{j-i-1}\frac{24}{\lceil q/2^i\rceil}
+  \le 1+\frac{12j\,2^j}{q}.
+\]
+Summing gives $O(1+e)$, since $2^e<2q$. Hence if $r_u$ rows
+visit node $u$, the expected row cost, including a constant
+number of restrictions and calls there, is at most
+\[
+ O_d\left(s^{2/d}\E\sum_u r_u\right)
+ =O_d\left(s^{1+2/d}\log(2n)\right)
+ =O_d\left(n+s^{1+3/d}\right).
+\]
+For the last step, if $n\le s^{1+3/d}$, bound $\log(2n)$ by
+$O_d(s^{1/d})$. Otherwise use
+$\log(2n)=O_d(n^{1/(d+3)})$.
+The sum of widths and expected number of reported pairs have
+exactly the bounds of Section~\ref{sec:quota}. A capped call can
+stop after reading one more pair than its allowance. Its work
+is bounded by a full streaming call. The partition still fixes
+every complete report and every success event, so
+Lemma~\ref{lem:retry} applies without modification.
+
+At each live quota depth the extra endpoint arrays cost at most
+a constant times the node width and demand. Only one rectangle
+partition is being searched at a time. All temporary reports count
+towards the same storage budget as before. Summing over batches
+uses $\sum s^{1+3/d}\le m^{1+3/d}$. Taking
+$d\ge\max(2,3/\epsilon)$ proves Theorem~\ref{thm:vertical}.
+
+\term{Relation to discrete envelopes}
+For the reporting subroutine in Section~5.3 of Ref.~\cite{chan},
+columns represent pseudo-segments and rows represent ordered query
+points. The subroutine there costs expected $O(m^3+n+K\log^* n)$.
+The rectangular partition above gives $O(m^2+n+K)$ already at $d=2$,
+provided the row order, column order, interval endpoints and
+constant-time comparisons are available. It does not require
+computing the crossings of two pseudo-segments.

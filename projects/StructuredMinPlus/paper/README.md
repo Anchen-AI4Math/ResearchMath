@@ -1,5 +1,14 @@
 # Output-Sensitive Reporting and Selection in Totally Monotone Matrices
 
+**Current local study.** See the [journal manuscript and build instructions](journal/README.md),
+[supplement](../REPRODUCE.md), [technical review](../REVIEW10.md) and
+[contribution record](../ROUND10_PRIOR.md). The public draft below
+records the earlier results and remains available at its original version.
+The current version includes linear workspace, fixed budgets of random
+bits for both selections, deterministic verification of a proposed
+row-ordered stream on complete matrices, and two bounds for arbitrary
+interval columns.
+
 [Manuscript source](reporting.tex) · [Search record](../ROUND9_PRIOR.md) · [Measurements](../PROGRESS.md) · [Failure cases](../FAILED.md)
 
 Internal research draft, 17 December 2026. No author list or venue has

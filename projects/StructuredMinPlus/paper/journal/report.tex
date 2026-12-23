@@ -1,0 +1,272 @@
+\section{Reporting with stored lists}\label{sec:report}
+
+We first revisit the stored lists and short seed of
+Ref.~\cite{earlier}, allowing $O(m+n+K)$ words. The record of a hit
+is its row index in the list of its column. A later section removes
+the $K$ term from the space bound.
+
+\subsection{Two uses of a minimum}
+
+Let $R$ be an ordered set of rows and $G$ a nonempty ordered set of
+columns. For $r\in R$, write $w(r)$ for its minimum column in $G$.
+Equation~\eqref{tm} implies that these winners are nondecreasing.
+Use SMAWK to find them and compress equal consecutive winners into
+runs. This takes $O(|R|+|G|)$ time and words, including the run index
+of each row. Let $W$ be the ordered list of distinct winners.
+
+\begin{lemma}\label{lem:peel}
+All $z$ hits on $R\times W$ can be listed in $O(|R|+|G|+z)$ time.
+A row whose winner misses has no hits in $G$.
+\end{lemma}
+\begin{proof}
+For consecutive winners $a<b$ with $b\le w(r)$, column $b$ wins
+in some row no later than $r$, so $b\prec_r a$. If $w(r)\le a$,
+column $a$ wins in some row no earlier than $r$, so $a\prec_r b$.
+Thus the keys along $W$ decrease to the winner and then increase.
+From the winning index scan in both directions to the first miss.
+There are at most two extra tests per row. The prefix property
+proves the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:boundary}
+Let $x\notin G$. Split $R$ into the prefix with $w(r)<x$ and
+the suffix with $w(r)>x$. Compare $x$ to the winner in the last
+prefix row $i$ and the first suffix row $j$, omitting an empty side.
+If $x$ loses every available comparison, every prefix hit of $x$
+is a hit of $w(i)$ and every suffix hit is a hit of $w(j)$.
+If it wins a comparison, $x$ is a minimum in that row upon insertion
+into $G$.
+\end{lemma}
+\begin{proof}
+If $w(i)$ beats $x$, it continues to beat $x$ above $i$ because it
+is the earlier column. The later column $w(j)$ has the analogous
+property below $j$. The prefix property gives the two inclusions.
+The winning case follows from the definition of a minimum.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.95cm,y=.48cm,font=\small]
+\fill[winpale] (0,0) rectangle (4,2.95);
+\fill[winink!6] (0,3.05) rectangle (4,6);
+\draw[winink!55] (0,3)--(4,3);
+\foreach \x/\y in {.35/5.5,.85/4.5,1.28/3.5,2.72/2.5,3.1/1.5,3.55/.5}
+ \fill[winink] (\x,\y) circle (2pt);
+\draw[wingreen,very thick] (2,0)--(2,6) node[above] {$x$};
+\draw[wingreen,thick,->] (2,3.5)--(1.38,3.5);
+\draw[wingreen,thick,->] (2,2.5)--(2.62,2.5);
+\node[left] at (0,3.5) {$i$};
+\node[left] at (0,2.5) {$j$};
+\node[right,align=left] at (4.04,4.5) {$w(i)\prec_i x$\\persists upwards};
+\node[right,align=left] at (4.04,1.5) {$w(j)\prec_j x$\\persists downwards};
+\end{tikzpicture}
+\caption{The two comparisons for a column $x$. Dots mark the minima
+of six active rows in the sampled set. A loss on each side reduces
+the search to portions of two answer lists.}\label{fig:boundary}
+\end{figure}
+
+The rows in Fig.~\ref{fig:boundary} need not be consecutive in the
+input. A merge of the winner runs and an ordered list of candidate
+columns finds every boundary in time linear in the two list sizes.
+
+\subsection{The recursive procedure}\label{sub:stages}
+
+A call receives ordered rows and columns. If either set is empty,
+return. Scan a singleton column directly. Otherwise find the row
+minima and retain the rows $P$ whose minima are hits. If $P$ is
+empty, return. Split the columns into a sample $B$ and its complement.
+The rule for choosing $B$ and a further stopping condition appear
+below. Recursively report all hits of $B$ on $P$. Each returned
+column list is complete on the input rows, including rows dropped
+before the recursion, since dropped rows have no hits.
+
+Now the active rows are $P$ and the pending columns are the complement
+of $B$. We repeat the following stage for $t=1,2,4,\ldots$ while
+both sets are nonempty.
+
+\begin{enumerate}
+\item \textbf{Filter.} Let $G_t$ consist of the sampled columns whose
+list lengths are at most $t$. If $G_t$ is empty, retain all pending
+columns. Otherwise apply Lemma~\ref{lem:boundary} using the active
+rows and $G_t$. Retain a candidate that wins at least one test. For a
+candidate $x$ that loses every test, scan the list of $w(i)$ for
+indices at most $i$ and that of $w(j)$ for indices at least $j$.
+Omit any absent side. Test $x$ on these indices, append each hit to
+its list, and remove $x$.
+\item \textbf{Remove layers.} Up to $t$ times compute the distinct
+winners among pending columns on the current active rows. Report
+their hits by Lemma~\ref{lem:peel}, remove all these columns, and
+retire any row whose winner missed. Stop as soon as a set is empty.
+\end{enumerate}
+
+At all times retired rows have no hits in pending columns. Thus an
+index found during filtering that lies outside the active rows
+cannot cause an extra output. The two portions of the sampled lists
+have disjoint index ranges. Each processed column is removed exactly
+once, so induction from the recursive call proves exactness. If both
+sets remain nonempty, a layer removes at least one column. This also
+proves termination of a stage sequence even with an empty sample.
+
+\subsection{Accounting at one level}
+
+Bucket the columns of $B$ in index order by the first power of two
+at least their list length, using 1 for zero. Build the buckets in
+one scan, with a table indexed by lengths up to $|P|$ if needed.
+When $t$ doubles, merge the new bucket with only the distinct
+winners of the previous eligible set. An old column that lost in
+all active rows cannot become a winner as columns are added and
+rows are deleted. Thus this compression preserves all tests.
+The total size of new buckets is at most $|B|$. Reading old winners
+is charged to the number of rows active at the previous stage.
+
+Let $R_t$ denote the active rows entering stage $t$, and $V_t,U_t$
+the pending sets before and after filtering. Unreached stages have
+empty sets. Let $v$ be the input width, $d_r$ the row hit counts on
+these columns, and $X=\sum_r d_r$. Every active row has
+$d_r\ge\max(1,t-1)$, since it has survived $1+2+\cdots+t/2=t-1$
+layers when $t>1$. Consequently
+\begin{equation}\label{rowwidth}
+ \sum_t t|R_t|\le4X,\qquad
+ \sum_t t|V_t|\le v+2\sum_t t|U_t|.
+\end{equation}
+For the first bound the sum of powers through $d_r+1$ is less than
+$2(d_r+1)\le4d_r$ on a positive row. The second uses
+$V_{2t}\subseteq U_t$. Filtering a removed candidate costs at most
+$2t$ list entries in addition to the merge and comparisons. A layer
+search uses at most $|U_t|$ columns. Thus the ascending work, beyond
+a linear cost in input rows and columns, is
+\begin{equation}\label{asc}
+ O\left(X+\sum_t t|U_t|\right).
+\end{equation}
+There is no multiplication of $v$ by the number of stages.
+
+\subsection{One column labelling for all levels}
+
+Take the prime $p$ of Theorem~\ref{main}. Bertrand's postulate and
+a linear sieve~\cite{sieve} give $p\le2n$ in $O(n)$ time and space.
+Use distinct field arguments $0,\ldots,n-1$ for the columns. Initially
+analyze a polynomial $f$ of degree at most three with four independent
+uniform coefficients in $\F_p$. By interpolation, any four or fewer
+distinct arguments have independent uniform values. For levels
+$i=0,1,\ldots$ with $\ell_i=\lfloor p/2^i\rfloor\ge1$, put
+\[
+ C_i=\{x:f(x)<\ell_i\},\qquad z_i=\ell_i/p ,
+\]
+using representatives in $[0,p)$. The sample at level $i$ is $C_{i+1}$.
+At $\ell_i=1$ scan the remaining cells. For $\ell_i\ge2$,
+$z_i/3\le z_{i+1}\le z_i/2$. Thus recursion terminates even if
+several consecutive column sets coincide.
+
+We give a moment bound that also handles the later adaptive batching.
+For any four-wise independent variables in $[0,1]$ with sum $T$ of
+mean $\mu$,
+\begin{equation}\label{mom}
+ \E(T-\mu)^4\le\mu+3\mu^2,\qquad
+ \E T^4=O(\mu+\mu^4).
+\end{equation}
+Only a single index or two pairs contribute in the centered expansion.
+Each centered fourth moment is at most the variance, which is at
+most the corresponding mean. The second bound follows by adding
+back the mean.
+
+\begin{lemma}\label{lem:gap}
+Fix a list of distinct columns independently of $f$. When $\ell_i\ge2$,
+let $G$ count its $C_i$ entries before its first $C_{i+1}$ entry,
+or all its $C_i$ entries if there is no such entry. Then
+$\Pr(G\ge b)=O(b^{-2})$ for $b\ge1$. With $s=6/5$ and
+$\norm{Y}=(\E|Y|^s)^{1/s}$, every event $A$ satisfies
+\[
+ \norm{G\,\mathbf 1_A}=O(\Pr(A)^{1/3}).
+\]
+\end{lemma}
+\begin{proof}
+For integer $b\ge4$ inspect the first $\lceil b/(4z_i)\rceil$ entries,
+or the whole list if shorter. The number of parents there has mean
+at most $b/4+1\le b/2$. Its probability of reaching $b$ is
+$O(b^{-2})$ by Eq.~\eqref{mom}. Otherwise the event requires a full
+prefix of the indicated length with no child, despite a mean of at
+least $b/12$. Equation~\eqref{mom} gives the same bound. To get the
+norm, integrate $\min(\Pr(A),O(x^{-2}))$ against $s x^{s-1}\,dx$
+on $(0,\infty)$, splitting at $\Pr(A)^{-1/2}$ for positive probability.
+Taking the $s$-th root gives exponent $1/s-1/2=1/3$.
+\end{proof}
+
+\subsection{A bound for any contained row set}\label{sub:charge}
+
+Fix a deterministic nonempty row set $R$. Write $h=|R|$,
+$H(R)$ for its total hits, $D_{ir}$ for the hits of row $r$ in $C_i$,
+and $X_i(R)=\sum_{r\in R} D_{ir}$. At scale $t$, call a column
+\emph{light in $R$} if it has at most $t$ hits in $R$. For row $r$,
+order all columns light in $R$ by $\prec_r$ and let $G_{irt}(R)$ be
+the gap in Lemma~\ref{lem:gap} on this fixed list. Define
+\begin{equation}\label{charge}
+ W_i(R)=X_i(R)+\sum_{r\in R}\sum_{t} t\,G_{irt}(R)
+                     \indicator{D_{ir}\ge t/2}.
+\end{equation}
+Here and below $t$ ranges over powers of two starting at 1. Omit
+the gap sum at the last level.
+
+\begin{lemma}\label{lem:envelope}
+Consider a run on any row set $J\subseteq R$, even one chosen using
+$f$. The ascending work in Eq.~\eqref{asc} at depth $i$ is bounded
+pointwise by $O(W_i(R))$. For $\mu=z_iH(R)$,
+\begin{align}
+ \norm{W_i(R)}&=O(\mu+h^{2/3}\mu^{1/3}),\label{norm}\\
+ \E(X_i(R)-\mu)^4&\le h^3\mu+3h^2\mu^2.\label{weighted}
+\end{align}
+The moment bounds concern the fixed set $R$ under the original law
+of $f$.
+\end{lemma}
+\begin{proof}
+For a column in $C_i$ of degree $e$ in $R$, scales $t<e$ charge
+less than $2e$ altogether. Now consider a survivor light in $R$.
+Every sampled column light in $R$ is eligible for the filter on $J$,
+since dropped rows cannot contribute hits to a descendant. By
+Lemma~\ref{lem:boundary}, in some active row the survivor precedes
+every eligible column. If there is no eligible column take any active
+row. The survivor is counted in that row's gap and the activity
+condition holds. This proves the pointwise claim. It also applies
+to a computation stopped during ascent by bounding it by its
+uninterrupted version.
+
+For Eq.~\eqref{weighted}, group hits by column, divide their weights
+by $h$ and use Eq.~\eqref{mom}. To prove Eq.~\eqref{norm}, put
+$\lambda=z_iH(\{r\})$ and $a=\lambda+\lambda^4$. Then
+$\E D_{ir}^4=O(a)$. Lemma~\ref{lem:gap}, Markov's inequality and
+the triangle inequality bound the norm of the gap sum for row $r$ by
+\[
+ O\left(\sum_t t\min\{1,(a/t^4)^{1/3}\}\right)
+   =O(\lambda+\lambda^{1/3}).
+\]
+For $a<1$ sum the second term throughout. Otherwise split at $a^{1/4}$.
+The count $D_{ir}$ itself has this bound in $s$-norm, using
+$D_{ir}^s\le D_{ir}^4$ for integer counts when $a<1$ and the fourth
+norm otherwise. Sum over rows by the triangle inequality and use
+concavity of the cube root.
+\end{proof}
+
+\begin{proposition}\label{prop:stored}
+With the ideal polynomial the stored-list procedure takes expected
+$O(m+n+K)$ time and worst-case $O(m+n+K)$ words. For a fixed
+restriction to $v$ columns, excluding the one-time cost of constructing
+the prime and labels, the same expected time bound holds with $v$
+in place of $n$ and with its own hit count. The expectation still
+averages over the polynomial on the original column indices.
+\end{proposition}
+\begin{proof}
+Apply Lemma~\ref{lem:envelope} with all input rows. Summing
+Eq.~\eqref{norm} over $i$ gives $O(K+m^{2/3}K^{1/3})=O(K+m)$.
+Expected widths sum to at most $2v$. The last scan costs at most
+$m$ times a width of mean $v/p\le1$. After the root, the number
+of entering rows is at most the preceding level's hit count, and
+$\sum_i\E X_i\le2K$. These estimates cover the linear costs excluded
+from Eq.~\eqref{asc}.
+
+On descent save just the columns outside the sample and the rows
+discarded at that level. Restore the ordered inputs by merging on
+ascent. Saved differences are disjoint. There are at most
+$O(\log(2p))$ frames, which fit within the original column budget.
+Only one column list per input column is kept throughout the chain.
+If the caller needs row lists, transpose the answer lists once in
+$O(m+v+K)$ additional time and space, here using the local hit count.
+\end{proof}

@@ -10,7 +10,7 @@ from convolution import clean, validated
 
 
 def _smawk(n, m, cost):
-    """Full Monge matrix. Ties go to the smaller column."""
+    """Complete totally monotone matrix. Ties go to the smaller column."""
     opt = [None] * n
 
     def recurse(rows, columns):
@@ -38,7 +38,12 @@ def _smawk(n, m, cost):
             opt[r] = min(keep[start:end+1], key=lambda c: cost(r, c))
             start = end
 
-    recurse(range(n), range(m))
+    # Break the recursive closure's self-reference. A caller may need
+    # many layers before Python runs its cyclic garbage collector.
+    try:
+        recurse(range(n), range(m))
+    finally:
+        del recurse
     return opt
 
 

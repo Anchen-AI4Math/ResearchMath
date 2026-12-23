@@ -1,0 +1,248 @@
+\section{Reporting without storing the output}\label{sec:stream}
+
+If every entry is a hit, the lists of Section~\ref{sec:report}
+contain $mn$ indices. One cannot release them just after writing
+them to the output because a later filter may still need them.
+We now give a batching rule that uses only $O(m+n)$ words.
+
+\subsection{Splitting an overflowing report}
+
+Use the same polynomial $f$ throughout. If it is formally constant,
+scan the matrix directly, sending all hits to the stream. Under
+the ideal law this has probability $p^{-3}$ and contributes $O(m)$
+expected work. Otherwise $|C_i|\le3\ell_i$ by the polynomial root
+bound, also for the fields of size two and three. In particular
+$\sum_i|C_i|=O(n)$ deterministically, and the final scan has width
+at most three.
+
+Discard the rows with no hits using one application of SMAWK. In
+the remaining order form consecutive blocks of $n$ rows, allowing
+a shorter final block. Process each block beginning with its full
+row interval. For each interval $J$ do the following.
+
+\begin{enumerate}
+\item Run the stored-list algorithm on $J$ with all $n$ columns.
+Count successful list writes by row. If the report finishes with
+at most $32n$ writes, send it to the stream and release it.
+\item On needing a further write, discard the lists without sending
+anything. Use the histogram of the first $32n$ writes. Cut just
+after the first row at which the cumulative count reaches each of
+$2n,4n,\ldots,30n$. Also cut at the row midpoint, ignoring a
+repeated boundary. Process all resulting nonempty intervals in turn.
+\end{enumerate}
+
+A row contributes at most $n$ writes. Hence the first 16 pieces
+each contain between $n$ and $3n$ recorded hits. The midpoint cut
+leaves at most 17 pieces, at least 15 still with $n$ or more hits.
+Every child has at most $3n$ recorded hits and at most half as
+many rows as its parent, rounded up. Thus the algorithm terminates.
+Its leaves partition the rows. A depth-first traversal retains
+$O(\log(2n))$ endpoints and a single bounded report. Space and
+correctness follow.
+
+Let $H$ be the true hit count in a fixed block. In the tree of
+overflowing nodes, every node with zero or one overflowing child
+has at least $14n$ hits in immediate leaf children. These charges
+are disjoint. The number of nodes with two or more overflowing
+children is bounded by the number with none. Since branching is
+bounded, the full tree has $O(1+H/n)$ nodes. This pays $O(n)$ per
+actual call for setting up its arrays, processing the column widths,
+splitting, scanning the narrow base case and transferring any output.
+
+\subsection{A deterministic cover for a random recursion}
+
+It remains to pay for the row arrays and the work in
+Eq.~\eqref{asc} at all calls, including abandoned ones. We cannot
+apply Proposition~\ref{prop:stored} conditionally at each call.
+For instance, an interval might have been chosen precisely because
+the polynomial missed its early hits.
+
+For a fixed superset $R$ of $J$, the remaining row-array cost on
+descent and restoration, up to constant factors, is at most
+\begin{equation}\label{desc}
+ \sum_i\min\{|J|,X_i(R)\}.
+\end{equation}
+Only positive rows proceed to the next depth. By
+Lemma~\ref{lem:envelope} each ascent costs $O(W_i(R))$ beyond
+these array costs. Moreover ascent at $i$ requires
+\begin{equation}\label{gate}
+ X_{i+1}(J)\le32n ,
+\end{equation}
+because the recursive sample has already finished.
+
+For analysis only, take scales $q=32n\,2^b$ for integer $b$ with
+$1/2<q\le H$. Place each possible nonempty interval $J$ at the
+unique scale with $q\le H(J)<2q$. At that scale group intervals
+by $\lfloor 8P(J)/q\rfloor$, where $P(J)$ counts the hits preceding
+$J$ in this block. These groups use only true counts and are
+independent of $f$. There are $O(H/q)$ groups at scale $q$.
+
+\begin{lemma}\label{lem:cover}
+In a nonempty group, the common intersection $I$ and union $R$
+are intervals with
+\[
+ H(I)\ge7q/8,\qquad H(R)\le17q/8 .
+\]
+The actual calls in a group form a chain under inclusion.
+\end{lemma}
+\begin{proof}
+The start prefix counts differ by less than $q/8$. The ending
+prefix counts equal the starts plus amounts in $[q,2q)$. Subtract
+the latest start from the earliest end, then the earliest start
+from the latest end. All row counts are positive. Thus every two
+intervals intersect, and intersecting nodes of a partition tree
+are nested.
+\end{proof}
+
+Figure~\ref{fig:mass} uses a horizontal coordinate in which each
+row occupies one unit per hit. The intervals in the figure are
+possible inputs to a call. Only a nested subset can occur during
+one run.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=3.35cm,y=.55cm,font=\small]
+\fill[winpale] (.112,.24) rectangle (1.04,3.4);
+\fill[winink!10] (0,.24) rectangle (.125,3.4);
+\foreach \s/\e/\y in {0/1.50/2.95,.04/1.04/2.04,.112/1.98/1.13}{
+  \draw[winink,line width=.8pt] (\s,\y)--(\e,\y);
+  \fill[winink] (\s,\y) circle (1.6pt);
+  \fill[winink] (\e,\y) circle (1.6pt);
+}
+\draw[wingreen,line width=1.25pt] (.112,.32)--(1.04,.32)
+ node[midway,below] {$I$};
+\draw[winink,line width=.7pt] (0,4.48)--(1.98,4.48)
+ node[midway,above] {$R$};
+\draw[winink] (0,4.24)--(0,4.72) (1.98,4.24)--(1.98,4.72);
+\draw[winink,thin] (0,3.5)--(0,3.85)--(.125,3.85)--(.125,3.5);
+\node[right,winink] at (.15,3.76) {start bin of width $q/8$};
+\draw[wingreen,densely dashed] (.112,.32)--(.112,3.4)
+ (1.04,.32)--(1.04,3.4);
+\end{tikzpicture}
+\caption{Three possible intervals in one group, measured in hits.
+Every interval covers $I$ and lies in $R$. The same $I$ works for
+all row lengths in the group.}\label{fig:mass}
+\end{figure}
+
+All probability estimates below use fixed sets under the original
+ideal law. They bound the contributions of nonconstant polynomials
+without conditioning on that event. We will repeatedly use
+H\"older's inequality in the form
+\begin{equation}\label{holder}
+ \E[Y\mathbf 1_A]\le\norm{Y}\Pr(A)^{1/6}\qquad(Y\ge0).
+\end{equation}
+
+\subsection{Groups below the output limit}
+
+If $q<32n$, then $2q\le32n$. Each actual node in the group is a leaf,
+so there is at most one. Put $Y(R)=\sum_i W_i(R)$. Since
+$X_i(R)\le W_i(R)$, this also bounds Eq.~\eqref{desc}. By
+Eq.~\eqref{norm} and $|R|\le H(R)$, we have $\norm{Y(R)}=O(q)$.
+Charge another $O(n)$ per actual call. The expected excess per
+\emph{possible} group is at most a constant times
+\[
+ \E(Y(R)-n)_+\le n^{1-s}\E Y(R)^s=O(q(q/n)^{1/5}).
+\]
+The $O(H/q)$ groups at each scale now sum to $O(H)$ over all
+small scales. Paying $n$ for every possible group would fail here.
+
+\subsection{Groups at and above the limit}
+
+Suppose $q\ge32n$. Refine a group by row length, using the smallest
+power of two $L$ at least $|J|$. There is at most one actual call
+in a refinement, since lengths halve with rounding and all calls
+in the group are nested. Its deterministic union $R_L$ contains
+at most $2L$ rows by common intersection. Keep the \emph{same}
+intersection $I$ across all lengths. The expectation of
+Eq.~\eqref{desc} per refinement is
+\[
+ O\left(\sum_i\min\{2L,qz_i\}\right)=O(\sqrt{Lq}),
+\]
+using $\min\{a,b\}\le\sqrt{ab}$.
+
+\term{Levels of large expected mass}
+Set $v=qz_i$. If $v>256n$, Eq.~\eqref{gate} forces
+$X_{i+1}(I)\le32n$, despite a mean at least $7v/24$.
+The column weights on $I$ are at most $2L$. Equation~\eqref{weighted}
+gives probability $O((L/v)^2)$ for this event. Since
+$\norm{W_i(R_L)}=O(v)$, Eq.~\eqref{holder} bounds the expected
+contribution by $O(v^{2/3}L^{1/3})$. These bounds sum geometrically
+over such levels to $O(q^{2/3}L^{1/3})$.
+
+\term{Levels of smaller expected mass}
+Write $Z(R)$ for the sum of the $W_i(R)$ with $qz_i\le256n$.
+By Eq.~\eqref{norm}, $\norm{Z(R)}=O(n)$ because $|R|\le n$
+and the $z_i$ decrease geometrically. This bound holds for $R_L$
+as well. Charge the last actual interval in the unrefined group
+once to $Z(R)$, regardless of its length.
+
+To control all earlier intervals, choose the largest $j$ with
+$qz_j\ge4n$. This level exists since $q\ge32n$. Also
+$qz_j<12n$ since the last positive density satisfies
+$q/p\le n^2/p\le n$ and consecutive positive densities differ
+by at most a factor of three. Therefore
+\[
+ \E X_j(I)\ge 7n/2,\qquad \E X_j(R_L)\le 51n/2.
+\]
+
+\begin{lemma}\label{lem:earlier}
+If a length-$L$ refinement contains an actual interval other than
+the last in its group, then
+\[
+ X_j(I)\le3n\quad\text{or}\quad X_j(R_L)>32n.
+\]
+\end{lemma}
+\begin{proof}
+Let $J$ be this earlier interval. It overflows, since it has a
+descendant in the group. If $X_j(R_L)\le32n$, every hit of $J$ in
+$C_j$ occurs among its first $32n$ writes. Indeed each nested sample
+finishes before its complement is processed. An earlier base case
+could only finish the entire remaining subproblem within the budget,
+since a singleton or a final sample has at most three columns.
+If $X_j(I)>3n$, these writes would include more than $3n$ hits of
+$I$. No child can contain all of them, but the descendant in the
+same group contains $I$, a contradiction.
+\end{proof}
+
+Both exceptional events have probability $O((L/n)^2)$ by
+Eq.~\eqref{weighted}, since both fixed row sets have at most $2L$
+rows. Equation~\eqref{holder} and Lemma~\ref{lem:earlier} thus
+bound the expected charge for an earlier interval by
+$O(n(L/n)^{1/3})$ at this length, including the event of its existence.
+
+\term{Summation}
+Summing over dyadic $L\le2n$ costs
+$O(n+\sqrt{nq}+n^{1/3}q^{2/3})$ per unrefined group. Multiplying by
+$O(H/q)$ gives a geometric sum of $O(H)$ over the large scales.
+With the per-call charges this is $O(n+H)$ per block. There are at
+most $1+K/n$ blocks, so the initial row search and all reports take
+$O(m+n+K)$ expected time.
+
+Finally, draw each of the four coefficients by reducing a uniform
+$w$-bit word modulo $p$. Each residue has probability at most $2/p$.
+The density ratio of the entire tape with respect to its ideal law
+is at most 16. Every nonnegative expected cost grows by at most that
+factor. This proves the reporting claim of Theorem~\ref{main}
+without an independence assertion about the reduced residues
+at different polynomial evaluation points.
+
+\subsection{An optional deterministic first phase}\label{sub:adaptive}
+
+Sometimes a single layer finds all the hits. The following variant
+avoids sampling such easy instances. Start from all rows and columns.
+Let $A$ be the sum of the widths of layers already entered, $z$ the
+number of answers already sent, and $c$ the current width. While
+the rectangle is nonempty and $A+c\le n+z$, run one layer of
+Lemma~\ref{lem:peel}, emit its hits, discard the winners and retire
+the rows whose minima missed. Increase $A$ by the entering width.
+At the first failed budget test scan the residual rectangle directly
+if its area is at most $m+n+z$. Otherwise call the streaming
+reporter on the residual rectangle, translating indices on output.
+
+The total width paid so far is at most $n+z$. A row participating
+twice must have produced a hit on its earlier visit. Thus the number
+of row visits is at most $m+z$. The residual rows and columns are
+fixed before the first random bit is used, so the reporting bound
+applies directly. The variant preserves all three guarantees of
+Theorem~\ref{main} for reporting, and uses no random bits if the
+deterministic phase or the final direct scan suffices.

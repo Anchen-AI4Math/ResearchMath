@@ -1,0 +1,143 @@
+\section{Checking a proposed stream deterministically}\label{sec:verify}
+
+A list of distinct hits need not contain \emph{all} the hits.
+Checking the list against a fresh randomized search would require
+another way to compare two streams. Instead we use the proposed
+answer itself to guide a deterministic search. McConnell et
+al.~\cite{certifying} survey how witnesses can support independent
+checks. Here no auxiliary witness accompanies the answer.
+Verification also plays a
+role in the construction of higher-order Voronoi diagrams by Chan,
+Cheng and Zheng~\cite{ccz}. Here we have only the matrix oracles
+and no geometric representation.
+
+\begin{theorem}\label{thm:verify}
+On a complete input, each task of Theorem~\ref{main} admits a
+deterministic checker that reads a proposed stream of $D'$ pairs
+once. It accepts exactly the correct answers in nondecreasing
+row order, with arbitrary order within rows. It takes
+$O(m+n+D')$ worst-case time, including on incorrect streams, and
+$O(n)$ working words. No random bits or search transcript are needed.
+\end{theorem}
+
+The matrix promises are unchanged. A checker can make multiple
+queries to the read-only matrix. The one-pass restriction applies
+to the proposed answer. The basic algorithms of Theorem~\ref{main}
+can produce this order at no extra asymptotic cost. Process the
+row intervals of Section~\ref{sec:stream} left to right, transposing
+each successful report to row lists before emission. Preserve row
+order in the initial pruning for global selection and in the quota
+batches. We exclude the optional first phase of
+Section~\ref{sub:adaptive}, which can revisit a row after writing
+later rows.
+
+\subsection{Searching with claimed column counts}
+
+First fix a block of $s$ rows, a prefix predicate on these rows
+and nonnegative integer bounds $a_j$ for the columns. Write
+$H=\sum_j a_j$. Think of $a_j$ as an untrusted claim about
+column $j$. We will count its true hits and stop immediately if
+the count exceeds the claim. In addition, if a global order is
+given, we can find the least key \emph{outside} the prefixes.
+
+Initially all rows are active and all columns are pending. At
+stages $t=0,1,2,\ldots$, while both sets are nonempty, do the
+following in order.
+\begin{enumerate}
+\item Take all pending columns with $a_j\le t$ as one group $G$.
+If nonempty, find its row minima by SMAWK on the active rows.
+Mark the distinct winners $W$ in $G$. In each row begin at its
+winner. If it misses, finish this row of $G$. Otherwise scan in
+both directions in the \emph{entire group}, stopping on each side
+at the first \emph{marked} miss or at the end. Remove $G$.
+\item On the remaining pending columns, if any, perform just one
+layer of Lemma~\ref{lem:peel}. Scan within the winner list, remove
+those columns and retire each row whose winner missed.
+\end{enumerate}
+Count each inspected hit against its column's bound and keep
+the minimum of the inspected misses if needed. Never store a hit
+list. A row which misses in the first step is still eligible
+for the second step.
+
+\term{Why the stopping test works}
+Let $w$ be the winner in the current row $r$ of a group. A marked
+column $b<w$ won at an earlier row, so it beats every $x<b$ of the
+group at $r$ by Eq.~\eqref{tm}. Similarly a marked $b>w$ beats
+every $x>b$ there. Thus behind a marked miss every key is a miss
+and is worse than that inspected key. A missed center has the
+same property for the whole group. This proves the first step.
+The argument on the winner list gives the second, and a retired
+row's missed winner also accounts for its remaining columns.
+Consequently each true hit is inspected exactly once unless a
+bound is exceeded. Every uninspected cell is dominated by an
+inspected miss in its own row. In particular the least miss, if
+one exists, is inspected.
+
+For example request the four smallest entries in each row of
+\[
+ \begin{pmatrix}
+ 0&1&2&3&4\\
+ 0&1&2&4&3\\
+ 0&1&4&3&2
+ \end{pmatrix}.
+\]
+The correct column counts are $(3,3,2,2,2)$. The first two stages
+peel columns 0 and 1. At $t=2$, columns 2 and 4 are marked.
+In the middle row the scan from 2 must pass the miss in column 3
+to reach the hit in column 4.
+
+\term{Cost on a false claim}
+Each remaining column at stage $t$ has $a_j\ge t$, since smaller
+claims have already left. Thus the entering widths sum to at most
+$n+H$. Each row continuing to another stage has just contributed
+a hit to the second step. Hence the numbers of entering rows sum
+to at most $s+H$. These charges cover both searches for minima
+and at most two missed stopping marks per row per search.
+
+There could be many unmarked misses. Fix an unmarked column
+$x$ of the first step. Whenever it is inspected from the left,
+the nearest marked column to its left has already given a hit
+in that row. There is only one such neighbor, with at most $t$
+hits before any rejection. The same holds on the right. Hence
+there are at most $2t$ such inspections of $x$, even if a later
+row disproves a claim. Every column reaching the first step has
+$a_x=t$, so this costs at most $2H$ in all. All hits together
+cost at most $H+1$. The block therefore takes $O(s+n+H)$ worst-case
+time and $O(s+n)$ words.
+
+\subsection{Checking the three tasks}
+
+Partition the rows into consecutive blocks of at most $n$ rows.
+For each block count the proposed answers by column, obtaining
+the $a_j$ above. Reject invalid coordinates and decreasing row
+indices. A vector with the most recent row seen in each column
+detects duplicates. One item of lookahead suffices across blocks.
+
+For reporting, also check every proposed pair against the actual
+predicate. For a selection task define a row's predicate by its
+worst proposed key, inclusive, with an empty prefix if no key was
+proposed. Keep these keys for just the current block. Check the
+row quotas or global size as appropriate. Now run the block search
+and require equality with every claimed count. All proposed cells
+are distinct members of the corresponding prefixes. Equality leaves
+no room for a missing member. Conversely a correct stream makes
+every count exact and never causes an early rejection.
+
+For global selection also keep the greatest proposed key and the
+least miss over all blocks. When both exist require the former
+to be strictly smaller than the latter. The count and this
+separation are necessary and sufficient for the global first $k$.
+There are at most $1+m/n$ blocks, and the claims sum to at most
+$D'$. This proves Theorem~\ref{thm:verify}.
+
+\term{Why prescribe an order}
+For an arbitrary permutation of the answers even deterministic
+one-pass verification of a fixed all-hit instance requires
+$\Omega(mn)$ bits of state. Put $M=mn$. Feed a canonical listing
+of any $\lfloor M/2\rfloor$-element subset. No two such subsets
+can leave the same state. Appending the complement of the first
+subset must result in acceptance only for the first. The number
+of states is therefore at least $\binom M{\lfloor M/2\rfloor}
+\ge2^M/(M+1)$. This argument concerns unrestricted within-stream
+permutations and exact duplicate detection. It allows random access
+to the same fixed matrix in every test.

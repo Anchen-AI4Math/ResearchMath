@@ -1,0 +1,397 @@
+\section{A second bound for interval columns}\label{sec:hier}
+
+For a square v-matrix the power of $m$ in
+Theorem~\ref{thm:vertical} is undesirable. In this section we use
+the lower envelope hierarchy of Chan~\cite[Section 5.3]{chan}.
+The new step for reporting is to walk \emph{backwards} from the
+full envelope. At the first loss of a hit, a row knows which
+conflict list contains all its answers. A bound at a \emph{fixed
+row} will pay for searching these lists.
+
+Write $L(x)=2+\lfloor\log_2(1+\lfloor\log_2 x\rfloor)\rfloor$,
+let $\alpha$ be the inverse Ackermann function of
+Ref.~\cite{pettie}, and put $\rho(x)=\alpha(x)L(x)$. Set
+$N=\min(m,n)$ and $B=m+n\rho(N)$.
+
+\begin{theorem}\label{thm:hier}
+On a v-matrix the three listing problems take $O(B+D)$ expected
+time. Finding all row minima, with a special answer for an empty
+row, takes $O(B)$ expected time. All four algorithms use $O(m+n)$
+working words and $O(\log(2n))$ independent fair bits in the worst
+case and are exact on every tape. If the column domains are all
+prefixes or are all suffixes, take $\rho=L$ throughout.
+
+More precisely, if just $u$ columns have nonempty, proper
+domains, one may replace $B$ by
+\[
+ B_u=m+n+u\rho(\max\{1,\min(m,u)\}).
+\]
+\end{theorem}
+
+For comparison, Theorem 5.3 of Ref.~\cite{chan} gives expected
+$O(m+n\alpha(m)\log^*m\log\log m)$ time for minima of general
+v-matrices. Chan observes that the $\log^*m$ factor drops out
+for Monge input. Here the faster reporting subroutine of
+Section~\ref{sec:vertical} removes this factor under total
+monotonicity alone. We give the discrete construction since we
+also need the distribution of a single cell, the storage on an
+unlucky tape and the cost of constructing lists in column order.
+
+\subsection{Sampled minima and conflicts}
+
+Work first on $v\ge2$ consecutive columns. At a sample $S$, write
+the winning sampled column in each row, using the symbol $\bot$
+if no sampled column is defined. A \emph{cell} is a maximal run
+of equal winners. The conflict list $\Gamma(A)$ of cell $A$
+contains every column defined somewhere in $A$ that beats the
+winner there. Every defined key beats $\bot$. Write
+$c_A=|\Gamma(A)|$. Lists are in column order.
+
+For a sample of size $a$ the number of cells is
+$O(1+a\alpha(v))$. Indeed the sequence of winners has no
+alternation $xyxyx$ as a subsequence. In the middle three rows both
+columns would be defined and one comparison would change twice.
+The empty symbol cannot participate either, by contiguity. Apply the
+order-three Davenport--Schinzel bound~\cite{pettie}. If the domains
+are all suffixes, even $xyxy$ is impossible by considering the last
+three rows. For prefixes use the first three. In these cases the
+order-two bound gives $O(1+a)$. Below write $A_v=\alpha(v)$ in the
+general case and $A_v=1$ in either special case.
+
+Give the columns 24-wise independent uniform labels in the original
+field $\F_p$. Start with the empty sample. For $h=\lfloor\log_2 v\rfloor$
+take the columns with labels below $\lceil p/2^h\rceil$. Replace $h$
+by $\lfloor4h/5\rfloor$ until the sample at $h=0$ is included.
+There are $O(L(v))$ levels. Write $z$ for a nonzero sampling
+probability and $z'$ for the next one. The first probability is
+between $1/v$ and $3/v$. We have $z'\le4z^{4/5}$ and
+$\sum_z z^\delta=O_\delta(1)$ for fixed $\delta>0$, since the
+exponents $h$ are distinct and $2^{-h}\le z\le2^{1-h}$.
+
+\begin{lemma}\label{lem:local}
+At a positive sampling probability $z$, let $A(r)$ denote
+the cell containing a fixed row $r$. Then
+\begin{align}
+ \E\sum_A(1+zc_A)^4&=O(1+vz A_v),\label{eq:conf}\\
+ \E(1+zc_{A(r)})^4&=O(1).\label{eq:fixedrow}
+\end{align}
+Let $s_A$ be one plus the number of members of $\Gamma(A)$ in
+the next sample. Then
+\begin{equation}\label{eq:promote}
+ \E\sum_A s_A^4=O((z'/z)^4(1+vz A_v)).
+\end{equation}
+\end{lemma}
+\begin{proof}
+Specify a possible cell by its first and last rows, its winner
+and the winners immediately outside, wherever such rows exist.
+Use only specifications realizable by some sample. The cell with
+these neighbors occurs exactly when the $d\le3$ distinct real
+winners specified are present and all columns beating a specified
+winner on a specified row are absent. This includes the prescribed
+winner on \emph{every} row inside the cell. There are $f\ge c_A$
+forbidden columns, disjoint from the required ones. The two
+outside winners enforce maximality. Each realized cell has just
+one such specification.
+
+Fix the inclusion of the $d$ winners and the promotion of $j\le4$
+specified distinct conflicts, meaning their labels lie between
+the two cuts. This costs probability at most $z^d(z')^j$.
+Among the other $f-j$ forbidden columns the old-sample indicators
+are still 16-wise independent with mean $z$ each. If their sum
+has mean $\mu$, its centered sixteenth moment is
+$O(\sum_{i=1}^8\mu^i)$. In the expansion, each contributing
+index appears at least twice and has absolute moment at most
+its variance. Hence the probability of avoiding the remaining
+forbidden columns is $O((1+zf)^{-8})$, using the trivial bound
+for bounded $zf$.
+
+For the fourth powers involving $c_A$ this gives a contribution
+of $O(z^d/(1+zf)^4)$ per specification. For $s_A^4$, expand by
+the number $j$ of distinct promoted columns. There are $O(f^j)$
+terms of each type. The same bound applies multiplied by
+$(z'/z)^4$, since $1+z'f\le(z'/z)(1+zf)$.
+
+To sum the bounds, group by $2^i\le1+zf<2^{i+1}$. Compare with a
+fully independent sample of probability $y=z/2^{i+2}$. The
+specification occurs there with probability at least $y^d/2$,
+since $yf\le1/2$. Therefore $z^d/(1+zf)^4$ is at most a constant
+times $2^{-i}$ times its occurrence probability, using $d\le3$.
+Summing those probabilities counts at most $O(1+vy A_v)$ cells
+in expectation. For specifications covering $r$ the sum over all
+specifications is exactly one. The geometric sums prove the lemma.
+\end{proof}
+
+It follows that the expected total number of conflicts and cells
+at one level is $O(v A_v)$, using $vz\ge1$. Also
+\begin{equation}\label{eq:sumlocal}
+ \E\sum_{\text{transitions}}\sum_A s_A^4=O(v A_v).
+\end{equation}
+Indeed Eq.~\eqref{eq:promote} gives $O(v A_v z^{1/5})$ per
+positive old probability. The transition from the empty sample
+has a bounded fourth moment since the first sample has mean at
+most three.
+
+\subsection{Constructing the hierarchy}
+
+Begin with the single empty cell, whose list consists of all
+nonempty columns in the block. For a transition, within each
+old cell $A$ it suffices to consider the old winner and the
+newly sampled members of $\Gamma(A)$. Partition this cell into
+$O(s_A)$ intervals at the endpoints of these columns. In each
+interval the available columns are fixed. Compute the runs by
+complete matrix search and coalesce equal adjacent runs,
+\emph{including across old cell boundaries}.
+
+To avoid reading all $m$ rows at every level, on an interval
+of length $t$ query the first and last rows and every $L(v)$-th
+row by SMAWK. Equal adjacent winners settle the gap between
+them. There are at most $s_A$ changes. Use SMAWK inside the
+remaining gaps, restricting the columns to those between the
+two winners, inclusive. These widths sum to $O(s_A)$. The cost
+is $O(t/L(v)+s_A L(v))$ per interval, including empty intervals
+of availability. Thus Eq.~\eqref{eq:sumlocal} pays
+$O(m+v\rho(v))$ expected time for all transitions. Sorting a
+local set of endpoints, inserting the old winner into column
+order and forming the active sets take $O(s_A^2)$ time per cell.
+
+\term{Finding the new conflicts}
+A column beats the new winner somewhere in their common interval
+exactly when it beats it at an endpoint of the intersection.
+This follows from Eq.~\eqref{tm} for either relative column order,
+and is immediate for $\bot$. Thus there are two kinds of witnesses.
+Test both endpoints of every nonempty column directly by a sweep
+over the new runs. For the endpoints of new cells, perform the
+following queries, counting a singleton endpoint only once.
+
+In an old cell $A$ there are $O(s_A^2)$ such query rows. Each
+of its $O(s_A)$ intervals before coalescing has at most $s_A$
+runs, or one empty run. Every column beating the new winner
+also beat the old one, so use the columns of $\Gamma(A)$ and
+report strict improvements at the query rows. The predicate is
+a prefix there. With $d=2$, Eq.~\eqref{eq:vtime} costs expected
+$O(c_A+s_A^4+X_A)$ for $X_A$ witnesses. Each new conflict
+appears at most four times across the two kinds of witnesses.
+Bucket the resulting records by column, then traverse columns
+in order, appending to each target list unless its last member
+is that column. No comparison sorting of the lists is needed.
+
+For clarity, all endpoint translations can be batched. Bucket
+the original column endpoints by row once in $O(m+v)$ time.
+At a transition merge them with the ordered query rows to get
+each interval's ranks there. Clip these ranks to the sublist
+in $A$ in constant time per conflict. Thus there is no
+$O(m)$ scan per transition or per cell. Use the same independent
+reporting cubic for all rectangle queries, reducing its coefficients
+as in Section~\ref{sec:vertical}. Conditional on the labels every
+query set is fixed. The total expected construction cost is
+$O(m+v\rho(v))$.
+
+\subsection{From a hierarchy to all hits}
+
+The last level supplies all minima. For reporting, start there
+with every row. If the winner misses or is $\bot$, discard the
+row. Otherwise go back one level at a time until the winner
+misses or is $\bot$ for the first time. Assign the row to that
+cell. Every one of its hits must be in the cell's conflict list,
+and the empty sample guarantees that this walk stops. Perform the
+walk by merging the still active rows with the runs at each level.
+Only the initial pass must examine all rows.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.88cm,y=.38cm,font=\small]
+\foreach \i in {0,1,2,3,4,5,6,7,8} {
+  \draw[winink!16] (-.1,{8.5-\i})--(8.10,{8.5-\i});
+  \node[anchor=east] at (-.1,{8.5-\i}) {\i};
+}
+\node[anchor=east] at (-.1,9.95) {$r$};
+\foreach \x/\lab in {.7/1,2.56/2,4.42/3}
+  \node[winink] at (\x,9.95) {$S_{\lab}$};
+\node[wingreen] at (6.88,9.95) {$\Gamma(A)$};
+\draw[winink,fill=winink!6] (.1,6.06) rectangle (1.3,8.94)
+ node[midway] {0};
+\draw[winink,fill=winink!6] (.1,.06) rectangle (1.3,5.94)
+ node[midway] {1};
+\draw[wingreen,thick,fill=winpale] (1.96,.06) rectangle (3.16,8.94)
+ node[midway] {3};
+\node[wingreen] at (2.56,7.88) {$A$};
+\foreach \lo/\hi/\lab in {7/9/5,3/7/2,2/3/4,0/2/5}
+  \draw[winink,fill=winink!6] (3.82,{\lo+.06}) rectangle (5.02,{\hi-.06})
+    node[midway] {\lab};
+\foreach \x/\lo/\hi/\lab in {6/3/7/2,6.88/2/4/4,7.76/0/9/5}
+  \draw[wingreen,fill=winpale] ({\x-.33},{\lo+.06})
+    rectangle ({\x+.33},{\hi-.06}) node[midway] {\lab};
+\draw[wingreen,very thick,->] (3.82,3.5)--(3.17,3.5);
+\draw[wingreen,thick] (-.34,3.5) ellipse (.28 and .49);
+\end{tikzpicture}
+\caption{Tracing row 5 backwards. The first three strips show the
+winning column numbers at successive samples. At right are the
+domains of the three conflicts of the middle cell $A$. Columns 2
+and 4 miss both endpoints of $A$.}\label{fig:back}
+\end{figure}
+
+Figure~\ref{fig:back} illustrates why we need both kinds of
+endpoints. Use zero-based indices. Take columns 0 and 1 with
+constant costs 8 and 7 on $[0,3)$ and $[3,9)$, respectively.
+They form $S_1$. Add column 3 of cost 4 on all rows to get $S_2$.
+The two old runs coalesce into a single cell $A$. The final
+sample $S_3$ adds columns 2, 4 and 5 of costs 1, 2 and 3 on
+$[2,6)$, $[5,7)$ and $[0,9)$, plus an empty column 6. With
+budget 2 in row 5, the full minimum qualifies and the minimum
+at $A$ misses. Searching $\Gamma(A)$ returns exactly columns 2
+and 4 for this row. Checking only the ends of $A$ would find
+neither of them.
+
+In a cell with $c$ conflicts and $t$ assigned rows, partition
+these rows in order into groups of size $\lceil\sqrt c\rceil$,
+except possibly for the last group. There can be no assigned
+rows if $c=0$. Equation~\eqref{eq:vtime} at $d=2$ takes expected
+time $O(c)$ per group plus its answers. Use the batched endpoint
+translation above, now on the sorted sequence of assigned rows at
+the level. The total conditional cost at the cell, for fixed labels,
+is $O(c+\sqrt c\,t)$ plus the answers. The same grouping can be
+used on cell endpoints during construction, since
+$s_A^2\sqrt{c_A}\le (s_A^4+c_A)/2$.
+
+Here the choice of a cell by a row is biased. Let a fixed row $r$
+have $d_r>0$ true hits in the block. To reach the old level of
+a transition, the next sample must contain at least one of these
+hits, an event $E_r$ of probability at most $d_r z'$. For $z>0$,
+H\"older's inequality and Eq.~\eqref{eq:fixedrow} give
+\begin{align*}
+ \E[\sqrt{c_{A(r)}}\,\mathbf 1_{E_r}]
+ &\le(\E c_{A(r)}^2)^{1/4}\Pr(E_r)^{3/4}\\
+ &=O(z^{-1/2}(d_r z')^{3/4})\\
+ &=O(d_r^{3/4}z^{1/10}).
+\end{align*}
+At the empty level the analogous cost is at most
+$\sqrt v\, 3d_r/v$. These estimates sum to $O(d_r)$.
+The expected number of visits after the initial pass is also
+$O(d_r)$ by summing $d_r z'$. A row with no hits stops on the
+initial pass. Thus for $K_v$ hits in the block, construction and
+reporting together take $O(m+v\rho(v)+K_v)$ expected time.
+
+\subsection{A storage cap without a fresh tape at every split}
+
+Use consecutive blocks of at most
+\[
+ g=\min\{m,\max\{1,\lfloor8m/\rho(N)\rfloor\}\}
+\]
+columns. A singleton is scanned directly. A hierarchy is allowed
+$64m$ records, charging one per run, initial conflict or witness,
+including duplicates. A nonterminal list member can use the record
+of one of its witnesses. All other arrays, including the rows, a
+single transition's new runs and the temporary rectangle search,
+need $O(m)$ words. If construction overflows, abandon it before
+sending any answer. Try a second independent hierarchy. If both
+overflow, bisect the columns and repeat on both halves. For minima,
+merge all successful blocks by row. In reporting, each cell of the
+input matrix belongs to just one successful block or singleton.
+
+At a fixed block of width $v$, the expected number of records in
+an unlimited construction is $O(v\rho(v))$. This follows from
+Eq.~\eqref{eq:conf} since every membership causes at most four
+witnesses. Thus two overflows cost probability at most
+\[
+ \min\{1,C(v\rho(N)/m)^2\}
+\]
+for a constant $C$. The event is determined by the column labels
+alone. In particular it is independent of the order of the
+reported witnesses. Use pairwise independent pairs of label
+seeds across depths, reusing a pair across a whole depth. The
+reporting polynomial is independent of all these seeds.
+A potential block at depth $j>0$ can be reached only if its
+fixed parent overflows twice. This necessary event has probability
+$O(4^{-j})$, since the parent's width is at most
+$\lceil g/2^{j-1}\rceil$ and a parent has at least two columns.
+It is independent of the full local cost of the child, even though
+the actual visit need not be independent.
+
+A block costs $O(m+K_v)$ in expectation when run in isolation,
+including a second possible construction, since $v\le g$.
+A truncated construction can be charged to its full version.
+At depth $j$ in one initial block there are at most $2^j$ blocks
+and their hit counts sum to at most the initial count. The
+geometric sum is $O(m)$ plus the initial count. All initial
+blocks therefore cost $O(B+K)$ in expectation, in worst-case
+linear workspace. For minima omit the output charges.
+
+For completeness, $\alpha$ can be evaluated by clipping the
+recurrence of Ref.~\cite{pettie} at $N$. Its first row is $2^j$,
+each next row begins at 2, and an entry following $w$ is $w$
+times entry $w$ in the preceding row. Stop when column three
+reaches $N$. Columns through $\max(3,\lceil\log_2(2N)\rceil)$
+suffice since later entries are at least $N$. The second column
+at least doubles at each step, giving $O(\log^2(2N))$ time.
+
+\term{Bits}
+For each of the two trials, use a polynomial of degree at most
+23 on local column indices. Each coefficient is a separate random
+affine function of the bisection depth in $\F_p$. Depths are
+smaller than $p$. Interpolation gives exactly the required
+independence from 96 uniform field elements. Four more supply
+the common reporting cubic. For each rectangle reduce its four
+coefficients as in Section~\ref{sec:vertical}. Generating each
+of the 100 original elements from $w+7$ bits gives density ratio
+at most $(1+2^{-7})^{100}$ for the entire tape. As before this
+transfer is applied once to the total expected work.
+
+\subsection{Selecting with the hierarchy}
+
+Call a column \emph{partial} on a row set if its domain meets
+some but not all of those rows. In a call on $r$ rows and $v$
+columns, separate the completely defined and completely blank
+columns into two complete matrices. Apply SMAWK or
+Theorem~\ref{main} to them. Only the $c$ partial columns need
+the hierarchy. Search their defined intervals and, when padding
+is needed, the two kinds of blank intervals separately. Merge
+minima by row. All reported sets are disjoint. Prefix domains
+produce prefixes and a separate instance of suffixes, and
+conversely. Restrictions preserve these properties.
+
+Let $R=\rho(\max\{1,\min(m,u)\})$. No restriction can make a
+nonpartial column partial. Thus the expected cost at this call,
+with $X$ answers, is
+\[
+ O(r+v+cR+X).
+\]
+Minima and reporting now satisfy the sharper bound. For global
+selection the pivot estimate gives expected cost $O(B_u+k)$
+per attempt, including all passes. All complete results are
+fixed by the input and selection parameters, independently of
+the hierarchy and of the order in which answers are generated.
+
+\term{Charging only the endpoints}
+For row selection, large batches would pay for a hierarchy
+but could exceed the space bound. Keep the original batches of
+demand $Q'<2n$ in the positive row order. If $c_b$ columns are
+partial in batch $b$, then
+\begin{equation}\label{eq:endpointcharge}
+ \sum_b c_b\le 2u .
+\end{equation}
+Indeed a column can be partial only in a batch containing a change
+between consecutive positive rows, and has at most two changes.
+For a prefix or a suffix there is at most one change. Two are
+sometimes necessary for an interval, for instance on the three
+batches $(1,2),(3,4),(5,6)$ with domain $[2,5]$.
+
+In one uncapped attempt for this batch, fix one of those $c_b$
+columns. At depth $i$ there are at most $2^i$ potential partition
+intervals of length at most $p/4^i$. A uniform label belongs to
+their union with probability at most $2^{-i}$. There is only a
+constant number of calls per node, and the column cannot appear
+in any call outside its partition path. Thus the expected sum of
+partial widths is $O(c_b)$, without conditioning on which calls
+are made. Section~\ref{sec:quota} bounds the total width by $O(n)$,
+the expected sum of row counts by $O(Q')$ and the expected number
+of reported pairs by $3968Q'$. This gives expected cost
+$O(n+Q'+c_b R)$ per attempt. The same cap and storage argument
+as for complete matrices gives $O(m+n)$ worst-case space.
+
+In Lemma~\ref{lem:retry} condition on the entire auxiliary tape
+in place of the four reporting coordinates. The success indicators
+are unchanged. With 96 extra elements of $w+7$ bits and the
+selection tapes of Section~\ref{sec:retry}, the density ratio
+remains bounded by a constant. Reuse this tape for all batches.
+Summing by Eq.~\eqref{eq:endpointcharge} gives expected time
+$O(B_u+Q)$ and completes the proof of Theorem~\ref{thm:hier}.

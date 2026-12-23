@@ -1,0 +1,299 @@
+\section{Applications and checks}\label{sec:scope}
+
+\subsection{Partial rows and their completion}
+
+Suppose row $i$ has a strict order on the columns in $D_i$ and all
+other entries are blank. We require every blank to rank after every
+defined entry. A comparison is \emph{forced} when at least one of
+the two entries is defined. This is a top order in the terminology
+of Elkind et al.~\cite{elk}. Their Algorithm E and Theorem 4 give
+a completion by inheriting the order of blanks from the preceding
+row. We describe the fixed-orientation version and how to query it
+without materializing any completed row.
+
+\begin{proposition}\label{prop:history}
+A totally monotone completion exists exactly when no forced win of
+$b$ over $a<b$ is followed by a forced win of $a$ over $b$. Suppose
+the last row at or before $i$ defining column $j$, or its absence,
+is available in constant time. Then Theorem~\ref{main} applies to
+the defined entries under this promise.
+\end{proposition}
+\begin{proof}
+Necessity follows from Eq.~\eqref{tm}. Start with the index order
+above the first row. In each row keep its defined order, then list
+the blanks in their previous order. If $b>a$ wins, some forced win
+of $b$ must already have occurred. Every later comparison either
+inherits the previous one or is forced in the same direction.
+
+To query the result, sort blanks conceptually by decreasing time
+of last definition. A tie uses that row's defined order. Columns
+never yet defined come last in index order. This is precisely the
+inherited order, since each update places all currently defined
+columns at the front without changing the rest. A comparison takes
+constant time and reads no blank. Treat blanks as misses, put
+defined entries first in the global order, and order blanks globally
+by row and then by this rule. Requests must fit the available counts.
+\end{proof}
+
+For instance, given a constant number of disjoint row intervals
+per column, the last definition can be found by inspecting their
+endpoints. A difference array also gives all row capacities in
+$O(m+n)$ time. The completion promise is an input assumption.
+The cost of checking all forced comparisons is not included.
+
+There is a useful distinction between a given instance and a
+pattern that works for all values. Assume Eq.~\eqref{tm} on fully
+defined rectangles only. The following condition is the strong
+ordering property of the bipartite graph of defined
+positions~\cite{spin}, with both orders fixed.
+
+\begin{proposition}\label{prop:window}
+Every such instance on the pattern admits a completion if and only
+if for $i<j$, $a<b$,
+\[
+  b\in D_i,\ a\in D_j \ \Longrightarrow\ a\in D_i,\ b\in D_j.
+\]
+Equivalently, after ignoring empty rows and columns, every row is
+an interval and both endpoint sequences are nondecreasing.
+\end{proposition}
+\begin{proof}
+A forbidden reversal in Proposition~\ref{prop:history} would require
+$b\in D_i$ and $a\in D_j$. The condition makes the whole rectangle
+defined and rules out the reversal. If $a$ is absent in row $i$,
+put $a$ first wherever defined, then order the other columns by
+index. This forces the reversal. If $b$ is absent in row $j$, do
+the same with $b$ first. Both examples respect all defined rectangles.
+
+If a row has a gap between two defined columns, take a different
+row defining a column in the gap. An earlier row gives a crossing
+with the left endpoint, a later one with the right endpoint.
+Either forces the missing entry. A decreasing left or right endpoint
+also violates the condition, as seen by taking the corresponding
+two endpoints. Conversely, monotone intervals contain both of the
+required positions.
+\end{proof}
+
+For nonempty monotone row intervals an even simpler rule needs only
+the row endpoints. Order left blanks after all defined keys in
+decreasing column order and put right blanks last in increasing
+order. A winning later column can never be a right blank. If it
+becomes a left blank below, both columns are then left blanks.
+Otherwise its win persists by Eq.~\eqref{tm} or because its opponent
+is a left blank. This proves the same search bounds with just row
+endpoints.
+
+For example, for arrays $a_0,\ldots,a_{N-1}$ and
+$b_0,\ldots,b_{M-1}$ with nondecreasing first differences of $b$,
+consider the valid witnesses of their min-plus convolution.
+Row $t$ has key $a_j+b_{t-j}$ on
+$[\max(0,t-M+1),\min(t,N-1)]$. For $j<j'$ the difference of
+the later cost minus the earlier cost is nonincreasing in $t$ by
+discrete convexity. Thus the endpoints and comparisons meet the
+hypotheses. For row tolerances $\epsilon_t\ge0$, first compute each
+minimum by SMAWK on the completion, then report every witness
+within $\epsilon_t$ of it. The total expected time is
+$O(N+M+K)$ with $O(N+M)$ working words. Arbitrary row quotas can
+also be used. For a pattern that works only for some orders, take
+defined lists $(1,3)$ and $(1,3,2)$, written in preference order.
+They extend by making both lists $(1,3,2)$, whereas the same pattern
+with index order on the second row forces a reversal for columns
+2 and 3.
+
+\subsection{Implementation checks}
+
+The companion Python code uses only the standard library. Its tests
+include all 151 two-row and 578 three-row strict order systems of
+width four satisfying Eq.~\eqref{tm}. For each system we vary all
+prefix lengths and the two successive half samples, giving 45,300
+and 867,000 executions. The checks recompute the full eligible set
+at each stage and compare its winners to the compressed ones. A
+separate enumeration of 14,850 combinations of polynomial coefficients
+and output caps checks that every completed nested sample contributes
+all its hits before a report is interrupted.
+
+For Eq.~\eqref{mom} we check the centered bound in integer
+arithmetic for 84 choices of weights and cutoffs using all
+17,764 cubic coefficient tuples over the five smallest prime
+fields. For Proposition~\ref{prop:three} we enumerate the 2,720
+affine masks for $2\le h\le5$. We check survival after each
+relevant filter. The mean charges just for the indicated
+prefixes are $3,21,120,620$, respectively, as predicted.
+
+For partial inputs we exhaust all 73,857 systems of top orders of
+sizes $3\times3$, $2\times4$ and $4\times3$, including empty rows.
+For each we enumerate possible row extensions and test whether a
+sequence of their inversion sets is nested. This independent test
+agrees with Proposition~\ref{prop:history} on every system. We also
+group the systems by their 4,864 distinct patterns to check
+Proposition~\ref{prop:window}. Among all systems, 9,907 admit a
+completion. On each we compare all three interfaces with direct
+enumeration for one seeded workload.
+
+Of the $3\times3$ systems, 1,643 have interval columns and satisfy
+Eq.~\eqref{tm} on defined rectangles. Among them, 824 admit no
+completion placing the blanks last. We check the interval algorithm
+on all 1,643 systems, varying every feasible vector of row counts
+for both reporting and row selection, and every feasible global
+count. This gives 37,403 tests for each of the first two tasks
+and 10,719 for the third. Access to an undefined key fails the test.
+
+For the hierarchy we also vary all eight intermediate samples
+in these $3\times3$ systems. We check 299,224 reports and
+independently reconstruct the maximal runs and their complete
+conflict lists, checking 66,366 cells over all levels including
+the empty and full samples. A separate $258\times257$ input
+forces two consecutive storage overflows. The split returns
+exactly 33,153 pairs. In 100 larger seeded instances we compare
+all four interfaces, including minima, with enumeration.
+
+For Eq.~\eqref{eq:endpointcharge} we vary the height from 1 to
+8, every nonempty subset of positive rows, every subdivision of
+those rows into consecutive batches and every half-open column
+interval. This gives 200,438 cases, counting the representations
+of empty intervals separately. In 4,762 cases two batches are
+partial for the same column.
+
+A $2080\times2080$ case uses $f(j)=j$. The first 65 rows prefer
+increasing columns and hit the first half. The remaining rows prefer
+decreasing columns. Until the row midpoint each hits only the last
+column, and after it each hits the last half. The root and a child
+lie in the same mass group of Lemma~\ref{lem:cover}. This tests the
+case in which a child retains more than $94\%$ of its parent's hits.
+The stream is checked against
+the exact prefix sets. In the global selector the tests force a
+pivot that is too low, one that is too high, an overflowing sample,
+an empty sample and an incorrect or excessively wide interval.
+On a $6053\times6053$ array ordered by row and then column, a
+fixed tape exercises both refinements. The test checks all
+18,319,404 output indices online.
+
+For Corollary~\ref{cor:tail} we check 10,000 schedules with
+prescribed running times, and count walks exactly in 300 tests
+of the probability bound. The Python adapter for reporting
+counts oracle calls and outputs, plus initialization. It does
+not count all machine operations. On a $4093\times4093$
+matrix with the sole hit at $(0,0)$, an initial constant
+tape and a nonconstant second tape, seven interrupted runs
+have already found the hit. Only the final replay sends it
+to the output.
+
+The deterministic checker uses a separate iterative implementation
+of SMAWK. We test all subsets of proposed cells in the strict
+$2\times3$, $2\times4$ and $3\times3$ order systems. List rows in
+order and columns within a row in reverse index order. Use row
+ranks with ties broken by decreasing row index as global keys.
+There are 58,176 streams per selection task, using the proposed
+row counts or total size as the request. For reporting we use
+the corresponding row counts as true prefix lengths, varying
+them independently over all possibilities for $2\times3$.
+This gives 74,496 reporting tests. We compare each decision with
+direct enumeration. We also feed 750 production streams with
+1,223,873 pairs directly to the checker. A separate invalid
+stream passes every local prefix test but fails the global
+comparison across 482 blocks.
+
+\begin{table}[t]
+\centering
+\caption{Peak allocations in KiB traced by Python for $n\times n$
+reports. The sink retains no emitted pairs.}\label{tab:space}
+\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+&\multicolumn{2}{c}{$K=n$}&\multicolumn{2}{c}{$K=n^2$}\\
+$n$& Lists & Stream & Lists & Stream\\
+\midrule
+128  &35.2 &38.2 &283.2 &61.0\\
+256  &66.4 &71.6 &1122.9 &113.1\\
+512  &158.1 &175.3 &4286.9 &356.1\\
+1024 &345.5 &387.3 &17881.2 &523.1\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:space} compares the materialized row lists to
+Section~\ref{sec:stream} in CPython 3.14.7 on 64-bit Windows.
+The diagonal instance uses keys $(|i-j|,j)$ and only the minimum
+in each row qualifies. The dense instance has keys $j$ with all
+entries qualifying. Both procedures use the same field polynomial
+$9+32j+23j^2+14j^3$ modulo $p$. The measurement starts before
+the call and includes enumeration. It uses \textsf{tracemalloc}
+with one frame and disables cyclic garbage collection during
+each run. The dense case saves storage at the cost of repeated
+work. On diagonal instances the extra row indices increase the peak.
+The measured bytes are specific to Python allocations. They are
+neither process memory measurements nor evidence about expectation
+over random tapes.
+
+\subsection{When is sampling useful?}
+
+We compare three reporters by charging one probe per call to the
+key or hit oracle. \emph{Layers} repeats Lemma~\ref{lem:peel} until
+completion. \emph{Sample} is the basic streaming reporter and
+\emph{Hybrid} starts with Section~\ref{sub:adaptive}. The two
+sampled methods use the same 32 integer seeds starting at 20261223
+for Python's \textsf{random.Random}. Table~\ref{tab:access}
+gives medians. The probes exclude bookkeeping and writing output.
+
+\begin{table}[t]
+\centering
+\caption{Oracle probes for two families with $m=n=K$.}\label{tab:access}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Family & $n$ & Layers & Sample & Hybrid\\
+\midrule
+Diagonal & 64   &854   &4251.5   &854\\
+         & 256  &3532  &18641    &3532\\
+         & 1024 &14274 &77465    &14274\\
+         & 4096 &57272 &313324.5 &57272\\
+Blocks   & 64   &1940  &2351     &2427.5\\
+         & 256  &12378 &9542     &10110.5\\
+         & 1024 &83480 &36394    &39884\\
+         & 4096 &598774&137806.5 &153144.5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On the diagonal instance of Table~\ref{tab:space}, all columns
+win in one layer. Sampling adds probes, while the hybrid stops
+before drawing any bits. For the second family put $g=\sqrt n$
+and split both dimensions into consecutive groups of $g$ indices.
+In group $a$ with zero-based indices, all row keys are
+$(|j-(ag+g/2)|,j)$. Only the first row of the group has hits,
+namely its own $g$ columns. The tie convention makes them a prefix.
+Each layer removes one column per group, so the sum of widths is
+$g^2(g+1)/2$. The hybrid pays for one layer and then samples.
+At $n=4096$ it uses more probes than immediate sampling but fewer
+than one third as many as repeated layers. The comparisons concern
+these implementations and these inputs only.
+
+\subsection{Open directions}
+
+Can a deterministic algorithm report all hits in linear time?
+Proposition~\ref{prop:bits-lower} only rules out fixed sampling
+chains with full scans. Another question is how to bound the
+delay between outputs. For interval columns, can one replace
+$m^{1+\epsilon}$ in Theorem~\ref{thm:vertical} by $m$ times
+a polylogarithmic factor while keeping $n$ and $D$ linear?
+
+\section*{Availability of code and data}
+The supplement contains the algorithms, all input generators,
+forced tapes and experiments. Lean checks selected claims on
+boundaries, completion, conflicts, row assignment and endpoint
+charges. It verifies the membership and separation criteria for
+traces satisfying coverage assumptions in Section~\ref{sec:verify}.
+It proves the centered bound in Eq.~\eqref{mom} for
+finite tables of scaled integers under explicit mean and
+factorization assumptions. The random labels, remaining probability
+estimates, complexity bounds and programs are not formally verified.
+
+\section*{Use of artificial intelligence}
+OpenAI Codex was used in developing the algorithms and mathematical
+arguments, drafting and revising the proofs and exposition,
+preparing the reference implementation and tests, and locating and
+checking literature. This assistance included proposed research
+reasoning and analysis of computational results. The current draft
+requires independent assessment of the arguments, attributions
+and conclusions by the contributing researchers.

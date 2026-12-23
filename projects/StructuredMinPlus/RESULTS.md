@@ -1,5 +1,24 @@
 # Exact min-plus convolution with point edits
 
+**Journal study, 23–24 December 2026.** [Manuscript](paper/journal/README.md)
+· [Evidence](ROUND10.md) · [Scope of verification](REPRODUCE.md).
+For the complete one-direction matrix model, the proposed procedures for
+unknown row prefixes, arbitrary row quotas and the global first entries
+take expected $O(m+n+D)$ time, worst-case $O(m+n)$ working words and
+worst-case $O(\log(2n))$ random bits. Here $D$ counts output pairs.
+The [separate checker](verify_answers.py) for complete inputs reads
+a proposed row-ordered stream of $D'$ pairs once. Its deterministic
+worst-case bounds are $O(m+n+D')$ time and $O(n)$ words, including on
+false claims. The restriction is on the order of the proposed pairs.
+It still assumes random access to a matrix satisfying the promises.
+For arbitrary interval columns the proposed bounds are
+$O_\epsilon(n+m^{1+\epsilon}+D)$ or
+$O(m+n\alpha(N)\log\log(4N)+D)$ for $N=\min(m,n)$, also in linear
+workspace. The latter charges the additional factor only to nonempty
+proper domains. The lower bounds on sampling concern a specified
+procedure. Draft mathematical arguments with partial Lean checks.
+No independent certification, external submission or priority claim.
+
 **Ninth review, 17 December.** [Revised manuscript](paper/README.md)
 and [new algorithms](short_seed.py). In the word model of Appendix A
 the same expected time and worst-case space bounds hold using

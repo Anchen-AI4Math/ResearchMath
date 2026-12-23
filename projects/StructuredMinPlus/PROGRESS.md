@@ -1,5 +1,16 @@
 # C · StructuredMinPlus · M0
 
+**23–24 December 2026, local journal study.** [New draft](paper/journal/README.md)
+· [evidence and timings](ROUND10.md) · [literature](ROUND10_PRIOR.md)
+· [review map](REVIEW10.md). The public Round 9 head is unchanged.
+Worst-case linear workspace and logarithmic bits for all three interfaces
+are now proposed, including two interval-column extensions. For complete
+matrices a deterministic one-pass checker needs only the proposed
+row-ordered answer and the input. All 17 offline drivers passed on a
+clean archive extraction. Seven standalone Lean files cover 83 theorems
+with explicit assumptions, short of an end-to-end
+proof. No publication, peer review or external priority check is implied.
+
 **2026-12-15, DRAFT.** Recommend a short independent proof and priority
 review. The [two paper arguments](RESULTS.md) are candidates for L2 on
 mathematical merit, with L1 experimental support. No originality certification.

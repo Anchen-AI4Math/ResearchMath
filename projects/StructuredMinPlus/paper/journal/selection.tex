@@ -1,0 +1,179 @@
+\section{A bounded random tape for retries}\label{sec:retry}
+
+A selection algorithm may find too few or too many candidates.
+Fresh coins on every retry, as in Ref.~\cite{earlier}, give only
+an expected bit bound. We use the following rule twice.
+
+\begin{lemma}\label{lem:retry}
+One attempt uses a parameter $a\in\F_p^c$ and a reporting parameter
+$g\in\F_p^4$. Under independent uniform parameters, suppose that
+success is determined by $a$ alone and has probability at least
+$1/2$. Assume that the unconditional work, including failures, has
+mean $O(B)$. A deterministic fallback costs $O(n^2 B)$.
+Then a procedure with $5c+4$ ideal field coefficients has expected
+cost $O(B)$ and uses at most $n$ attempts before the fallback.
+\end{lemma}
+\begin{proof}
+Draw $g$ once. Independently choose $c$ polynomials of degree at
+most four, with independent uniform coefficients. At argument
+$t=0,\ldots,n-1$ their evaluations form $a_t$. Any five or fewer
+vectors are independent by interpolation, since $p\ge n$.
+
+Regard the success indicators of all potential attempts as defined
+even when an attempt is skipped. Conditional on $a_t$ and $g$,
+the earlier indicators remain four-wise independent with their
+original means. If $Z_t$ counts earlier successes, the conditional
+mean $\nu$ is at least $t/2$. Equation~\eqref{mom} yields, for $t\ge1$,
+\[
+ \Pr(Z_t=0\mid a_t,g)\le(\nu+3\nu^2)/\nu^4=O(t^{-2}).
+\]
+This estimate holds after fixing the full cost of the next attempt.
+Multiplying by that cost and averaging bounds the expected payment
+for attempt $t$ by $O(B/t^2)$. The sum, including the first
+attempt, is $O(B)$. The same fourth-moment estimate without conditioning
+gives probability $O(n^{-2})$ of requiring the fallback.
+\end{proof}
+
+For $c=4$ or 10 reduce independent words of $w+b$ bits modulo $p$,
+with $b=5$ or 6, respectively. Each atom has probability at most
+$(1+2^{-b})/p$. The whole density ratio is bounded by
+$(33/32)^{24}<3$ or $(65/64)^{54}<3$. Thus we can establish all
+expected costs in the ideal model, then transfer them once, including
+the fallback. The code may skip identical retries when all trial
+polynomials are constant.
+
+\section{Row selection}\label{sec:quota}
+
+\subsection{The two recursive requests}
+
+Discard zero demands. In the positive row order close a batch
+as soon as its total demand is at least $n$. Each batch has total
+$Q'<2n$, and there are at most $1+Q/n$ batches. We solve one
+batch at a time. Its boundaries are deterministic, so the same
+tape can be reused by linearity of expectation.
+
+For one attempt let $a$ determine a cubic on the columns. Assign
+each column to its value in $[0,p)$. The root interval is $[0,p)$.
+For any interval of length $\ell$ let its children $S,T$ be the
+first and second consecutive subintervals of length
+$\lfloor\ell/4\rfloor$. At each node keep columns in original order.
+The \emph{width} of a node is the number assigned to its interval.
+The active requests in a node are solved as follows.
+
+\begin{enumerate}
+\item Use SMAWK for all unit requests together. For each other
+request $h$, put $h'=\lceil h/2\rceil$. If $\ell<4$ or either child
+width is less than $h'$, scan and select directly on the parent.
+\item Send all remaining requests of size $h'$ to $S$. In each row
+use the worst of the $h'$ returned keys as a pivot. In one batched
+call, report all parent keys no worse than the respective pivots
+using Proposition~\ref{prop:stored}. If the list has at least $h$
+members select the best $h$ in linear time.
+\item For rows still short, repeat the recursive request and report
+using $T$. Two short lists are impossible. The first $h-1$ parent
+keys would then include $h'$ keys from each of two disjoint children,
+although $2h'\ge h$.
+\end{enumerate}
+
+All recursive requests fit their nodes. The reporting parameter $g$
+defines an independent cubic on the original column indices, reused
+for every report. In the uncapped computation, the partition fixes
+every report input by exactness. It also fixes which rows need the
+second pivot. We next bound the total work of this computation.
+
+\subsection{Paying for long lists}
+
+Fix one row of original demand $q$. At depth $i$ its demand, if
+reached, is $h_i=\lceil q/2^i\rceil$. At a potential node with
+$h=h_i\ge2$ and density $z=\ell/p$, define $Z$ even for a node
+never visited. Set $Z=0$ if the parent width is below $h$. In the
+direct case set $Z$ to the parent width. Otherwise set it to the
+larger parent rank of the two child pivots, whether or not the
+second is needed. Zero-length nodes have $Z=0$. A visit costs
+at most $Z$ direct scan entries or $2Z$ reported entries.
+
+\begin{lemma}\label{lem:quota-tail}
+For integers $x\ge64h$,
+$\Pr(Z\ge x)\le 128^2/x^2$. Consequently
+$\E(Z-64h)_+\le256/h$.
+\end{lemma}
+\begin{proof}
+For $\ell<4$ the parent width has mean at most three, and the result
+follows from Eq.~\eqref{mom} at distance at least $x/2$.
+Otherwise inspect the first $\lfloor x/(2z)\rfloor$ keys in the
+original row, or all keys if shorter. The parent count has mean at
+most $x/2$, so its chance of reaching $x$ is at most $13/x^2$ by
+Eq.~\eqref{mom}. If the prefix is truncated and the count is below
+$x$, then $Z<x$.
+
+For a full prefix each child has density between $z/7$ and $z/4$.
+Its expected count lies between $x/14-1$ and $x/8$. Falling below
+$\lceil h/2\rceil$ means a count less than $h/2$, a deviation
+greater than $x/18$ since $x\ge64h\ge128$. If neither child falls
+short and the parent count is below $x$, both pivot ranks are below
+$x$. The union bound and Eq.~\eqref{mom} suffice since
+\[
+ 13+2\cdot18^4(3/64+1/1024)<128^2 .
+\]
+Summing the tail for $x>64h$ proves the excess estimate.
+\end{proof}
+
+\subsection{Paying for the first visit to a second child}
+
+A request to $T$ requires at least $\lceil h/2\rceil$ columns of $S$
+among the first $h-1$ parent keys. For any fixed potential parent
+this necessary event has probability at most $24/h$. To see this,
+inspect $\lfloor4h/(3z)\rfloor$ original keys, or all keys if
+shorter. In the untruncated case the parent count has mean in
+$(4h/3-1,4h/3]$. Its probability of being at most $h-1$ is at most
+$12/h$ by Chebyshev's inequality. In the truncated case all parent
+keys are inspected. The $S$ count has mean at most $h/3$, and
+reaching $h/2$ costs another $12/h$ by the same inequality.
+These probabilities are unconditional.
+
+Let $d=\lceil\log_2 q\rceil$. Fewer than $2q$ potential nodes lie
+above depth $d$, so all their excesses in Lemma~\ref{lem:quota-tail}
+cost at most $256q$ in expectation. On the path using only $S$,
+the truncated costs are at most $64\sum_{j<d}h_j\le192q$.
+At depth $j<d$ group all other nodes by the depth $i<j$ from which
+their path first takes the edge to $T$. All visits in such a group
+require the same event at the all-$S$ ancestor. Their total expected
+truncated cost is at most
+\[
+ 64\cdot2^{j-i-1} h_j\cdot24/h_i\le1536 ,
+\]
+because $h_i>2^{j-i}(h_j-1)\ge2^{j-i-1}h_j$.
+Since $d(d-1)/2\le q$, the expected sum of $Z$ over visits is at
+most $1984q$. The expected number of written pairs in reports
+throughout a batch is therefore at most $3968Q'$.
+
+\subsection{Budgets and storage}
+
+There are at most $2q$ unit visits per row, and each nonunit
+demand is at most $2Z$ on a visit. A nonconstant partition polynomial
+gives at most $3\ell$ columns in an interval of length $\ell$. Thus
+the sum of widths is at most
+\[
+ n+3p\sum_{i\ge1}2^i/4^i=n+3p<7n
+\]
+for $n\ge2$. A constant polynomial places all columns together,
+so at least one child is empty and all requests finish at the root.
+For $n=1$ they are unit requests. These estimates include the cost
+of forming the children. Given the partition, Proposition~\ref{prop:stored}
+and linearity over the independent $g$ bound the total mean work by
+$O(n+Q')$ after averaging also over the partition.
+
+Cap aggregate report writes at $2^{14}Q'$ and abandon an attempt
+before the first excess write. This is a count of distinct pairs
+within each report, summed over reports. The event depends only on
+the partition. Markov's inequality gives failure probability at
+most $3968/2^{14}<1/4$. The capped work is bounded by the uncapped
+work up to constant overhead. Along a live path the sum of demands
+drops by a factor at most $2/3$ at each step, since only $h\ge2$
+recurse. All linear arrays and pending answers fit within the width,
+demand and write budgets. On failure of all attempts scan each
+requested row separately, using $O(n)$ working words and
+$O(nQ')$ time. Lemma~\ref{lem:retry} with $c=4$ gives the stated
+bit budget and expected $O(n+Q')$ time per batch. Emitting only
+complete batches and summing gives the row selection part of
+Theorem~\ref{main}.

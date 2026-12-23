@@ -1,0 +1,190 @@
+\section{Introduction}\label{sec:intro}
+
+Suppose that $m$ customers rank the same $n$ alternatives. Once a
+customer prefers a later alternative to an earlier one, all later
+customers share that preference. The matrix of costs is totally
+monotone. The matrix-search algorithm of Aggarwal, Klawe, Moran, Shor
+and Wilber (SMAWK) finds all $m$ first choices in linear
+time~\cite{smawk}. Suppose instead that each customer has a budget.
+How much more work is needed to list every affordable alternative?
+Even the affordable choices of one customer can be scattered throughout
+the column order.
+
+Chan~\cite{chan} gave a randomized algorithm taking expected
+$O(m+n+K\log^*n)$ time to report $K$ entries below a threshold. He
+asked if one could further reduce the iterated logarithm. His algorithm
+also gives $O(m+n\log^{(c)}n+K)$ for any fixed positive integer $c$,
+where $\log^{(c)}$ denotes $c$ successive logarithms. A linear bound
+was known under additional structure, in particular for Monge
+matrices. An earlier public working draft~\cite{earlier} achieves
+linear expected time for complete totally monotone matrices by
+storing lists of answers. This paper removes the dependence of
+working space on output size, bounds the random bits for selection
+in the worst case, and extends the search to partial matrices.
+
+\subsection{Model and results}
+
+Rows and columns have fixed orders. Unless otherwise stated $m,n\ge1$.
+In row $r$ the columns have a strict total order $\prec_r$,
+with smaller keys preferred. We require
+\begin{equation}\label{tm}
+ r<s,\quad a<b,\quad b\prec_r a\quad\Longrightarrow\quad b\prec_s a.
+\end{equation}
+Thus an earlier column's victory persists upwards. Ordered restrictions
+of either dimension preserve Eq.~\eqref{tm}. For real-valued costs
+$A_{rj}$, use the key $(A_{rj},j)$ if strict inequality in favor of
+the later column persists downwards. Use $(A_{rj},-j)$ if weak
+inequality persists, as in Ref.~\cite{chan}. Under either convention a
+threshold $A_{rj}\le t_r$ defines a prefix of the key order. The
+distinction matters with ties.
+
+For example, the rows $(0,8,2)$ and $(1,7,3)$ give identical
+orders. A budget of four in either row accepts the first and third
+columns. The transpose fails Eq.~\eqref{tm}, since the second row
+beats the first in column two but loses in column three. Neither
+contiguous hit positions nor monotonicity in the other direction
+is assumed.
+
+We consider three tasks with arbitrary output order. In \emph{reporting},
+a predicate marks a prefix of each row, possibly empty. List all $K$
+marked cells, called \emph{hits}. The lengths of the prefixes are
+unknown. In \emph{row selection}, list the first $q_r$ cells in every
+row for given $0\le q_r\le n$, and write $Q=\sum_r q_r$.
+In \emph{global selection}, list the first $k$ cells for $0\le k\le mn$
+under a strict total order extending every row order. Only this last
+task needs comparisons between different rows. A row index and the
+appropriately oriented column index break numerical ties globally.
+
+The matrix is read-only and supports random access. Key access,
+comparisons, predicate tests and writing one answer cost constant time.
+We count words on a random access machine that supports array indexing,
+arithmetic, products, integer quotients and remainders involving a
+constant number of $\Theta(\log(2mn))$-bit words at unit cost.
+Keys can be stored by reference to their cell. The input and
+oracles are fixed before any coins are drawn. The output
+stream cannot be read or used for scratch storage. A bound on total
+time permits variable delay between writes.
+
+\begin{theorem}\label{main}
+Let $D$ stand for $K$, $Q$ or $k$, as appropriate.
+Each task has an algorithm that is correct and terminates for every
+random tape. Its expected time is $O(m+n+D)$. Its worst-case
+workspace is $O(m+n)$ words. For the first prime
+$p\ge\max(2,n)$ and $w=\lceil\log_2 p\rceil$, at most
+$4w$, $24(w+5)$ and $54(w+6)$ independent fair bits suffice,
+respectively.
+\end{theorem}
+
+\begin{table}[t]
+\centering
+\caption{Expected running times for complete matrices. In the middle
+row all quotas are positive, so $m\le Q$.}\label{tab:comparison}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Problem & Chan~\cite{chan} & Theorem~\ref{main}\\
+\midrule
+Reporting & $O(m+n+K\log^*n)$ & $O(m+n+K)$\\
+Row selection & $O((n+Q)\log^*n)$ & $O(m+n+Q)$\\
+Global selection & $O(m+n+k\log^*n)$ & $O(m+n+k)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:comparison} compares our time bounds with
+Theorems 4.1, 5.2 and 5.1 of Ref.~\cite{chan}. For example, take
+$m=b$, $n=b^2$, quotas $q_r=b$, and $K=k=b^2$ in the respective
+problems. Here both dimensions together and the output have the
+same order. Section~\ref{sec:limits} gives matching oracle lower
+bounds for reporting and for selection with positive output.
+
+An answer can also be checked independently of the sample. For a
+proposed stream of $D'$ pairs ordered by row, Theorem~\ref{thm:verify}
+gives a deterministic one-pass check in $O(m+n+D')$ worst-case
+time and $O(n)$ words for each task. The stream supplies a bound
+on the number of hits in each column. We use such a bound only
+while checking that it holds. This distinction is essential when
+many answers are missing.
+
+What if a supplier offers an alternative for only a consecutive
+range of customers? No order on the availability intervals is
+needed. For each task and any fixed $\epsilon>0$ we obtain
+two expected time bounds, with $N=\min(m,n)$,
+\[
+ O_\epsilon(n+m^{1+\epsilon}+D),\qquad
+ O(m+n\alpha(N)\log\log(4N)+D).
+\]
+Here $\alpha$ is the inverse Ackermann function. The first
+bound is useful when there are many columns. The second is
+nearly linear even for a square matrix. Both use linear space.
+Only columns missing some but not all entries need the extra
+factor in the second bound. A row can find all its
+answers by tracing back to the level where its first sampled hit
+disappears. The proof estimates the search cost for that row
+without assuming that the chosen level is unbiased.
+
+\subsection{Where the saving comes from}
+
+Take a random sample of columns and recursively find all their hits.
+A column outside the sample can often be handled by inspecting just
+two sampled answer lists. A list with many answers, however, might
+be charged many times. At scale $t$ we use only lists of length at
+most $t$. We then remove up to $t$ layers of row minima and double
+$t$. A surviving column either has many hits itself or would be a
+minimum in at least one row if inserted into the eligible sample.
+The latter condition ties the number of surviving columns to a
+short initial segment of a fixed list.
+
+There are two obstacles to a small workspace. The algorithm needs
+the sampled lists again, and one cannot choose row batches by their
+unknown output sizes. We count tentative writes, discard an overflowing
+report and subdivide its row interval. We group intervals with
+similar numbers and locations of hits. For each large group we
+identify a fixed sample level. Typically the sample fits the buffer
+and leaves too many records in the common intersection for any single
+child to keep. Bounding the exceptional cases controls repeated
+subdivision even though all calls share the same random bits.
+
+\subsection{Related work}
+
+Kravets and Park~\cite{kp} report a common quota $q$ per row in
+$O(q(m+n))$ time. Park~\cite{park} already uses the simultaneous
+removal of distinct winning columns and their bitonic order in
+each row. Our use of this step alternates it with the filter
+based on sampled list lengths.
+Alon and Azar~\cite{aa} analyzed comparison bounds for selecting row
+ranks. In the reporting problem we must discover the row lengths
+and pay for producing the entire output. Chan's companion
+paper~\cite{chanrank} treats the task of returning just the designated
+order statistic of each row. Its subquadratic rank bounds can be
+preferable when the requested prefixes are large and their members
+are not needed. The distinction between
+access to a row order and access to a geometric representation is
+also important. Duality for pseudo-lines preserves
+sidedness~\cite{as}, but the requisite comparisons in a dual
+representation need not be available in constant time
+\cite{chan}. We never query a crossing or compare rows in a column
+during reporting.
+
+Sampling and conflict lists have a long history in computational
+geometry~\cite{cs}. Chan uses sampled envelopes and several sampling
+scales~\cite{chan}. Our recursion solves one nested chain of samples.
+At any one level the same answer lists serve all degree cutoffs.
+Using bounded independence requires estimates on fixed potential
+lists, since a conditional sample inside an adaptive subproblem could
+be highly biased. General bounds on the entropy needed for backwards
+analysis~\cite{entropy} provide another motivation to count coins for
+this particular algorithm. We use standard polynomial hashing and
+fourth moments~\cite{thorup}, a linear prime sieve~\cite{sieve}, and
+deterministic linear-time selection~\cite{bfprt}.
+
+Sections~\ref{sec:report} and~\ref{sec:stream} develop reporting
+with and without stored answers. Sections~\ref{sec:retry}--\ref{sec:global}
+give the two selection algorithms. Section~\ref{sec:limits}
+includes a counterexample for three-wise independent samples.
+Section~\ref{sec:verify} checks candidate streams.
+Sections~\ref{sec:vertical} and~\ref{sec:hier} treat arbitrary
+column intervals. Section~\ref{sec:restart} bounds the chance
+of a slow run. Section~\ref{sec:scope} gives applications and
+implementation checks.

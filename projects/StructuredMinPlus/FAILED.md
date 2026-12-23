@@ -1,5 +1,39 @@
 # Failed simplifications and counterexamples
 
+## Journal study · 23–24 December 2026
+
+* **Three-wise independence alone pays for the layers.** No. An affine
+  binary split leaves a long pending prefix in each light block while
+  a common heavy block wins the first layers. On $M=2^h$, $m=M-1$,
+  $n=M^2$, $K=mM$, these prefixes alone cost $Kh/8$ on average.
+  [Exact enumeration](check_moments.py) includes all 2,720 masks for
+  $h=2,3,4,5$. On 16 columns the centered fourth moment of the sample
+  count is 256 while the four-wise bound would be 200.
+* **Use only cell endpoints to build conflicts.** The [seven-column
+  example](check_vertical.py) has an old boundary disappearing at the
+  next level. Columns 2 and 4 lie strictly inside the new cell and win
+  in row 5. Both are absent at its endpoints.
+* **A blank can be skipped even for a blank pivot.** Internal rankings
+  include artificial entries. Dropping them changes the size and
+  possibly the success of a rank bracket. The supplied oracle may be
+  accessed only at defined positions.
+* **Use a batch of size proportional to the full hierarchy cost.**
+  Materializing such a batch would allow superlinear space. Closing a
+  quota batch at $n$ while charging only its mixed-domain columns avoids
+  this issue. Each column is mixed in at most two batches.
+* **Stop at any miss in the checker.** The group in the middle row
+  of the example in Section 8 has keys 2, 4, 3 and accepts keys below 4.
+  The middle column is unmarked. Stopping at 4 loses the hit with key 3.
+  The nearest marked winner already visited from that direction is
+  what bounds the work of looking past this miss.
+* **Every block gives the correct prefix, so the global answer is
+  correct.** A stream can contain the first key in a later block while
+  omitting a smaller key elsewhere. The [checker tests](check_verifier.py)
+  include a 482-block input passing the per-row checks. Compare the
+  greatest proposed key and the least missed key across all blocks.
+
+## Earlier work
+
 * **Downward formula used for upward edits.** Take both arrays $(0,1,0)$,
   both completions zero and the middle position marked. At output 1 the
   exact minimum is 1. Replacing either input by its completion yields 0.

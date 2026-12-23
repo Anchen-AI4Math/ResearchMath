@@ -112,8 +112,10 @@ def short_global(m, n, key, k, *, rng=None, stats=None):
         st["short"] += 1
 
 
-def _quota_attempt(n, key, requests, p, location, guard, budget, width_budget, st):
-    def solve(cols, jobs, lo, size):
+def _quota_attempt(n, key, requests, p, location, guard, budget, width_budget, st,
+                   *, _layout=None):
+    """One trial. With interval metadata, guard is the four reporter residues."""
+    def solve(cols, jobs, lo, size, layout):
         nonlocal budget, width_budget
         w = len(cols)
         if w > width_budget:
@@ -141,7 +143,12 @@ def _quota_attempt(n, key, requests, p, location, guard, budget, width_budget, s
             else:
                 active.append(i)
         if unit:
-            wins = _smawk(len(unit), w, lambda i, j: key(jobs[unit[i]][0], cols[j]))
+            def unit_key(i, j):
+                return key(jobs[unit[i]][0], cols[j])
+            if layout is None:
+                wins = _smawk(len(unit), w, unit_key)
+            else:
+                wins = layout.restrict(unit).minima(unit_key)
             for i, j in zip(unit, wins, strict=True):
                 answers[i] = [cols[j]]
 
@@ -149,15 +156,22 @@ def _quota_attempt(n, key, requests, p, location, guard, budget, width_budget, s
             if not active:
                 break
             tasks = [(jobs[i][0], (jobs[i][1]+1)//2) for i in active]
-            small = solve(child, tasks, lo+turn*quarter, quarter)
+            sub = None if layout is None else layout.restrict(active)
+            child_layout = None if sub is None else sub.columns(cols, child)
+            small = solve(child, tasks, lo+turn*quarter, quarter, child_layout)
             pivots = [max(key(r, x) for x in row)
                       for (r, _), row in zip(tasks, small, strict=True)]
 
             def entry(i, j):
                 return key(tasks[i][0], cols[j])
 
-            batch = report(len(tasks), w, entry, lambda i, j: entry(i, j) <= pivots[i],
-                           limit=budget, _schedule=(p, [guard[x] for x in cols]))
+            def eligible(i, j):
+                return entry(i, j) <= pivots[i]
+            if sub is None:
+                batch = report(len(tasks), w, entry, eligible, limit=budget,
+                               _schedule=(p, [guard[x] for x in cols]))
+            else:
+                batch = sub.capped(entry, eligible, guard, budget)
             retry = []
             for i, indices in zip(active, batch, strict=True):
                 r, q = jobs[i]
@@ -173,7 +187,11 @@ def _quota_attempt(n, key, requests, p, location, guard, budget, width_budget, s
         assert all(a is not None for a in answers)
         return answers
 
-    return solve(list(range(n)), requests, 0, p)
+    # Release per-attempt arrays even if a limit interrupted recursion.
+    try:
+        return solve(list(range(n)), requests, 0, p, _layout)
+    finally:
+        del solve
 
 
 def short_quotas(n, key, quotas, *, rng=None, stats=None):

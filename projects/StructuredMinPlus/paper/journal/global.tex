@@ -1,0 +1,168 @@
+\section{Global selection}\label{sec:global}
+
+Handle $k=0$ immediately. Use SMAWK and linear selection to retain
+the $u=\min(m,k)$ rows with the best row minima, preserving row
+order. Each omitted cell has at least $k$ strictly better cells.
+Set $M=un$ and $S=u+n$. We give an algorithm using $O(S)$
+working words after this initial pruning.
+
+\subsection{A pivot using a field sized by the columns}
+
+We use the idea of reporting up to an estimated rank
+\cite{chan}. Independent uniform samples from the whole rectangle
+would require handling the row dimension in the random tape. Instead
+partition the retained rows into consecutive blocks of height
+$b=\min(u,n)$, except possibly for a shorter last block. Let
+$B=\lceil u/b\rceil$, so $u\le bB<2u$. If $M\le128k$, take the
+whole rectangle as the candidate set and scan it directly on each
+pass. Otherwise use the first four coordinates of an attempt to
+form a cubic $f$. In column $j$, take the cell at zero-based offset
+$f(j)\bmod b$ in every block where that offset exists. Select the
+sampled key of rank
+\[
+ a=\lceil8k/b\rceil .
+\]
+The candidate set consists of all retained cells up to and including
+that key in the global order. Let $L_0$ be its exact size.
+Reject if $L_0\notin[k,128k]$, interrupting a report once its
+size exceeds $128k$.
+
+There are at most $nB\le S$ samples. For $u\le n$ we sample $n$
+cells and $8k/b<n/16$. For $u>n$ we may have $a>n$, but the
+$B-1$ full blocks give at least $nB/2$ samples and $8k/b<nB/16$.
+Thus the rank is defined even for the shortest last block.
+
+\begin{lemma}\label{lem:pivot}
+Under an ideal trial, $\E L_0=O(k)$ and the probability of a size
+rejection is at most $5/16$.
+\end{lemma}
+\begin{proof}
+The direct case is immediate. Otherwise let $X$ count sampled cells
+among the first $j$ global ranks in the retained rectangle. Each
+offset has probability between $1/(2b)$ and $2/b$, by counting
+preimages of residues. Thus $j/(2b)\le\E X\le2j/b$.
+At $j=k-1$ Markov's inequality gives $\Pr(L_0<k)\le1/4$.
+
+For $128k\le j<M$ use $Y=X/B$. Its summands, one per column,
+are four-wise independent and lie in $[0,1]$. Cells within a
+column may be perfectly correlated. For $\mu=\E Y$,
+\[
+ \mu\ge j/(2bB)>j/(4u)\ge32,\qquad
+ a/B\le9k/(bB)\le\mu/2.
+\]
+Here $u\le k$ and $b\le k$. By Eq.~\eqref{mom},
+\[
+ \Pr(L_0>j)=\Pr(X<a)
+ \le16(\mu+3\mu^2)/\mu^4
+ \le1024u^2/j^2 .
+\]
+At $j=128k$ this is at most $1/16$. Summing the tail gives
+$\E L_0=O(k+u^2/k)=O(k)$.
+\end{proof}
+
+\subsection{Two refinements in linear workspace}
+
+If we retained all candidates we would need $\Theta(k)$ words
+on some instances. Multi-pass selection and selection in read-only
+memory have been studied under several access
+models~\cite{munro,elmasry}. Here a pass can regenerate the
+\emph{original candidate set} by Section~\ref{sec:stream}. Its
+cost can depend on the common reporting parameter. We use only a
+constant number of passes per attempted pivot.
+
+Maintain a closed key interval within this set, its size $L$,
+and the target rank $r$ within it. Initially the endpoints are
+unbounded, $L=L_0$ and $r=k$. If $L\le64S$, collect the keys in
+the interval by a pass and select rank $r$. Otherwise use three
+new, independent ideal coordinates $\alpha,\beta,\gamma\in\F_p$.
+During a pass, sample cells of the interval according to
+\[
+ (\alpha(i\bmod p)+\beta j+\gamma)\bmod p<h,
+ \qquad h=\lceil64Sp/L\rceil ,
+\]
+where $i,j$ are zero-based retained row and column indices.
+Write $\theta=h/p$, $W=\lceil u/n\rceil$ and
+$d=\lceil80\sqrt{WS}\rceil$. Reject before storing more than
+$128S$ sample keys. Take the two sample ranks
+\[
+ a_-=\lfloor\theta r\rfloor-d,\qquad
+ a_+=\lceil\theta r\rceil+d .
+\]
+Use their keys as inclusive lower and upper endpoints. Keep the old
+lower endpoint if $a_-\le0$ and the old upper endpoint if $a_+$
+exceeds the sample count. Reject if $a_-$ exceeds that count.
+In a second pass count the original candidates below the new lower
+endpoint and in the new interval. Subtract the former count from
+$k$ to update $r$. Reject unless the result is in $[1,L']$, where
+$L'$ is the new size, and
+\begin{equation}\label{shrink}
+ n(L')^2\le36L^2.
+\end{equation}
+
+\begin{lemma}\label{lem:refinement}
+Given the interval before its three sampling coordinates are drawn,
+the probability of rejection in a refinement is at most $260/6400$.
+Two accepted refinements suffice to reach size at most $64S$.
+\end{lemma}
+\begin{proof}
+For $X(t)$ the sample count among the first $t$ ranks in the current
+interval, distinct pairs $(i\bmod p,j)$ have pairwise independent
+affine values. Equal pairs occur at most $\lceil u/p\rceil\le W$
+times. Grouping equal pairs gives
+\[
+ \E X(t)=\theta t,\qquad \Var X(t)\le W\theta t\le65WS
+\]
+since $L/p\le S$. Chebyshev's inequality bounds the chance of a
+deviation of at least $d$ by $65/6400$ at each fixed rank. Put
+$\Delta=\lceil(2d+1)/\theta\rceil$. Test this estimate at $L,r$,
+$\max(0,r-\Delta)$ and $\min(L,r+\Delta)$.
+
+Suppose all four deviations are strictly below $d$.
+As $L>64S$ implies $n>64$ and $W\le S/n$, we have $65S+d<128S$.
+Also $a_-\le X(r)<a_+$, so the new interval contains the target.
+If $r-\Delta\ge1$, then $X(r-\Delta)<a_-$, putting the lower
+endpoint strictly above that rank. If $r+\Delta\le L$, then
+$X(r+\Delta)\ge a_+$, putting the upper endpoint at most that far
+to the right. Thus
+\[
+ L'\le2\Delta+1\le(4d+2)L/(64S)+3\le6L/\sqrt n .
+\]
+The last inequality uses $d\le80S/\sqrt n+1$, $S\ge\sqrt n$ and
+$L>64S$. This proves Eq.~\eqref{shrink}. After two accepted
+refinements the length is at most $36L_0/n\le36S$.
+\end{proof}
+
+\subsection{Exact delivery and total cost}
+
+The ten attempt coordinates determine the sampled pivot, both
+refinements and the success event irrespective of enumeration order.
+The last lemma applies conditionally on the earlier coordinates
+within the same ideal attempt. By a union bound the failure
+probability is at most $5/16+520/6400<1/2$.
+
+Use the common reporting cubic for every pass, each time on the
+original candidate predicate. The refinements filter these streams
+as they are read. For fixed attempt coordinates, a constant number
+of complete passes bounds even a rejected attempt. The expected cost
+over the reporting cubic is $O(S+L_0)$. It includes assembling the pivot,
+selecting the endpoints and checking their ranks. Integer square
+roots for the margin take $O(\log(2S))$ time by binary search.
+Averaging over the pivot and using Lemma~\ref{lem:pivot} gives
+$O(S+k)$ expected work.
+
+If all trials fail, find the key by repeated scans. On each
+pass let $b'$ be the smaller of $S$ and the remaining rank.
+Scan all keys, skipping those at or below the previous cutoff.
+The first pass has no cutoff.
+Keep the best $b'$ keys whenever the buffer reaches $2b'$ keys.
+Each discarded key already has $b'$ better candidates. At the
+end of the pass select the key of rank $b'$ as the next cutoff
+and subtract $b'$ from the remaining rank. At most $n$ passes
+of $O(M)$ time cost $O(n^2 S)$ in total. Lemma~\ref{lem:retry} with
+$c=10$ pays for this fallback and all attempts.
+
+Every successful route yields exactly the same key of global rank
+$k$. Only now do we send output, by a final threshold report up
+to this key. Its input is independent of every random choice,
+so the same reporting cubic gives expected $O(S+k)$ work. With
+the initial pruning this proves Theorem~\ref{main}.

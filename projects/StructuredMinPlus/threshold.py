@@ -86,18 +86,19 @@ def _filter(rows, pending, guards, key, hit, by_col, st, emit):
     return wins, survive
 
 
-def _peel(rows, cols, key, hit, emit):
+def _layer(rows, cols, key, hit):
+    """Yield the hits in one winner layer and return the residual rectangle."""
     wins, _, idx = _winners(rows, cols, key)
     active = []
     for r, k in zip(rows, idx, strict=True):
         if not hit(r, wins[k]):
             continue
         active.append(r)
-        emit(wins[k], r)
+        yield r, wins[k]
         for step in (-1, 1):
             j = k+step
             while 0 <= j < len(wins) and hit(r, wins[j]):
-                emit(wins[j], r)
+                yield r, wins[j]
                 j += step
     rest = []
     p = 0
@@ -110,7 +111,18 @@ def _peel(rows, cols, key, hit, emit):
     return active, rest
 
 
-def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None, _schedule=None):
+def _peel(rows, cols, key, hit, emit):
+    layer = _layer(rows, cols, key, hit)
+    while True:
+        try:
+            r, j = next(layer)
+        except StopIteration as done:
+            return done.value
+        emit(j, r)
+
+
+def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None,
+           _schedule=None, _counts=None):
     """Return lists of qualifying column IDs by row, in arbitrary order.
 
     key(r,j) breaks ties before comparing. For standard leftmost TM data
@@ -119,11 +131,15 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None, _sch
     limit, if supplied, aborts before writing pair number limit+1.
     audit, if present, is a read-only test hook outside the running time.
     _schedule is internal, a field size and one hash per local column.
+    _counts, if supplied, is an internal zeroed histogram. It includes
+    successful writes even if a limit aborts the call.
     """
     if type(n) is not int or type(m) is not int or min(n, m) < 0:
         raise ValueError("dimensions")
     if limit is not None and (type(limit) is not int or limit < 0):
         raise ValueError("limit")
+    if _counts is not None and len(_counts) != m:
+        raise ValueError("histogram length")
     if _schedule is None:
         rng = Random() if rng is None else rng
     else:
@@ -140,6 +156,8 @@ def report(m, n, key, hit, *, rng=None, stats=None, audit=None, limit=None, _sch
         if limit is not None and used >= limit:
             raise ReportLimitExceeded(used)
         by_col[x].append(r)
+        if _counts is not None:
+            _counts[r] += 1
         used += 1
 
     # Save only rows dropped on descent. Each row is in at most one frame.

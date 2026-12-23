@@ -1,0 +1,116 @@
+% Standard article if the publisher's fcs.cls is absent. See README.md.
+\newif\iffcsformat
+\IfFileExists{fcs.cls}{\fcsformattrue}{\fcsformatfalse}
+\iffcsformat
+  \documentclass[research]{fcs}
+  \ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\else
+  \documentclass[11pt,a4paper]{article}
+  \usepackage[a4paper,margin=27mm,headheight=15pt]{geometry}
+  \usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,tikz,fancyhdr}
+  \usepackage[colorlinks=true,linkcolor=black,citecolor=teal,urlcolor=teal]{hyperref}
+  \theoremstyle{definition}
+  \newtheorem{lemma}{Lemma}
+  \newtheorem{theorem}{Theorem}
+  \newtheorem{proposition}{Proposition}
+  \newtheorem{corollary}{Corollary}
+  \newtheorem{example}{Example}
+  \date{}
+  \pagestyle{fancy}
+  \renewcommand{\headrulewidth}{0pt}
+  \setlength{\parskip}{2.2pt}
+\fi
+\newcommand{\papertitle}{Output-sensitive search in totally monotone matrices
+with linear workspace and logarithmic randomness}
+\newcommand{\runningtitle}{Output-sensitive search in totally monotone matrices}
+\newcommand{\keyterms}{Total monotonicity; Matrix searching; Output-sensitive algorithms;
+Order statistics; Limited independence}
+\newcommand{\abstracttext}{%
+In a totally monotone matrix a later column that wins a comparison
+keeps winning it in all subsequent rows. We study how to list all
+entries meeting row-specific thresholds when the output size is
+unknown. For a complete matrix with $m$ rows,
+$n$ columns and $K$ answers, we give a zero-error randomized algorithm
+taking $O(m+n+K)$ expected time. The algorithm uses a sampled column
+with few answers to identify candidate rows for other columns. It
+alternates this test with the simultaneous removal of row minima.
+The resulting bound removes an iterated logarithmic factor from
+previous bounds for this problem. We also obtain the input-plus-output
+time bound for selecting arbitrary numbers of entries per row and
+for selecting the globally smallest entries. All three algorithms
+write answers to an append-only stream. They use $O(m+n)$ working
+words and $O(\log(2n))$ independent random bits in the worst case,
+even when the number of rows is much larger than the number of
+columns. The analysis controls the cost of reusing one column
+sample across adaptively chosen row intervals. We also prove a
+matching order of random-bit complexity for the reporting procedure
+with input-independent nested samples and full layer scans.
+For all three tasks, a deterministic checker reads a proposed
+row-ordered answer once, in worst-case time linear in the dimensions
+and proposed output size, using $O(n)$ words.
+If each column is defined on an arbitrary interval of rows, a
+backward search through sampled row minima gives expected time
+$O(m+n\alpha(N)\log\log(4N)+D)$, where $N=\min(m,n)$,
+$\alpha$ is the inverse Ackermann function and $D$ counts
+the requested entries.}
+\title{\papertitle}
+\newcommand{\paperstatus}{Working manuscript}
+\newcommand{\authorblock}{\author{Author information pending}}
+\newcommand{\correspondence}{pending}
+\newcommand{\biographies}{}
+\newcommand{\declarations}{%
+\section*{Acknowledgements and funding}
+Author contributions, acknowledgements and funding information are
+pending confirmation by the contributing researchers.
+\section*{Competing interests}
+Declarations from the contributing researchers are pending.}
+\IfFileExists{researchers.tex}{\input{researchers.tex}}{}
+\iffcsformat
+  \shorttitle{\runningtitle}
+  \corremail{\correspondence}
+  \fcssetup{received={---},accepted={---},copyright={\paperstatus}}
+\fi
+\authorblock
+\hypersetup{pdftitle={\papertitle},pdfauthor={},pdfsubject={Algorithms and data structures}}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\runningtitle}
+\fancyhead[R]{\small\sffamily\paperstatus}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}}
+\setlength{\emergencystretch}{1.8em}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\indicator}[1]{\mathbf{1}_{\{#1\}}}
+\newcommand{\norm}[1]{\lVert #1\rVert_s}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\doiurl}[1]{\href{https://doi.org/#1}{\nolinkurl{#1}}}
+\newcommand{\refdoi}[1]{\href{https://doi.org/#1}{\textsf{DOI}}}
+\definecolor{winink}{HTML}{123B58}
+\definecolor{wingreen}{HTML}{057464}
+\definecolor{winpale}{HTML}{E8F4F1}
+\iffcsformat
+  \begin{abstract}\abstracttext\end{abstract}
+  \keywords{\keyterms}
+\fi
+\begin{document}
+\iffcsformat\else
+  \maketitle
+  \begin{abstract}\abstracttext\end{abstract}
+  \noindent\textbf{Keywords}\quad\keyterms
+\fi
+\input{intro}
+\input{report}
+\input{space}
+\input{selection}
+\input{global}
+\input{limits}
+\input{verifier}
+\input{intervals}
+\input{hierarchy}
+\input{restart}
+\input{scope}
+\declarations
+\input{references}
+\biographies
+\end{document}

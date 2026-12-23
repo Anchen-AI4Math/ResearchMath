@@ -1,0 +1,167 @@
+\section{Lower bounds and a sampling counterexample}\label{sec:limits}
+
+\subsection{Time for listing the answers}
+
+In the oracle model above, reporting requires $\Omega(m+n+K)$
+work in the worst case at every feasible output count $K$.
+Each row needs a predicate test, since its prefix length could
+otherwise change without affecting the transcript. Writing the
+answer costs $\Omega(K)$. For $K<n$, take identical increasing row
+orders with $K$ hits in the first row and none elsewhere. An
+untouched column outside these $K$ could be moved to the front in
+every row and added to the first row's hits without changing an
+observed answer. This is possible by changing only the keys of that
+column. Thus at least $(n-K)/2$ oracle calls are necessary. The
+argument uses that $K$ is unknown, and holds for each correct
+random tape.
+
+Both selection tasks have the same lower bound with the output
+count in place of $K$ when that count is positive. For row selection
+we charge for reading the quota vector, whose sum is not supplied
+separately. Every unread quota could change. If $0<Q<n$, apply
+the column argument to any positive request, moving an untouched
+column from outside its prefix to the front of all rows.
+
+For global selection start with row-major keys $(i,j)$. If $k<n$,
+each column beyond the first $k$ must be touched, since its
+second coordinate could be lowered below all the others throughout
+that column. If $k<m$, each row absent from the answer must also be
+touched, since its first coordinate could be lowered throughout the
+row. Both changes preserve Eq.~\eqref{tm}. Together with the $k$
+writes this gives the bound even when only one of the two
+inequalities holds. The restriction to positive output matters,
+since a request for the global first zero cells is free of queries.
+
+\subsection{Random bits for a fixed chain of column samples}
+
+It is natural to try a small family of predetermined column
+samples. The next bound concerns the explicit filter and layer
+scans in Section~\ref{sub:stages}. It does not cover arbitrary
+matrix-search algorithms or sample choices that use observed keys.
+
+\begin{proposition}\label{prop:bits-lower}
+For each $n$ draw a finite nested chain of column sets from a
+distribution independent of the entries and predicates on an
+$n\times n$ input. Start with all columns. Use the procedure of
+Section~\ref{sub:stages} along the chain and directly scan the
+remaining rectangle at its end. Charge at least a constant times the
+entering width at each split and the pending width at each layer.
+If expected work is $O(n+K)$ on every input, drawing the chain
+requires at least $\log_2 n-O(1)$ fair bits in expectation.
+\end{proposition}
+\begin{proof}
+Stop describing a chain at its first singleton or empty set
+if earlier. Write $v_0=n,v_1,\ldots,v_d$ for its widths and
+$\pi$ for its probability. A direct scan of all cells corresponds
+to $d=0$. If $v_d\ge n/2$, put the same sole hit first in every
+row, choosing a column of the final set. All rows reach the last
+scan, costing $\Omega(n^2)$ on this chain. Hence $\pi=O(1/n)$.
+Put $\tau=1$ in this case.
+
+Otherwise let $\tau$ be the first index with $v_\tau<n/2$.
+For this chain put all hits in one row, which hits every column.
+Give every row the same preference order, with the columns removed
+at the first split first, then those removed at the second split,
+and so on, with the terminal set last. Break ties within each part
+by index. Equation~\eqref{tm} holds. At split $i$, the
+$\delta_i=v_{i-1}-v_i$ pending columns all beat the sample on
+the sole positive row. No filter removes them and each layer
+removes one. The sum of charged layer widths is at least
+\[
+ \sum_{i=1}^{\tau}\frac{\delta_i(\delta_i+1)}2
+ \ \ge\ \frac{(\sum_{i=1}^{\tau}\delta_i)^2}{2\tau}
+ \ >\ \frac{n^2}{8\tau}.
+\]
+As $K=n$, we have $\pi\le C\tau/n$ in both cases, with a common
+constant $C$.
+
+We still need a bound on the average crossing depth. Use one
+\emph{fixed} input for all chains, with the first row hitting
+every column, all other rows empty and every row ordered by index.
+The first $\tau$ splits in the narrow-terminal case are all
+reached and each has width at least $n/2$. Consequently
+$\E\tau=O(1)$. The entropy of the chain is at least
+\[
+ \E\log_2(1/\pi)\ge\log_2 n-\log_2 C-\log_2\E\tau
+\]
+by concavity of the logarithm. A terminating fair-bit sampler
+uses a prefix-free set of stopping strings. Each string of length
+$b$ has probability $2^{-b}$, at most the probability of the chain
+it produces. Its expected length therefore bounds this entropy
+from above.
+\end{proof}
+
+All inputs used in this proof fit a single block of
+Section~\ref{sec:stream} and cause no overflow. The bound thus
+also applies to the basic streaming implementation with an
+input-independent sampling rule. It need not apply to the optional
+first phase in Section~\ref{sub:adaptive}. The four coefficient
+words achieve the correct
+order within this class. The example also explains why the running
+time in Theorem~\ref{main} is an expectation.
+
+\subsection{Why three-wise independence alone is insufficient}
+
+P\u{a}tra\c{s}cu and Thorup~\cite{pt} showed that a three-wise
+independent family can give logarithmic overhead in constructing
+a linear probing table. In matrix search there is a different
+source of overhead. One long gap in a row can be scanned repeatedly
+while other columns win the layers.
+
+\begin{proposition}\label{prop:three}
+For infinitely many $n$ there are inputs with $m+K=O(n)$ and
+three-wise independent fair membership bits for the first sample
+such that the layer scans of Section~\ref{sub:stages} charge
+$\Omega(n\log n)$ expected pending width at the root alone.
+\end{proposition}
+\begin{proof}
+Put $M=2^h$, $h\ge2$, $n=M^2$ and $m=M-1$. Number rows from
+1 and columns from 0. Block $g$ consists of the $M$ columns $j$
+with $\lfloor j/M\rfloor=g$. In row $i$, put block 0 first in
+index order, then sort the other columns by $(|g-i|,j)$.
+For two positive block numbers the larger wins only on a suffix
+of the rows. Thus Eq.~\eqref{tm} holds. Only block 0 consists
+of hits, so $K=mM$.
+
+View $j$ as a binary vector of length $2h$. Choose a uniform
+binary vector $a$ of this length and an independent fair bit $b$.
+Leave $j$ pending exactly when $a\cdot j+b=1$ over $\F_2$.
+Any three distinct points are affinely independent over $\F_2$,
+giving the required joint law.
+
+Suppose the least significant set bit of $a$ is at position
+$r<h$, counting from 0. Exactly $M/2$ columns in block 0
+are pending. In the first $M/2$ layers the scale satisfies
+$t\le M/2<m$, so the sampled hits have too many answers to
+act as guards. The pending hits beat every guard. Each layer
+therefore removes the same winning hit column in all rows,
+and all rows stay active.
+
+In each block $i>0$ consider its initial pending prefix. Every
+member beats every eligible guard in row $i$. Hence it survives
+all these filters, since losing both boundary tests would imply
+a loss to a guard there by the comparisons in
+Lemma~\ref{lem:boundary}. None wins a layer while a pending hit
+remains. Conditional on $a$, this prefix has length $2^r$ or
+zero with equal probabilities over $b$. Indeed the first $2^r$
+bits in the block agree and the next bit flips. The event for
+position $r$ has probability $2^{-r-1}$. Counting nothing
+when the low $h$ bits vanish, the expected charged width is at least
+\[
+ \frac{M}{2}(M-1)\sum_{r=0}^{h-1}2^{-r-1}2^{r-1}
+ =\frac{Kh}{8}.
+\]
+\end{proof}
+
+Even three-wise independent \emph{labels} can realize this split.
+Identify the binary vectors with $\F_{2^{2h}}$ in a fixed basis
+and use a random quadratic with three independent uniform
+coefficients. Its values on any three columns are independent
+by interpolation. A fixed output coordinate is affine in the
+input bits since squaring is linear over $\F_2$. The linear
+coefficient alone induces a uniform linear functional, since
+multiplication by any nonzero field element is onto, so distinct
+coefficients induce distinct functionals. The constant bit is
+independent. This gives exactly the law above. The example
+restricts what can be deduced from the independence hypothesis
+alone. It does not apply to the cubic in Theorem~\ref{main}.

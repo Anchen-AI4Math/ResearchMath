@@ -1,0 +1,74 @@
+\section{A tail bound without knowing the output size}\label{sec:restart}
+
+An unlucky tape can take much longer than the mean. Replacing
+the tape on each retry with fresh independent bits would be
+expensive. We apply standard expander-walk amplification
+\cite[Section 3.3]{hlw} to the event that a tape is slow.
+There are two details for listing problems. We cannot retract
+a partial answer, and we may not know the scale of the mean
+running time when choosing a timeout.
+
+\begin{corollary}\label{cor:tail}
+For any of Theorems~\ref{main}, \ref{thm:vertical}
+and~\ref{thm:hier}, write $F$ for the expression in the expected
+time bound and $b$ for the tape length in bits, padding unused bits.
+For any integer $1\le r=O(\log(2n))$, there is a variant with
+the same expected time, worst-case space and exactness guarantees.
+It uses at most $2\lceil b/2\rceil+21r$ bits. For a constant $C$
+independent of $r$ and the input, its running time exceeds
+$CrF$ with probability at most $2^{-r}$.
+\end{corollary}
+\begin{proof}
+Let $S=m+n$. Charge $S$ for initializing a simulation and count
+each write as a step even when the output is discarded. For the
+input in question let $T(x)\ge S$ be the total charge of a run on
+tape $x$. As $\E T=O(F)$, at most $1/64$ of the tapes have
+$T>64\E T$. Call these tapes slow.
+
+\term{Finding a collection of tapes}
+Put $d=\lceil b/2\rceil$ and $h=7r$. Draw a uniform pair in
+$(\mathbb{Z}/2^d\mathbb{Z})^2$. Make $h$ random steps, using
+three bits per step. From $(x,y)$ change either $x$ to
+$x\pm(2y+e)$ or $y$ to $y\pm(2x+e)$ modulo $2^d$, with the
+coordinate, sign and $e\in\{0,1\}$ chosen independently and
+uniformly. At each of the $h+1$ vertices, including the initial
+one, take the low $b$ bits of $x+2^dy$. Every tape has the same
+number of lifts.
+
+This is Construction 8.1 of Ref.~\cite{hlw}. Its normalized
+nontrivial eigenvalue bound is $5\sqrt{2}/8<8/9$ by Theorem 8.2
+there. By the walk bound of Theorem 3.6 there, the probability
+that every tape is slow is at most
+\[
+ (1/64+8/9)^{7r}=(521/576)^{7r}<2^{-r}.
+\]
+In particular, this argument uses the slow set of the actual
+fair-bit algorithm, including all modular reductions.
+
+\term{Preserving the expectation}
+Try budgets $g=S,2S,4S,\ldots$. At each budget, simulate the
+initial tape for up to $g$ steps. Then simulate each of the
+other $h$ tapes for up to $\lfloor g/h\rfloor$ steps, omitting
+these runs when this allowance is below $S$. Start each run from
+scratch with a counting sink. Stop at the first completed run.
+Replay just that tape once with the real output stream. The
+input is read-only, so the same execution can be repeated.
+Only the replay writes to the output.
+
+A phase costs at most $2g$ charged steps before replay. Through
+the successful budget $g_*$ the sum including replay is at most
+$5g_*$. If $T_0$ is the charge of the initial tape, then
+$g_*\le2T_0$, so termination is certain and expected time is
+$O(F)$. For any other tape of charge $T_i$, we also have
+$g_*\le2hT_i$. Unless every tape is slow this gives
+$O(rF)$ time. Neither $\E T$ nor the output size is needed in
+the schedule. Storing the tapes costs $O(r)$ words since each
+tape fits in a constant number of words. Only one simulation is
+live. All the underlying loops have polynomial worst-case lengths,
+so step counters fit the word model.
+\end{proof}
+
+For example $r=\lceil a\log_2(2n)\rceil$ for fixed $a>0$ gives
+an exceptional probability at most $(2n)^{-a}$ with a logarithmic
+bit budget. The exceptional event concerns time only. The
+additional simulation and replay can delay the first output.
