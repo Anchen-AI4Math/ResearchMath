@@ -1,11 +1,13 @@
 \section{Choosing a central key by comparisons}\label{sec:center}
 
-A threshold operation does not by itself give a selection
-algorithm on arbitrary keys. Binary search in a numerical
-value range need not be available. We show how to choose a
-key that reduces the number of remaining candidates by a
-constant fraction. A column used for this purpose can be
-retained as a reference even after it leaves a class.
+Arbitrary keys need not lie in a searchable numerical range.
+Mansour et al.~\cite{man} already compute approximate row
+medians. Section~6 of their early version compares order
+statistics in two halves of the columns and searches for
+minima in submatrices. Here we use pairwise changes of
+order to obtain a constant list of reference columns.
+Even after a column leaves a class it can still serve as
+its reference during an exact selection.
 
 \subsection{A constant number of reference columns}
 
