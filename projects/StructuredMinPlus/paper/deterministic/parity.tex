@@ -1,0 +1,115 @@
+\subsection{One bit when the cut is public}\label{sec:parity}
+
+The changes used for Theorem~\ref{thm:lower} move the value
+at the cut but keep all row counts. We now fix even the
+entire sorted list of keys and ask for one bit of information
+about their locations. For example, consider
+\[
+ \begin{pmatrix}1&0\\2&-4\end{pmatrix},\qquad
+ \begin{pmatrix}1&2\\0&-4\end{pmatrix}.
+\]
+Both matrices are strictly Monge. At $k=3$ the key is $1$
+at the same position in both. The row counts are $(2,1)$
+and $(1,2)$. A swap reverses the parity of the first count.
+
+\begin{theorem}\label{thm:bit}
+Take $m,n,k,z$ as in Theorem~\ref{thm:lower} and assume
+Eq.~\eqref{eq:large}. There is a finite family of strictly
+Monge integer matrices with $m^2 e_{\max}\le z$ on which
+computing
+\begin{equation}\label{eq:bit}
+ \biggl(\sum_{i=1}^{\floor{m/2}}d_i\biggr)\bmod 2
+\end{equation}
+requires $\Omega((nz)^{1/3})$ expected probes. This holds
+on the uniform distribution on the family with average
+error at most any fixed $\delta<1/2$, even given the sorted
+list of all keys, the cell of rank $k$ and the multiset of
+row counts. The keys have $O(\log(2mn))$ bits.
+\end{theorem}
+
+\begin{proof}
+In Eq.~\eqref{eq:params} round the group count up to
+an even integer. Take
+$g=2\ceil{m^2n/(2z)}$ and use this $g$ in $a,b$.
+The bounds on $g$ and all the estimates through
+Eq.~\eqref{eq:number} still hold, since $m^2n/z\ge2$.
+Pair group $j$ with group $j+g/2$ for $0\le j<g/2$.
+Within each pair match points of identical local coordinates.
+Use the same reflection rule as before. A matched pair of
+grid rows has equal numbers of strictly negative residuals
+and equal numbers $\ell$ of incidences. Indeed all lines
+outside a point's own group give the same strict sign.
+
+We specify which incidences to include before padding. One
+pair of rows having incidences is reserved. Include all its
+incidences and designate one of them as the cut cell.
+For each other matched pair with $\ell>0$ let $f$ be the
+largest odd integer at most $\ell$. Match $f$ incidences
+in the first row bijectively to $f$ in the second, for
+example in column order in the final matrix. Exclude the
+unused incidences. From each matched pair of cells include
+exactly one. The choices in these two rows form a binary
+string of length $f$, with one indicating inclusion in the
+first row. Allow all strings with numbers of ones and zeros
+differing by one. Their two row counts differ by one, with
+a fixed unordered pair of counts.
+
+Include all strictly negative residuals. The total number
+included in the grid is fixed. Without reflection, every
+row has at most $ab^2$ included cells. After reflection,
+every row has at most $ab^2$ excluded cells. Thus the same
+padding argument applies, with the actual included total
+in place of the number of nonpositive residuals. Place
+$\floor{m/2}-r/2$ padding points far to the left and the
+rest far to the right of all grid points, where $r$ is the
+number of grid rows. The construction with even line heights
+works on both sides, by taking distinct integer abscissae of
+sufficiently large absolute value. After the projective
+change and sorting, every matched pair straddles the middle
+of the rows.
+
+Use the same scaled and rounded integers. Keep the residues
+of all nonincidences. Give included incidences integer part
+zero except for the cut cell, which has integer part one.
+Give excluded incidences integer part two. Assign distinct
+fractions in $(0,1)$ with denominator $mn+1$ to the incidence
+keys. Assign the two keys of each matched cell pair once and
+for all. A bit determines only their order. Nonincidences
+have integer parts outside $[0,2]$. The additions to the
+rounded integers are all in $[0,3)$, so every strict Monge
+slack remains greater than eight. Clear denominators as
+before. The promised side information is the same throughout
+this family. Even the pairs of possible cells for each key
+may be disclosed.
+
+Join two matrices if they differ by flipping a single
+majority bit of one string. This is reversible, since the
+flipped bit now belongs to the new majority. The graph is
+regular of degree
+\[
+ D=\sum (f+1)/2 \ \ge\ (I/2-b)/2\ \ge\ I/8 ,
+\]
+where the sum runs over the strings. Indeed $(f+1)/2$
+is at least $\ell/2$ and the reserved pair loses at most
+$b$ incidences on either side. We have $I\ge4b$, since
+$g\ge2$ and at least one of $a,b$ is at least three by
+Eqs.~\eqref{eq:large} and~\eqref{eq:params}.
+Each edge swaps the counts of two rows, changing
+Eq.~\eqref{eq:bit}. At each vertex the $D$ incident edges
+use pairwise disjoint pairs of cells.
+
+Draw a uniform vertex and then a uniform neighbor. Both
+marginals are uniform. Give both runs the same random tape.
+With probability at least $1-2\delta$ both are correct, so
+the first run must probe one of the two changed cells.
+Conditional on the first vertex and tape, a run of length
+$T$ can touch at most $T$ of the $D$ possible pairs.
+Consequently $\mathbb E[T]\ge(1-2\delta)D$. Apply
+Eq.~\eqref{eq:number}.
+\end{proof}
+
+Theorem~\ref{thm:upper} gives the corresponding upper bound
+up to logarithms in this regime. The restriction to
+Eq.~\eqref{eq:large} matters. For example, at $Z=0$, once
+the cut key is supplied, one entry per row determines all
+counts.

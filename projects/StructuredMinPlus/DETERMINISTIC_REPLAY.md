@@ -147,6 +147,30 @@ Use defaults for the analyzed algorithm.
   integer Monge instances, examine perturbations and produce Table 4.
   The large cases are checked row by row. Neither finite enumeration
   nor timing evidence certifies an asymptotic statement.
+* profile_parity.py builds a family with a common cut and histogram.
+  The only unknowns are the orientations of pairs of fixed keys.
+  check_profile_parity.py compares entire small families, recomputes
+  adjacency without the majority rule and checks optimal exact decision
+  depths by subset dynamic programming. It also streams the larger
+  instances and checks the public key pairs, the two halves and the
+  strict Monge slack. This is a separate construction from Table 4.
+
+For a small example using no guessed asymptotic parameters, try
+
+~~~python
+from profile_parity import family
+from rank_bands import deterministic
+
+f = family(19,17,161,2,1,2)
+w = f.canonical
+_,other = next(f.neighbors(w))
+def read_cut(w):
+    A = f.matrix(w)
+    x,d = deterministic(f.m,f.n,f.k,lambda i,j:A[i][j])
+    return x, sorted(d), sorted(v for row in A for v in row), sum(d[:f.m//2])%2
+u,v = read_cut(w),read_cut(other)
+assert u[:3]==v[:3] and u[3]!=v[3]
+~~~
 
 The algorithms can use sorting and direct indexing for all maps.
 The Python prototype uses some ordinary dictionaries for convenience
@@ -156,16 +180,16 @@ assume worst-case constant time for hashing.
 ## Optional Lean replay
 
 Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9. The
-eight files use only Init. The toolchain pin is included. Install the
+nine files use only Init. The toolchain pin is included. Install the
 pinned tools ahead of a disconnected replay. Run in this directory.
 
 ~~~sh
-python -B -S audit_lean.py --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation BandOnline
-python -B -S audit_lean.py --nanoda --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation BandOnline
+python -B -S audit_lean.py --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation BandOnline ProfileParity
+python -B -S audit_lean.py --nanoda --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation BandOnline ProfileParity
 ~~~
 
 The shared driver knows about other project modules. Use --only as
-above for this archive. The first command compiles the 184 theorems
+above for this archive. The first command compiles the 206 theorems
 and checks all their printed axiom reports. The second exports their
 closures and additionally runs leanchecker and nanoda_bin when
 installed. Use --replay in place of --nanoda for just the former.
@@ -178,8 +202,13 @@ BandHistory, BandPotential and BandCrossings cover statements about
 history order and pivots, clipped payments and a sequence of adjacent
 transpositions, respectively. BandOnline covers short gaps, failure
 persistence, the two cuts, the signed pivot search and depth arithmetic.
-The Profile files cover supporting
-lemmas on search, verification, padding and lower bounds. This
+The Profile files cover supporting lemmas on search, verification,
+padding and lower bounds. In particular, ProfileParity.treeBound
+charges probes in a well-founded adaptive decision tree, given a
+regular neighbor graph with disjoint differences and opposite true
+answers. Its sample is a finite list, which can include finite random
+tapes. Constructing that graph from the integer grids is a mathematical
+argument in the paper. This
 does not certify the Python, geometric bounds, full algorithms or
 their complexity. The paper gives the mathematical arguments
 to be assessed. The computational checks and this text were

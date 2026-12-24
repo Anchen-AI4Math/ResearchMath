@@ -52,6 +52,7 @@ and applicable research integrity rules before any editorial use.
 | early.tex | What ensures every hidden entry is counted correctly? |
 | chains.tex, variants.tex | How do ordering constraints survive intermediate requests? What is assumed of the dummy columns? |
 | lower.tex, rowlower.tex | Which changes keep the rank and depth ceiling, and which change the answer? |
+| parity.tex | Can two inputs agree on every supplied datum and still require opposite answers? |
 | checks.tex | Which operations were implemented and what does each table measure? |
 | scope.tex, references.tex | Which dependencies and results need independent review? |
 

@@ -255,3 +255,27 @@ threshold count by one. For a $2048\times2048$ example
 with $w=2^{32}$, the construction for row queries gives
 $1024$ incidence cells. The baseline has $W=937{,}714{,}752$
 for both query types.
+
+\subsection{Keeping all keys fixed}
+
+For Theorem~\ref{thm:bit} we enumerated $28$ small families
+with $424$ matrices in all. We sorted each matrix, checked
+the strict Monge inequalities and compared its full sorted
+list of keys, cut cell and multiset of counts to those of
+the family. Comparing selected sets directly recovered the
+same $1864$ directed edges as the majority-bit rule. Each
+edge exchanged two existing keys and reversed the required
+parity. We also computed the minimum worst-case number of
+probes for a deterministic exact decision tree on each
+small family. At a nonconstant node we minimized, over all
+cells that split the remaining family, one plus the larger
+of the two child costs. In all $28$ cases the depth equaled
+the number of matched cell pairs carrying bits.
+
+We checked $22{,}230$ neighbor choices on $148$ further grids.
+At $m=n=2048$, $k=2{,}800{,}000$ and $z=512m^2$ we streamed
+two neighbors. The construction had $1024$ incidences,
+$403$ variable pairs and degree $295$. The cut value in
+both was $5{,}791{,}746$ at row $781$, column $2033$.
+The first half supplied $1{,}695{,}123$ selected keys in
+the first instance and one fewer in the second.

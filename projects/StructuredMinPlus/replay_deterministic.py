@@ -14,7 +14,8 @@ from time import perf_counter
 HERE = Path(__file__).resolve().parent
 DRIVERS = ("rank_short", "rank_bands", "rank_adaptive", "depth_ceiling",
            "shallow", "deterministic", "band_tables", "global_entries",
-           "aligned", "rank_chains", "variation", "profile_edges", "profile_lower")
+           "aligned", "rank_chains", "variation", "profile_edges", "profile_lower",
+           "profile_parity")
 
 
 def table_lines(name,out):

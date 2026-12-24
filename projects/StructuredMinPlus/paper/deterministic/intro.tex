@@ -155,6 +155,12 @@ can help. In Section~\ref{sec:chains}, we show that a square
 matrix admits time $\tO(n^{6/5})$ if
 $\sum_{i<m}|d_{i+1}-d_i|=O(n)$, even when the counts are all
 distinct and $Z$ has order $n^3$.
+Conversely, even knowing all keys in sorted order and the
+multiset of counts can leave a hard problem. In the regime
+$(nz)^{1/3}\ge4(m+n)$, asking whether the first half of
+the rows contributes an odd number of selected keys already
+requires the nonlinear term of the lower bound on average
+over an explicit finite family (Theorem~\ref{thm:bit}).
 
 \subsection{Context and approach}
 
@@ -212,7 +218,9 @@ Eq.~\eqref{eq:uniform}. Our lower bound adapts the incidence
 argument of Ref.~\cite[Section~4]{chan} to every prescribed
 rank and depth ceiling simultaneously. In the incidence
 construction, the value changes even though the selected
-positions remain the same.
+positions remain the same. By pairing the grids we obtain
+a different family in which only the locations of known
+keys vary.
 
 A related public working draft~\cite{earlier} considers
 listing all qualifying positions. None of the results here

@@ -47,7 +47,8 @@ $Z=\max_h h p_h^2$. We find the value and all row counts in
 $\tO(m+n+(nZ)^{1/3})$ time without knowing $Z$. This bound
 is tight up to logarithmic factors in the worst case under
 a ceiling on $Z$, even for strict integer Monge matrices.
-The order of the counts permits further improvements.}
+When the nonlinear term dominates, a single parity bit of
+the counts can be as hard even given the sorted keys.}
 \title{\papertitle}
 \newcommand{\paperstatus}{Research draft for independent review}
 \newcommand{\authorblock}{\author{Author information pending}}
@@ -106,6 +107,7 @@ No author declarations have been made.}
 \input{early}
 \IfFileExists{lower.tex}{\input{lower}}{\input{../profile/lower}}
 \input{rowlower}
+\input{parity}
 \input{checks}
 \input{scope}
 \declarations
