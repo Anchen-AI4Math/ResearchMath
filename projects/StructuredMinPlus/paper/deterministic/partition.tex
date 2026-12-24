@@ -1,0 +1,137 @@
+\section{Maintaining a band of ranks}\label{sec:band}
+
+We now return to a batch with one rank per requested row.
+Let $p$ be the number of requests, $n$ the number of columns,
+and $h$ an upper bound on the requested ranks. Assume
+$1\le b\le h\le n$. Divide the ranks into bands of $b$
+consecutive positions, possibly shortening the last band.
+Process each band separately, visiting only its requested
+rows, in increasing order. We describe the procedure for
+one such band and then analyze all bands together.
+
+\subsection{Five buckets suffice}
+
+Write the band as $[a+1,d]$, with $a$ a multiple of $b$ and
+$d=\min(a+b,n)$. Its \emph{window} consists of this band
+and its immediate neighbors, when present. Set
+\[
+ L=\max(0,a-b),\qquad R=\max(0,n-d-b).
+\]
+Create buckets of columns, in order, with sizes
+\begin{equation}\label{eq:buckets}
+ L,\quad a-L,\quad d-a,\quad n-R-d,\quad R,
+\end{equation}
+omitting empty buckets. The first and last terms describe
+the exterior of the window. The three middle terms describe
+the window itself. Every bucket other than the first and
+last nonempty ones has size $b$. At the first requested
+row, sort the columns and assign them in this order.
+
+Call the buckets \emph{separated} at a row if
+$\max B_i<\min B_j$ whenever $j-i\ge2$, where extrema
+denote keys at that row. This allows arbitrary interleaving
+of neighboring buckets. Under separation, every column in
+the left exterior precedes all columns from the central
+bucket onward. Its true rank is therefore at most $a$.
+Every column in the right exterior similarly has rank at
+least $d+1$. Hence the answer lies in the window, with
+local rank equal to the requested rank minus $L$.
+
+Visit the next requested row with the previous bucket
+membership. Test all pairs at distance at least two for
+separation, using the extreme-key trees of
+Section~\ref{sec:short}. While there is a violation choose
+one of \emph{maximum distance} $j-i$. Let $x=\max B_i$,
+$z=\min B_j$, so $x>z$, and let $M=B_{i+1}$. Do the
+following, always exchanging the columns bearing the keys.
+\begin{enumerate}
+\item If $\max M>z$, exchange $\max M$ with $z$.
+\item If $x>\min M$ in the resulting configuration, exchange
+$x$ with this minimum.
+\end{enumerate}
+These two tests constitute one \emph{repair}. Test for
+separation again after each repair. Each repair, including
+the next test for separation, costs polylogarithmic time.
+Figure~\ref{fig:repair} gives a transition requiring both
+exchanges.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.08cm,y=.63cm,font=\small]
+\fill[winpale] (1.5,-.45) rectangle (4.5,2.46);
+\foreach \x in {1,2,3,4,5}{
+ \node at (\x,2.95) {$B_{\x}$};
+}
+\node[anchor=east] at (.5,2) {Arrival};
+\node[anchor=east] at (.5,1) {Step 1};
+\node[anchor=east] at (.5,0) {Step 2};
+\foreach \x/\v in {1/{1,6},2/{2,7},3/{3,5},4/{4,8},5/{9,10}}{
+ \node at (\x,2) {$\v$};}
+\foreach \x/\v in {1/{1,6},2/{2,4},3/{3,5},4/{7,8},5/{9,10}}{
+ \node at (\x,1) {$\v$};}
+\foreach \x/\v in {1/{1,2},2/{4,6},3/{3,5},4/{7,8},5/{9,10}}{
+ \node at (\x,0) {$\v$};}
+\draw[wingreen,<->,thick] (2,1.5)--(4,1.5);
+\draw[wingreen,<->,thick] (1,.5)--(2,.5);
+\end{tikzpicture}
+\caption{One repair at a new row, showing true ranks inside
+each bucket. The requested band is $[5,6]$, the shaded
+window has six columns, and the violating pair of maximum
+distance is $(1,4)$. The exchanges swap ranks seven and four,
+then six and two. The window finally contains ranks three
+through eight, although its buckets are still interleaved.}
+\label{fig:repair}
+\end{figure}
+
+\subsection{Paying for a repair}
+
+Let $\rho(y)$ be the true rank of key $y$ at this row and
+$\beta(y)$ the index of its current bucket, numbered
+consecutively after dropping empty buckets. Define
+\begin{align}
+ g(r)&=\min\{n-R+b+1,\max\{L-b,r\}\},\label{eq:clamp}\\
+ S&=\sum_y\beta(y)g(\rho(y)).\nonumber
+\end{align}
+The maximum $S^*$ over all assignments with these bucket
+sizes depends only on the sizes and $g$. Sorting by true
+rank attains it, since swapping any inverted assignment
+cannot decrease the sum. Thus $\Phi=S^*-S$ is nonnegative
+and starts at zero. Nothing in the algorithm computes it.
+
+\begin{lemma}\label{lem:repair}
+Every repair decreases $\Phi$ by at least $b$.
+\end{lemma}
+
+\begin{proof}
+All buckets before $i$ lie below $z$, and all buckets
+after $j$ lie above $x$. Otherwise the distance would not
+be maximum. Thus $\rho(x)\ge L$ and $\rho(z)\le n-R+1$.
+For example, if $i$ is the first bucket and $L>0$, $x$
+is the largest of its $L$ keys. Otherwise the entire left
+exterior, if present, lies below $z<x$. The other bound
+is symmetric.
+
+Put $X=g(\rho(x))$ and $Z'=g(\rho(z))$. The two rank
+bounds and $\rho(x)>\rho(z)$ imply $X>Z'$. In particular
+the ranks cannot both lie in the same flat part of the
+clamp. An exchange increases $S$ by the difference of
+the two clipped ranks times the distance of the buckets.
+
+Let $u,v$ be the least and greatest true ranks initially
+in $M$. Its minimum can only decrease in the first step.
+If $u<L-b$, the second exchange therefore pays at least
+$L-(L-b)=b$. If $v>n-R+b+1$, the first exchange pays at
+least $(n-R+b+1)-(n-R+1)=b$. In the remaining case all
+ranks of $M$ are unclipped. The two steps together pay
+at least
+\[
+ \max(0,v-Z')+\max(0,X-u)
+ \ \ge\ v-u+1\ \ge\ b ,
+\]
+as $X,Z'$ are integers and $M$ has size $b$. This includes
+$b=1$.
+\end{proof}
+
+For example, in Fig.~\ref{fig:repair} the two decreases
+are $2(7-4)$ and $6-2$. Nonnegativity proves termination
+even if a single row transition changes many comparisons.

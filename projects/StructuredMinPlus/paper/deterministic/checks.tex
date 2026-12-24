@@ -1,0 +1,185 @@
+\section{Computational checks}\label{sec:checks}
+
+We implemented the prescribed-rank and global algorithms
+with an entry callback. Sorting complete rows supplies the
+reference answers. These tests probe implementation errors
+and the behavior of the schedules. The time bounds above
+do not rely on the experiments.
+
+\subsection{Invariants and rejected answers}
+
+For the short procedure we explicitly stored hit words in
+an external checker. On all admissible tuples of row orders
+of sizes $1\times4$, $2\times3$, $3\times3$, $2\times4$ and
+$4\times3$, we tried every vector of inclusive counts and
+every vector of positive ranks. This gave $293$ tuples,
+$23{,}111$ count vectors and $8902$ rank vectors. We used
+a direct finish limit of one instead of $64$, falling back
+to a direct finish also if a pivot was the last surviving
+key. The check compared classes after each split and tested
+the two weak sides of $39{,}379$ pivots. On $200$ additional
+seeded instances we tested $4612$ selections and $2306$
+threshold counts. The largest number of intervals in a
+reference list in these tests was eight.
+
+For the bucket procedure, start with the identity order and
+use every second-row permutation for $n\le6$. Also use every
+admissible sequence of row orders of sizes $3\times3$,
+$3\times4$ and $4\times3$. At every width $1\le b\le n$
+request all ranks in every row. For these and the larger
+tests, an external routine computed the potential before
+and after each repair, expanded changes of order into
+transpositions, and checked the exterior offset for each
+query. The small cases gave $89{,}790$ queries and $13{,}138$
+repairs. The counts including larger tests were $100{,}370$
+and $47{,}363$, respectively. Both ends of the clamp were
+exercised.
+
+For global selection we enumerated all admissible matrices
+with entries $0,\ldots,mn-1$, each used once, for dimensions
+$1\times3$, $2\times2$, $2\times3$, $2\times4$, $3\times2$
+and $3\times3$. We interleaved sorted rows in every way and
+assigned each its column order. All $633{,}170$ answers on
+$71{,}774$ matrices agreed with sorting, including the whole
+vector of counts. A fresh verifier accepted each answer. It
+rejected the value increased by one half in every case and
+also rejected $537{,}514$ transfers of one selected entry
+between rows that kept the total and all counts in range.
+In another $160$ seeded tests the keys supported only a
+strict comparison. Starting half the searches at a test
+budget of zero gave $632$ attempts in total. We also tested
+$7336$ ranks in implicitly padded matrices.
+
+\subsection{What is saved by using a common rank?}
+
+Take $m=n$ and request every lower median, of rank
+$\ceil{n/2}$. In zero-based coordinates the quadratic
+example uses $4(j-i)^2+(j-i)$. The reversal example
+uses $j$ for $i<n/2$ and $n-1-j$ thereafter. Compare the
+common-rank schedule with the arbitrary-rank schedule
+on exactly the same requests. The latter takes the
+power-of-two cap of the rank, limited by $n$. We measured
+calls and distinct coordinates separately with no cache.
+An external bit vector for the latter count, of $n^2$
+bits, plays no part in either search.
+
+\begin{table}[t]
+\caption{Lower medians on quadratic (Q) and reversal (R)
+inputs. For the common-rank schedule, $b$ is the width,
+$F$ counts exchanges, $A$ counts calls and $D$ counts
+distinct coordinates. $D'$ is the distinct count with
+the arbitrary-rank schedule.}\label{tab:schedule}
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & $n$ & $b$ & $F$ & $A$ & $D$ & $D'$\\
+\midrule
+Q & 128 & 6 & 250 & 45751 & 6522 & 9686\\
+R & 128 & 6 & 122 & 21538 & 3904 & 8094\\
+Q & 512 & 10 & 1010 & 277606 & 46728 & 98172\\
+R & 512 & 10 & 502 & 106646 & 24204 & 76697\\
+Q & 2048 & 16 & 4098 & 1509336 & 294218 & 790157\\
+R & 2048 & 16 & 2017 & 535054 & 144726 & 618432\\
+Q & 8192 & 28 & 16306 & 20045906 & 1842182 & 6111560\\
+R & 8192 & 28 & 8156 & 12125619 & 940734 & 4507831\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:schedule} shows a reduction in distinct
+coordinates in every case. For $n=8192$ the quadratic
+case visits $2.75\%$ of the matrix with the common rank,
+yet repeated accesses raise calls to $29.87\%$ of its size.
+The reversal concentrates all $4078$ repairs in one row,
+whereas the quadratic instance has at most three per row.
+At this size the short procedure makes $9769$ internal
+threshold queries for the quadratic case and $9009$ for
+the reversal. At $n\le2048$ the common-rank windows in
+this table are small enough for direct finishes throughout.
+
+\begin{table}[t]
+\caption{Varying ranks on quadratic inputs (V) and common
+medians on latitude inputs with step $w$ in degrees
+(L). Zero means no grouping. Columns $A,D$ are as in
+Table~\ref{tab:schedule}.}\label{tab:cases}
+\centering
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $n$ & Bands & Repairs & $A$ & $D$\\
+\midrule
+V & 128 & 11 & 309 & 321391 & 13996\\
+V & 512 & 15 & 2984 & 5189191 & 169698\\
+V & 2048 & 16 & 15118 & 42553587 & 1735482\\
+L30 & 1251 & 1 & 701 & 665435 & 86167\\
+L1 & 1251 & 1 & 963 & 872019 & 120650\\
+L0 & 1251 & 1 & 1255 & 888071 & 150418\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:cases} uses ranks $1+(131i\bmod n)$ in the
+quadratic examples. At $n=2048$ the algorithm reads fewer
+than half the coordinates but makes over ten times as many
+calls as sorting every row. For nonuniform spacing we took
+the $1251$ latitudes of the Natural Earth populated places
+sample~\cite{earth}, rounded to integer millionths of a
+degree, sorted with repetitions. Write them as $y_j$ and
+set $x_i=y_i$ or $x_i=w\floor{y_i/w}+w/2$ in common units,
+for a positive step $w$. Use keys $(|x_i-y_j|,j)$, which
+satisfy Eq.~\eqref{eq:tm}. The experiment uses a single
+coordinate and does not model geographic travel.
+
+For a separate timing check we omitted the coordinate
+counter, warmed up at $n=64$, and alternated which method
+ran first in four trials using CPython 3.14.7 on Windows
+x64 with an Intel Core i7-13650HX. At $n=8192$ the median
+elapsed times for the common-rank procedure and sorting
+each row were $19.27$ and $19.14$ seconds on the quadratic
+input and $12.42$ and $16.92$ seconds on the reversal.
+At $n=512$ sorting was faster on both. These small
+comparisons depend on the key formula, implementation and
+machine. They give no general speed advantage.
+
+\subsection{Lower-bound instances}
+
+We checked adjacent strict Monge inequalities, distinctness
+and direct ranks after row and column changes for all
+$12{,}805$ nonzero multisets of counts with $m,n\le7$.
+All $156{,}854$ alternatives changed the answer and preserved
+the multiset. For the grid we used $1\le g,a,b\le4$,
+$m=4ga^2b+3$ and $n=gab^2+3$, both signs and four
+padding choices. Across $512$ matrices we checked the
+affected adjacent inequalities and separation from the
+first unselected key for $72{,}000$ single-cell changes.
+For $3616$ of them we also rebuilt and sorted the entire
+changed matrix. All selected sets were preserved.
+
+\begin{table}[t]
+\caption{Integer constructions using Eq.~\eqref{eq:params}.
+Each ceiling is $z=m^2 v$. The last column gives the largest
+bit length of an absolute entry.}\label{tab:lower}
+\centering
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $n$ & $k$ & $v$ & $I$ & Bits\\
+\midrule
+1024 & 1024 & 524288 & 512 & 512 & 442\\
+1536 & 1536 & 1000000 & 540 & 768 & 482\\
+1536 & 2048 & 2100000 & 615 & 576 & 492\\
+2048 & 2048 & 2800000 & 512 & 1024 & 505\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For Table~\ref{tab:lower} we generated each matrix row by
+row, checking the residues, depth cap, total rank, incidence
+count and strict slack in every adjacent rectangle. The
+bit bound in Theorem~\ref{thm:lower} is asymptotic. These
+particular constructions require multiword integers on a
+machine with $64$-bit words.

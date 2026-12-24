@@ -1,0 +1,172 @@
+\section{Counting crossings and answering the rows}\label{sec:cost}
+
+\subsection{One sequence for all bands}
+
+For the analysis, expand the sorted row orders into a
+sequence of adjacent transpositions. Between two successive
+orders, insertion sort by the target order exchanges exactly
+the pairs on which the orders differ. By Eq.~\eqref{eq:tm}
+each exchanged pair consists of an earlier column followed
+by a later one, and no pair exchanges twice. This sequence
+can be fixed once for all bands. Even when a band skips
+rows, we use the full intervening sequence, keeping its
+bucket assignment fixed during the skip. Each band starts
+at its first requested row and stops at its last.
+
+A transposition at positions $r,r+1$ changes $\Phi$ for
+this fixed assignment by at most four. Indeed, the absolute
+change equals the distance between the two buckets times
+$g(r+1)-g(r)$. It vanishes unless
+\[
+ L-b\le r\le n-R+b.
+\]
+This interval lies in $[a-2b,a+3b]$. Since band starts
+are multiples of $b$, each transposition can contribute
+to at most six bands. The distinction between transpositions
+in the analysis and exchanges by the algorithm is important.
+The latter occur only at requested rows and can involve
+columns far apart in true order.
+
+\begin{lemma}\label{lem:shallow}
+At most $nt$ transpositions in the entire sequence are at
+positions $r\le t$.
+\end{lemma}
+\begin{proof}
+Charge the column moving from $r$ to $r+1$. Each time
+it is charged, a new column with larger index moves ahead
+of it permanently. Just after the $j$th charge at least
+$j$ such columns precede it, yet there are only $r\le t$
+preceding positions. Thus each column receives at most
+$t$ charges.
+\end{proof}
+
+Since $a<h$ and $b\le h$, all contributing positions
+satisfy $r\le4h$. Each band starts at zero potential.
+Lemmas~\ref{lem:repair} and~\ref{lem:shallow} show that
+the number of repairs, summed over all bands, is $O(nh/b)$.
+Every repair uses at most two exchanges.
+
+\subsection{A smaller set of columns for each group of queries}
+
+Break the processing of each band into \emph{epochs} of at
+most $b$ exchanges. Start a new epoch just before what
+would be the $(b+1)$st exchange. It may begin in the middle
+of a repair. Assign a query to the epoch current when its
+row is separated, after all repairs for it.
+
+For one epoch form a column set $C$ from the initial window
+and both participants of every exchange. Thus
+$|C|\le3b+2b=5b$. Any column outside $C$ remains in the
+same exterior bucket. At each assigned query it lies on
+the corresponding side of the answer. If $\ell$ is the
+number of columns outside $C$ in the left exterior, the
+desired rank $q_i$ is therefore exactly rank $q_i-\ell$
+in $C$. In particular the answer belongs to $C$.
+
+To compute $\ell$, start with $L$ and subtract the number
+of members of $C$ initially in the left exterior. Record
+the initial window, then each exchanged column with the
+side it comes from. The first occurrence of a column
+reveals its initial membership. Stable sorting by column
+index both resolves duplicates and gives the fixed column
+order for the restricted matrix. This takes $\tO(b)$
+time per epoch, including epochs with no assigned queries.
+
+Split the assigned queries in row order into chunks of at
+most $\floor{\sqrt b}$ queries. Apply Theorem~\ref{thm:short}
+from scratch to each chunk on $C$, in $\tO(b)$ time.
+Take the row indices of that chunk as its row domain.
+Any restriction to rows and columns in their original
+order satisfies Eq.~\eqref{eq:tm}. The sequence of repairs
+does not depend on the answers. We can therefore compute
+and release an epoch's answers at its end, before the next
+epoch starts.
+
+\subsection{Arbitrary prescribed ranks}
+
+There are at most $\ceil{h/b}$ bands. If $F$ denotes
+the total number of exchanges, there are at most
+$\ceil{h/b}+F/b$ epochs and at most
+$\ceil{h/b}+F/b+p/\floor{\sqrt b}$ chunks. Sorting and
+building the buckets costs $\tO(n)$ per band. Including
+initialization, separation tests, repairs and chunk costs,
+the overall bound is
+\begin{equation}\label{eq:bandtime}
+ \tO\bigl(n+nh/b+F+p\sqrt b\bigr)
+ =\tO\bigl(n+nh/b+p\sqrt b\bigr).
+\end{equation}
+The buckets and their extreme-key trees take $O(n)$ words.
+We store the requests and their answers, an epoch log and
+one short-query structure, using $O(n+p)$ words in total.
+
+\begin{proof}[Proof of Eq.~\eqref{eq:row}]
+For $p>0$ take $b=\ceil{(nh/p)^{2/3}}$ clipped to $[1,h]$.
+When the real optimum exceeds $h$, $p\sqrt h\le n$.
+When it is below one, $nh\le p$. Otherwise the two
+nonconstant terms in Eq.~\eqref{eq:bandtime} are each
+$O((p^2nh)^{1/3})$. This gives time
+$\tO(n+p+(p^2nh)^{1/3})$.
+
+Group the original rows according to their requested ranks,
+using the smallest power of two at least the rank as group
+index. Let $h$ be the index capped at $n$. In each
+nonempty group $ph\le 2Q$ and $p\le m$. Sum the bounds
+over the logarithmically many groups, reusing storage.
+\end{proof}
+
+\subsection{One common rank}
+
+When all requested ranks are $q$, set $h=q$. Only one
+band is used. Its initialization takes $\tO(n)$, so we
+can replace $nh/b$ in the first expression of
+Eq.~\eqref{eq:bandtime} by $n$. We also need a sharper
+bound on $F$.
+
+\begin{lemma}\label{lem:strip}
+For a common rank $q$ and $1\le b\le q$, the number of
+exchanges is $O(n(q/b)^{1/3})$.
+\end{lemma}
+\begin{proof}
+Only transpositions at $q-3b\le r\le q+3b$ contribute.
+We claim there are $O(nq^{1/3}b^{2/3})$ of these.
+For $q\le 8b$ this follows from Lemma~\ref{lem:shallow}
+with $t=q+3b$.
+
+Otherwise, start with the order of column indices and
+reach the first row order by adjacent transpositions of
+increasing pairs. Append our sequence and finally reach
+the reverse order by the same rule. Every pair crosses
+exactly once. Draw horizontal wires in order of increasing
+height, realizing one transposition at a time by crossing
+two adjacent wires in a separate vertical strip. Extend
+the wires horizontally at both ends. This is a simple
+arrangement of pseudolines. A crossing at position $r$
+has exactly $r-1$ wires below it.
+
+We use the multiple-level bound of Dey~\cite{dey} and
+Tamaki and Tokuyama~\cite{tamaki}, in the form stated
+in Ref.~\cite[Lemma~3.2]{chan}. For $n$ pseudolines
+the levels from $q-s$ through $q+s$ together contain
+$O(nq^{1/3}s^{2/3})$ vertices for $1\le s\le q$.
+Here $s=4b$ covers the relevant crossings under either
+choice of indexing the first level. If $q$ is in the
+upper half one can equivalently reflect the arrangement,
+using the shallow bound at the reflected end when that
+end is within $O(b)$ levels. This proves the claim.
+Now divide the possible increase of potential by $b$
+using Lemma~\ref{lem:repair}, and count at most two
+exchanges per repair.
+\end{proof}
+
+\begin{proof}[Proof of Eq.~\eqref{eq:uniform}]
+For $p$ requested rows the resulting cost is
+\[
+ \tO\bigl(n+p+n(q/b)^{1/3}+p\sqrt b\bigr).
+\]
+Take $b=\ceil{(nq^{1/3}/p)^{6/5}}$ clipped to $[1,q]$.
+When the unrounded value exceeds $q$, $p\sqrt q\le n$.
+When it is below one, $nq^{1/3}\le p$. In between, the
+last two terms are $O((p^2n^3q)^{1/5})$. Taking $p=m$
+completes Theorem~\ref{thm:rows}. Neither algorithm needs
+to construct the transpositions, the wires or any levels.
+\end{proof}

@@ -1,0 +1,28 @@
+% Do not include private information in the public repository.
+% For a local typesetting test, copy to researchers.tex and replace all
+% placeholders with verified information from the actual contributors.
+% Match bylines, order, affiliations and email to the submission system.
+% The example only shows syntax. Extend or remove rows as appropriate.
+\renewcommand{\paperstatus}{Research manuscript}
+\renewcommand{\correspondence}{CORRESPONDING-EMAIL}
+\iffcsformat
+  \renewcommand{\authorblock}{%
+    \author[1,+]{GIVEN-NAME~FAMILY-NAME}
+    \address[1]{VERIFIED DEPARTMENT, UNIVERSITY, CITY POSTCODE, COUNTRY}}
+\else
+  \renewcommand{\authorblock}{%
+    \author{GIVEN-NAME~FAMILY-NAME\\[2pt]
+      \small VERIFIED AFFILIATION\\
+      \small\texttt{\correspondence}}}
+\fi
+\renewcommand{\declarations}{%
+  \section*{Author contributions}
+  SPECIFY ACTUAL CONTRIBUTIONS OF EACH AUTHOR.
+  \section*{Acknowledgements and funding}
+  VERIFY FUNDING AND OBTAIN CONSENT BEFORE NAMING ANYONE.
+  \section*{Competing interests}
+  INCLUDE ALL VERIFIED FINANCIAL AND NONFINANCIAL DECLARATIONS.}
+% Check the separate AI disclosure in scope.tex against the actual work.
+% Restore any production-specific metadata only with editorial instructions.
+% If requested, follow the publisher's biography and photo template.
+\renewcommand{\biographies}{}

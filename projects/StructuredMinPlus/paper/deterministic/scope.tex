@@ -1,0 +1,46 @@
+\section{Discussion}
+
+The deterministic construction uses two ways of discarding
+order information. A column class remembers only the answers
+it shared with its members. At a larger scale a bucket may
+overlap with its two neighbors. The first rule keeps the
+number of boundary classes small, and the second bounds
+the total work needed to restore separation after a change
+in row order. The bound for arbitrary ranks needs only the
+elementary count in Lemma~\ref{lem:shallow}. The common-rank
+improvement uses a combinatorial bound for pseudolines,
+without requiring access to a geometric description.
+
+Several questions remain. Can one avoid the logarithmic
+costs of rebuilding extreme-key trees and finding reference
+columns? For global selection, the matching lower bound
+under a ceiling on $Z$ allows unrestricted order of the
+counts. It does not establish tightness of
+Eq.~\eqref{eq:chaincost} for small $\lambda$ or of
+Eq.~\eqref{eq:variation} for small variation. Finally,
+the comparison model allows the same key to be read many
+times. The experiments suggest investigating the tradeoff
+between workspace, distinct coordinates and total reads.
+
+\section*{Availability of code and data}
+The accompanying supplement contains Python implementations
+of the selection algorithms and the independent checks,
+the generators for the lower bounds and a sample derived
+from public-domain Natural Earth data~\cite{earth}. It
+also contains Lean proofs of selected statements about
+hit histories, clipped ranks, adjacent transpositions,
+the endpoint estimates, verification, padding and the
+lower bound. They do not constitute a formal proof of
+the entire algorithm, its running time, the pseudoline
+bound or the implementation.
+
+\section*{Use of artificial intelligence}
+OpenAI Codex generated the proposed algorithms and lower
+bounds, the mathematical arguments, the implementations and
+tests, the analysis of their outputs and the manuscript text.
+It also assisted with the literature search. This included
+the core research reasoning. No human researcher has yet
+independently established or verified the results of this
+draft. It is prepared for research assessment. Authorship,
+responsibility for the claims and eligibility for publication
+remain unresolved.

@@ -1,0 +1,124 @@
+\section{Selecting one key across all rows}\label{sec:adaptive}
+
+From now on, a request consists of a single global rank
+$1\le k\le mn$. The corresponding key $x$ determines the
+counts $d_i$ in Eq.~\eqref{eq:profile}. The algorithm will
+query only selected positions of the implicitly sorted rows,
+using Theorem~\ref{thm:rows} for each batch. How do we know
+which rows need deep queries?
+
+\subsection{The depth profile}
+
+If $e_{(j)}$ is the $j$th largest depth, then
+$Z=\max_{1\le j\le m}j^2 e_{(j)}$. Indeed at any occupied
+depth the last index of that depth is its profile count.
+In particular $Z$ is zero exactly when every row lies entirely
+on one side of the cut.
+
+For a square matrix with $e_i\le1$ the bound is near linear even
+at the median. If all depths equal $n/2$, it is $\tO(n^{4/3})$.
+The distinction persists at fixed $H$. For $n$ an even square,
+compare $e_i=\sqrt n$ in all rows with $e_i=n/2$ in $2\sqrt n$
+rows and zero elsewhere. Both give $H=n^{3/2}$. The two values
+of $Z$ are $n^{5/2}$ and $2n^2$, giving $\tO(n^{7/6})$ and
+$\tO(n)$ respectively. Pair contributions $d,n-d$ to achieve the
+median in both examples. Any such vector of counts can be
+realized with increasing rows by placing $d_i$ keys in row $i$
+below a common threshold and its other keys above the threshold.
+Figure~\ref{fig:profile} illustrates the difference.
+
+\subsection{The effect of row order}
+
+There is additional information in the \emph{order} of the
+counts. Let $\lambda$ be the smaller of the lengths of a
+longest strictly increasing and a longest strictly decreasing
+subsequence of $(d_1,\ldots,d_m)$. It is at most the number
+of distinct counts, and equals one if the counts are monotone
+in either direction.
+
+\begin{theorem}\label{thm:chains}
+In the setting of Theorem~\ref{thm:upper}, one algorithm
+achieves the smaller of the bound in Eq.~\eqref{eq:time}
+and the deterministic time
+\begin{equation}\label{eq:chaincost}
+ \tO\bigl(m+n\lambda+(n^3\lambda^3 Z)^{1/5}\bigr).
+\end{equation}
+It is given neither the profile nor a decomposition of the
+rows into subsequences.
+\end{theorem}
+
+For example, let $m=n$ and $d_i=i$. Here all counts differ,
+$Z=\Theta(n^3)$, and Eq.~\eqref{eq:chaincost} gives
+$\tO(n^{6/5})$. Permuting the counts preserves $Z$ and
+the target rank. For square $n$, put the counts in $\sqrt n$
+increasing blocks of size $\sqrt n$ with all counts of one
+block larger than those of the next. Both strict subsequence
+lengths are now $\sqrt n$. The smaller bound reverts to
+$\tO(n^{4/3})$ if only the two bounds above are used.
+
+There is another way to use row order. Define the total
+variation of a sequence $v$ by
+$\operatorname{var}(v)=\sum_{i=1}^{|v|-1}|v_{i+1}-v_i|$ and
+put $V=\operatorname{var}(d)$. Reversing the blocks in the
+example costs only $O(n)$ variation. More precisely, successive
+steps within the blocks have length one, and the $\sqrt n-1$
+jumps between them have length $2\sqrt n-1$.
+
+\begin{theorem}\label{thm:variation}
+The same algorithm can also attain, without knowing $V$,
+the deterministic bound
+\begin{equation}\label{eq:variation}
+ \tO\bigl(m+n+V+((n+V)^3 Z_+)^{1/5}\bigr),
+\end{equation}
+where $Z_+=Z+m^2\min(V,n)$. It achieves the minimum of
+Eqs.~\eqref{eq:time}, \eqref{eq:chaincost} and~\eqref{eq:variation}.
+\end{theorem}
+
+For square matrices with $V=O(n)$ this gives
+$\tO(n^{6/5})$, including the reversed blocks. Conversely,
+alternating two counts a linear distance apart can have
+quadratic variation and $\lambda=2$. Both kinds of order
+are useful. Section~\ref{sec:lower} proves the matching lower
+bound when only a ceiling on $Z$ is given.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.091cm,y=.079cm,font=\small]
+\fill[winink!13] (0,0) rectangle (64,8);
+\fill[wingreen!17] (0,0) rectangle (16,32);
+\draw[winink!72,->] (0,0)--(69,0) node[right] {$j$};
+\draw[winink!72,->] (0,0)--(0,38) node[above] {$e_{(j)}$};
+\foreach \k in {16,32,48,64}
+  \draw[winink!75] (\k,0)--(\k,-1.0) node[below] {\k};
+\foreach \k in {8,32}
+  \draw[winink!75] (0,\k)--(-.8,\k) node[left] {\k};
+\draw[winink,thick] (0,8)--(64,8)--(64,0);
+\draw[wingreen,very thick,dashed] (0,32)--(16,32)--(16,0)--(64,0);
+\fill[winink] (64,8) circle (2pt);
+\fill[wingreen] (16,32) circle (2pt);
+\node[right,align=left] at (17,31) {$16^2\cdot 32=8{,}192$};
+\node[left,align=right] at (65,14) {$64^2\cdot 8=32{,}768$};
+\end{tikzpicture}
+\caption{Equal total depth, different selection bounds. Each staircase
+has area $512$ for $n=m=64$. The dots mark where $j^2e_{(j)}$
+attains its maximum on each staircase.}\label{fig:profile}
+\end{figure}
+
+\subsection{Selecting from implicit lists}
+
+Frederickson and Johnson~\cite{fj} studied selection with sorted
+lists. Kaplan et al.~\cite[Theorem~11]{kkzz} obtained an
+$O(m+\sum_i\log(d_i+1))$ algorithm in the row-sorted model
+for $k\ge2m$. They use growing blocks, guess a bound on the
+number of selected representatives and check candidate prefix
+sizes at their boundaries. Here a single access deep inside an
+implicitly ordered row may be costly. A bound on the total
+number of sorted-list accesses alone does not control their
+depths or how many can be processed together. We bound both by
+comparing endpoint counts with $k/n$ and aligning the
+remaining probes on grids in the original rank coordinates.
+
+Even for monotone counts, global selection must find the counts
+and the cut value simultaneously. The reduction ensures that
+its intermediate requests inherit enough of the final order
+for the common-rank bound to apply.

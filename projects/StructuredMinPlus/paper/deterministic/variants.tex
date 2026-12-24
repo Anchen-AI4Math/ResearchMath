@@ -1,0 +1,93 @@
+\section{Threshold counts and verification}\label{sec:variants}
+
+Two related tasks illustrate the role of the unknown cut.
+When each threshold is given in advance we can test both tails
+directly. When checking a candidate answer, the depth of the
+proposed cut is already known.
+
+\begin{proposition}\label{prop:count}
+Given thresholds $v_i$, let $d_i$ count the entries at most
+$v_i$ in row $i$. All counts can be found in deterministic time
+$\tO(m+n+(nZ)^{1/3})$, with $Z$ computed from these counts.
+One may take the smaller of this and Eq.~\eqref{eq:chaincost}
+with $\lambda$ also computed from these counts.
+\end{proposition}
+\begin{proof}
+Probe the two endpoints at depth $h=1,2,4,\ldots$, capping the
+last depth at $n$. If $v_i<A_i[h]$, the count lies in $[0,h)$.
+If $A_i[n-h+1]\le v_i$, the number strictly above $v_i$ lies
+in $[0,h)$. In either case finish by binary search from the
+corresponding end. If both tests hold either search suffices.
+Process the binary searches together at the scale that resolved
+their side. Only rows passing neither test proceed to the next
+scale. At $h=n$ every row resolves.
+
+At a scale following depth $h$, at most $p_h$ rows remain.
+Each query, including a binary-search query, has rank at most
+$2h$ from its specified end. Thus $rQ\le2hp_h^2\le2Z$ per
+direction in each round. Apply Eq.~\eqref{eq:row}, charging
+the initial distance-one queries separately.
+
+For the ordered bound, the initial probes at a scale use
+common ranks. In the simultaneous binary searches on one
+side of that scale, every midpoint at a fixed iteration is
+a nondecreasing function of the sought prefix length on that
+side. Indeed, the intervals of possible lengths at a fixed
+iteration are disjoint and ordered. The sought lengths are
+$d_i$ on the low side and $n-d_i$ on the high side. Hence
+the smaller strict subsequence length of any batch is at
+most $\lambda$. Apply Lemma~\ref{lem:pad} and the cost
+comparison of Section~\ref{sec:chains}. No guesses are
+needed here.
+\end{proof}
+
+Theorem~3.1 of Ref.~\cite{chan} already returns all these
+counts in expected time $\tO(m+n+(mn\sum_i d_i)^{1/3})$.
+The refinement here uses both ends and the distribution of
+depths. For example, given $m$ points
+$(X_i,Y_i)$ and $n$ nonvertical lines $s_j X+t_j$, the matrix
+\[
+ A_{ij}=s_jX_i+t_j-Y_i
+\]
+is Monge with the points ordered by increasing $X_i$ and the
+lines by decreasing slope. Constant thresholds of zero give
+the numbers of lines on or below each point. Ties can be
+included by the refinement of Section~\ref{sec:intro} with
+a threshold above the entire equality block. Equation~\eqref{eq:time}
+also applies to a global order statistic of the signed vertical
+differences after sorting the points and lines. This is an
+upper bound in the explicit geometric setting. Our matrix
+probe lower bound allows individual cells to change independently
+and does not transfer to a representation by explicit coordinates.
+
+\begin{proposition}\label{prop:verify}
+Given a candidate value $y$ and proposed counts $f_i$, one can
+check the whole answer in deterministic time
+$\tO(m+n+(nZ_f)^{1/3})$, where $Z_f$ is the profile parameter
+of the proposed counts. One may again take the minimum with
+Eq.~\eqref{eq:chaincost} for the proposal.
+Out-of-range counts and incorrect sums
+are rejected in $O(m)$ time.
+\end{proposition}
+\begin{proof}
+Require integer $0\le f_i\le n$ and $\sum_i f_i=k$.
+Query positions $f_i$ and $f_i+1$ whenever present. The former
+must be at most $y$, with equality somewhere, and the latter
+must exceed $y$. This condition is necessary and sufficient,
+including when $y$ is not initially known to be a matrix key.
+The check uses the boundary principle of
+Ref.~\cite[Section~4.4]{kkzz} with two-sided rank costs.
+
+Group each of the two query rounds as in
+Section~\ref{sec:batches}. An accessed distance greater than
+$h$ implies $\min(f_i,n-f_i)\ge h$. Hence $rQ\le2Z_f$ in
+every class $(h,2h]$, and the distance-one classes have
+near-linear cost.
+\end{proof}
+
+This verifier requires a correct row-selection procedure but
+does not trust the choice of budget, the frozen endpoints or
+any search transcript. Its time is measured against the
+proposal, which can have a different profile from the actual
+answer. The rejection checks during the search avoid requesting
+deep ranks suggested by an unsuccessful attempt.

@@ -1,0 +1,114 @@
+\section{Choosing a central key by comparisons}\label{sec:center}
+
+A threshold operation does not by itself give a selection
+algorithm on arbitrary keys. Binary search in a numerical
+value range need not be available. We show how to choose a
+key that reduces the number of remaining candidates by a
+constant fraction. A column used for this purpose can be
+retained as a reference even after it leaves a class.
+
+\subsection{A constant number of reference columns}
+
+\begin{lemma}\label{lem:center}
+For a fixed subset of $s$ columns one can prepare, in
+$\tO(s)$ deterministic time and $O(s)$ words, a list of at
+most $36$ row intervals covering all remaining rows, with one
+reference column for each interval. Throughout its interval
+the column has at least $s/4$ of the subset's keys on either
+weak side of its key.
+\end{lemma}
+
+\begin{proof}
+Fix a starting row $u$. Sort the $s$ columns at $u$ and at a
+candidate ending row $v\ge u$. For each column $j$ let
+$D_j(u,v)$ be the number of other columns whose order
+relative to $j$ differs between the two rows. Each pair can
+switch at most once. Thus $D_j(u,v)$ bounds the absolute
+change in the position of $j$ from $u$ to any intermediate
+row, and is nondecreasing in $v$.
+
+These numbers are easy to compute without constructing the
+sequence of switches. If a column has $a$ and $b$ predecessors
+at the two endpoints and $c$ common predecessors, its number
+is $a+b-2c$. Scan in the first order, recording the positions
+seen in the second order in a binary tree of partial sums.
+One prefix sum gives $c$. The scan takes $O(s\log(2s))$ time.
+
+Discard the first and last $\floor{s/3}$ positions from
+consideration as reference columns at $u$. Any remaining
+column with $D_j(u,v)\le s/12$ satisfies the required bounds,
+since it starts with more than $s/3$ keys on each weak
+side. The test succeeds for $v=u$. Find the last successful
+$v$ by binary search and save a witness. Start again at
+$v+1$ if that row exists.
+
+Every failed extension from $[u,v]$ to $[u,v+1]$ requires
+more than $s^2/72$ distinct pair switches, since at least
+$s/3$ columns each have more than $s/12$ incident switches,
+and each switch is counted at most twice. The transitions of
+these extended intervals are disjoint. The total is at most
+$\binom{s}{2}$, so fewer than $36$ extensions fail. Temporary
+arrays are reused.
+\end{proof}
+
+Apply the lemma to a class when needed, keeping the references
+for the larger child at a split. Rebuild after losing at
+least one eighth of the original members. Before a rebuild
+at most $s/8$ keys have been removed, so at least one eighth
+of the current class still lies on each weak side of the
+reference key. It is a real key of the original row even
+if its column has left the class. The first construction for
+a smaller child and subsequent rebuilds are charged to
+departures in splits, with at most a constant multiplier.
+A class has no arrivals. Together with the first construction
+on the initial class this costs $\tO(t)$ over the entire
+query sequence. For bounded class sizes one can instead take
+an exact median on demand.
+
+\subsection{Selection in the current row}
+
+\begin{proof}[Proof of Theorem~\ref{thm:short}]
+For a rank request, start with an unrestricted interval of
+keys. Maintain it in the form $(l,u]$, where finite endpoints
+are previous threshold tests in \emph{this} row. Every class
+is either entirely inside or entirely outside the interval.
+In each nonempty weight sequence, the surviving classes form
+a contiguous range. Locate its two ends by tree searches and
+compute its size using subtree sizes. Let $N$ be the total
+number of surviving columns.
+
+When $N\le64$, list these columns from the surviving classes
+and sort them. The rank within the interval is the requested
+rank minus the count at $l$, with zero for $l=-\infty$.
+Otherwise, in each nonempty surviving range take the class
+containing the middle position, counting columns. Its reference
+key has at least $1/16$ of this range on either weak side.
+Indeed the middle class together with the classes preceding
+it contains at least half the range. All preceding keys are
+at most the reference key, since the middle class has a key
+at most that reference. Retaining one eighth in the middle
+class suffices. The other side is symmetric.
+
+Use the median of these reference keys weighted by the sizes
+of their respective ranges. It can be found by sorting the
+references. At least $N/32$ surviving keys are on each weak
+side of this pivot. In particular it lies in the current
+interval. Run a threshold query on it over the whole row.
+If the count equals the requested rank, return its column.
+If smaller, replace $l$ by the pivot. If larger, replace
+$u$ by the pivot. The retained interval contains the answer
+and at least $N/32-1\ge N/64$ columns have been discarded.
+Keep the class splits and the new weights after every query,
+including after the selection ends.
+
+There are $O(\log(2t))$ threshold tests per selection.
+Including the searches for the range endpoints and the
+weighted median, each iteration costs $\tO(p)$ apart from
+work already charged to splits and reference construction.
+Listing the last bounded number of columns takes one tree
+search per nonempty range plus linear time in its retained
+size. Only nonempty weights are stored, at most $t$ in
+number. All live class trees are disjoint and each class
+stores a constant number of references. This gives the
+stated time and space.
+\end{proof}

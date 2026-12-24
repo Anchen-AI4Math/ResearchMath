@@ -1,0 +1,177 @@
+\section{Introduction}\label{sec:intro}
+
+Finding the minimum in every row of an implicit square matrix
+can take linear time, even if a single row may be in any order.
+The classical matrix-searching algorithm of Aggarwal et
+al.~\cite{smawk} needs just one rule. Once a later column is
+preferred to an earlier one, this preference persists down
+the rows. What changes if we ask for the median in each row?
+What if each row has its own prescribed rank? And how much
+of the matrix do we need to examine to find a single median
+among all its entries?
+
+We study all three questions in the same comparison model.
+An $m\times n$ matrix $A$ is \emph{totally monotone} for
+row minima if, whenever $i<i'$ and $j<j'$,
+\begin{equation}\label{eq:tm}
+ A_{ij'}<A_{ij}\quad\Longrightarrow\quad A_{i'j'}<A_{i'j}.
+\end{equation}
+Monge matrices are an important example~\cite{monge}.
+Their entries satisfy
+$A_{ij}+A_{i'j'}\le A_{ij'}+A_{i'j}$ for these indices.
+The algorithms below require only Eq.~\eqref{eq:tm}.
+For instance, the order of columns in the first row may
+be any permutation and may be identical in all subsequent
+rows. No interval assumption is made about the positions
+of the smallest entries of a row.
+
+Access to a key and comparison of two keys cost constant
+time. The dimensions are positive. Keys are distinct within
+each row, and globally distinct for a global selection.
+Ties may first be resolved by any fixed refinement satisfying
+Eq.~\eqref{eq:tm}. For example, favor the later column in
+a row if the implication holds with weak comparisons, using
+$(A_{ij},i,-j)$ as the global key. A working word can hold a
+key, an index or an integer with $O(\log(2mn))$ bits.
+The notation $\tO$ suppresses factors polynomial in
+$\log(2mn)$. Ranks start at one.
+
+\subsection{Results}
+
+\begin{theorem}\label{thm:rows}
+Given prescribed ranks $1\le q_i\le n$, the key and original
+column at rank $q_i$ in every row $i$ can be found
+deterministically in $O(m+n)$ working words and time
+\begin{equation}\label{eq:row}
+ \tO\bigl(m+n+(mnQ)^{1/3}\bigr),\quad Q=\sum_i q_i.
+\end{equation}
+When $q_i=q$ for every $i$, the time is
+\begin{equation}\label{eq:uniform}
+ \tO\bigl(m+n+(m^2n^3q)^{1/5}\bigr).
+\end{equation}
+Both guarantees are worst-case bounds.
+\end{theorem}
+
+These exponents match the randomized expected bounds
+of Chan~\cite[Theorems~3.3 and~3.5]{chan}. In particular, for
+square matrices the deterministic times for arbitrary ranks
+and for the same median rank are $\tO(n^{4/3})$ and
+$\tO(n^{6/5})$, respectively. Reversing both column order
+and key order preserves Eq.~\eqref{eq:tm}. Ranks near the
+upper end may therefore be requested from that end. An
+equal-rank batch can use either bound. Indeed for $m\sqrt q
+\le n$ both are near linear, and otherwise
+Eq.~\eqref{eq:uniform} is at least as good.
+
+Finding one value across all rows will use the same two
+procedures. Let $x$ have rank $k$ among all entries and let
+$d_i$ be the number of entries at most $x$ in row $i$.
+For $1\le h\le n$, define
+\begin{equation}\label{eq:profile}
+\begin{split}
+ e_i&=\min(d_i,n-d_i),\qquad p_h=\card{\{i:e_i\ge h\}},\\
+ Z&=\max_h h p_h^2,\qquad H=\sum_i e_i .
+\end{split}
+\end{equation}
+The two sides of the cut are the first $k$ positions and all
+remaining positions, so $x$ belongs to the first side.
+
+\begin{theorem}\label{thm:upper}
+Given $k$ and entry access, one can find $x$ and all $d_i$
+deterministically in $O(m+n)$ working words and time
+\begin{equation}\label{eq:time}
+ \tO\bigl(m+n+(nZ)^{1/3}\bigr).
+\end{equation}
+The profile is not supplied.
+\end{theorem}
+
+For $q_*=\min(k,mn-k)$,
+\begin{equation}\label{eq:ordering}
+ Z\le\biggl(\sum_i\sqrt{e_i}\biggr)^2\le mH\le mq_* .
+\end{equation}
+Sum the square roots over the $p_h$ rows at depth at least
+$h$, then use Cauchy--Schwarz and sum the two alternatives
+for each $e_i$ separately. Thus Eq.~\eqref{eq:time} retains
+the global guarantee of Ref.~\cite[Theorem~3.4]{chan},
+including the improvement by reversal, in deterministic
+time. For a square matrix it can give near-linear time even
+at the median, for example if all $e_i\le1$.
+
+\begin{theorem}\label{thm:lower}
+Fix $m,n,k$ and a nonnegative integer $z\le mq_*$ such that
+the class $Z\le z$ is nonempty. Even with this promise, some
+input requires
+\[
+ \Omega\bigl(m+n+(nz)^{1/3}\bigr)
+\]
+expected entry probes to find the value at rank $k$.
+This holds for deterministic algorithms and for randomized
+algorithms with error probability at most any fixed
+$\delta<1/2$ on every input in the class. The inputs can
+be strictly Monge with distinct integers of $O(\log(2mn))$
+bits.
+\end{theorem}
+
+Strict Monge means the Monge inequality is strict for every
+choice of two rows and two columns. The lower bound concerns
+a worst case under a ceiling on $Z$. Additional structure
+can help. In Section~\ref{sec:chains}, we show that a square
+matrix admits time $\tO(n^{6/5})$ if
+$\sum_{i<m}|d_{i+1}-d_i|=O(n)$, even when the counts are all
+distinct and $Z$ has order $n^3$.
+
+\subsection{Context and approach}
+
+Selection in totally monotone arrays has been studied by Kravets and Park~\cite{kp}, Alon and
+Azar~\cite{aa}, Mansour et al.~\cite{man}, and Agarwal and
+Sen~\cite{as}. A comparison bound alone need not give a time bound. For example, Alon and Azar obtain an efficient
+comparison bound for multiple selections using a sparse
+comparison graph. Their comparison graph does not give the running time in
+Eq.~\eqref{eq:row}.
+
+Chan~\cite{chan} views the columns as pseudolines at a sequence
+of prescribed abscissas. His ranking algorithm uses randomized
+incremental construction for the case of few rows, and
+cuttings to handle general dimensions. Section~2 of his paper
+identifies the incremental step as a particular obstacle to
+derandomization. His bound for a common rank uses two levels
+of an arrangement chosen at random near the requested level.
+We use the same restriction on how two columns can exchange
+order and, for Eq.~\eqref{eq:uniform}, the same combinatorial
+bound on nearby crossings. The steps that produce the
+answers are discrete.
+
+First, process thresholds in order of their rows. As in
+Ref.~\cite{chan}, columns with identical answers form a class.
+Within each group of classes of the same number of hits,
+the entire order of the classes is forced at future rows.
+A threshold therefore cuts at most one class internally
+per group. A separate construction of approximate medians
+lets us select arbitrary row ranks by such threshold tests,
+using only comparisons.
+
+Second, for a band of $b$ adjacent ranks, keep only five
+buckets of columns. They can overlap in key order with their
+immediate neighbors. A violation between more distant buckets
+admits a repair with at most two exchanges. We count these
+repairs by clipping the true positions to a narrow interval.
+This permits us to handle a jump over many ranks in a single
+row transition. The full sorted orders and their individual
+crossings are used only in the analysis.
+
+Third, for a global rank we do not know which positions to
+request. We estimate two counts of rows from $k/n$, run a
+single selection in the remaining intervals and verify the
+result at its boundary. Queries on aligned grids preserve
+enough of the order of the unknown counts to use
+Eq.~\eqref{eq:uniform}. Our lower bound adapts the incidence
+argument of Ref.~\cite[Section~4]{chan} to every prescribed
+rank and depth ceiling simultaneously. In the incidence
+construction, the value changes even though the selected
+positions remain the same.
+
+A related public working draft~\cite{earlier} considers
+listing all qualifying positions. None of the results here
+use its random sampling or output lists. The present tasks
+return one position per requested row, or one global value
+with its row counts.

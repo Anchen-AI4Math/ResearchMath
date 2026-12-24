@@ -1,0 +1,142 @@
+\section{A short sequence of row queries}\label{sec:short}
+
+We first allow many more columns than queries. A threshold
+query $(i,y)$ asks for the count of keys in row $i$ that are at
+most $y$. A rank query $(i,q)$ asks for the column of its $q$th
+smallest key. Query rows must occur in nondecreasing order.
+
+\begin{theorem}\label{thm:short}
+On $t$ columns, a sequence of $p$ threshold and rank queries
+takes deterministic $\tO(t+p^2)$ time and $O(t)$ working
+words. Queries may depend on previous answers. The full
+matrix is fixed, and its entries, including those of future
+rows, are accessible throughout.
+\end{theorem}
+
+Here and below logarithmic factors may include the logarithm
+of the number of operations. Theorem~\ref{thm:short} is a
+bound for the whole sequence. One operation may take time
+linear in the number of columns.
+
+\subsection{Ordering columns by earlier answers}
+
+Say that a column \emph{hits} a threshold if its key in the
+specified row is at most the threshold. Its \emph{word} is
+the sequence of hit bits for the thresholds processed so far,
+most recent bit first. The \emph{weight} of a word is the
+number of ones. Columns with identical words form one class.
+We do not store the words.
+
+\begin{lemma}\label{lem:class}
+Within a fixed weight, the classes in decreasing lexicographic
+order of their words are in increasing key order at the current
+row and every later row. Every key in one class precedes every
+key in the next.
+\end{lemma}
+
+\begin{proof}
+Let $x,y$ be columns of two such classes, with $x$ first in
+word order. At the most recent threshold distinguishing
+them, $x$ hit and $y$ missed. Hence $x$ had smaller key.
+Equal weight implies a threshold at which $y$ hit and $x$
+missed. This was earlier, in a strictly earlier row since
+the opposite comparisons cannot hold in a single row.
+If $y$ were the later column, its earlier win would have
+persisted. Thus $x$ is the later column and its win now
+persists.
+\end{proof}
+
+For each nonempty weight store the classes in the order of
+the lemma. A new threshold cuts a prefix of each sequence,
+possibly splitting one class. Denote the two pieces of
+sequence $w$ by $H_w$ (hits) and $M_w$ (misses). The new
+sequence of weight $w$ is exactly
+\begin{equation}\label{eq:history}
+ H_{w-1}\ \text{followed by}\ M_w ,
+\end{equation}
+using an empty sequence for an absent weight. Indeed the
+new first bit is one in the first piece and zero in the
+second. No two different old words can become equal.
+The answer is the total number of columns in the hit pieces.
+Figure~\ref{fig:history} gives an example.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.9cm,y=.54cm,font=\small]
+\node[anchor=west] at (0,4) {Weight};
+\node[anchor=west] at (1.34,4) {Before};
+\node[anchor=west] at (4.64,4) {After};
+\foreach \w/\y in {0/3,1/2,2/1}{
+ \node at (.48,\y) {$\w$};
+}
+\draw[winink!35] (.05,3.5)--(8.17,3.5);
+\foreach \y/\v in {3/{5,6,7,8},2/{3,4},1/{2}}{
+ \node[anchor=west] at (1.34,\y) {$\{\v\}$};
+}
+\node[anchor=west] at (2.46,2) {$\{1\}$};
+\node[anchor=west] at (4.64,3) {$\{6,7,8\}$};
+\node[anchor=west,fill=winpale,text=wingreen] at (4.72,2) {$\{5\}$};
+\node[anchor=west] at (5.55,2) {$\{3\}\ \{1\}$};
+\node[anchor=west,fill=winpale,text=wingreen] at (4.72,1) {$\{4\}$};
+\node[anchor=west] at (5.55,1) {$\{2\}$};
+\draw[wingreen,->] (3.36,3)--(4.58,2.1);
+\draw[wingreen,->] (3.36,2)--(4.58,1.1);
+\end{tikzpicture}
+\caption{Two class splits on the same row. Take
+$A_{ij}=4s^2+s$ with $s=j-(2i-1)$, $1\le j\le8$.
+The first two thresholds, both five, hit columns $1,2$ and
+$2,3,4$, respectively. A threshold of three on row three
+moves columns five and four to the next weights. Braces
+enclose classes, with the newly moved classes shaded.}
+\label{fig:history}
+\end{figure}
+
+\subsection{Finding the boundary class}
+
+Implement each sequence as a balanced binary tree of classes,
+with subtree sizes measured in columns and a pointer to
+the rightmost class of each subtree. Use split and join
+operations, for example on trees balanced by the
+Adelson-Velsky--Landis height condition~\cite{join}.
+Test the largest key in the last class of a left subtree.
+If it hits, the entire subtree hits. Otherwise the entire
+right subtree misses. Recurse into the remaining subtree
+and split the boundary class when necessary. This takes
+polylogarithmic time per sequence apart from the cost of
+splitting that class. Store the nonempty sequences in order
+of weight. The two sorted lists of pieces, with hit weights
+increased by one, give Eq.~\eqref{eq:history} in one scan
+plus the joins. This visits at most $j$ sequences at the
+$j$th threshold.
+
+We give the details of the two operations on individual
+classes, following the envelope and smaller-part method of
+Ref.~\cite[Lemma~2.1 and Corollary~2.1]{chan}. Each class
+supports both extreme keys at any remaining row. Use a binary
+trie on column indices and suppress nodes with only one
+child. A branch separates an earlier group of columns $L$
+from a later group $R$. Store the first remaining row at
+which the minimum of $R$ is smaller than that of $L$, or
+an end marker. This is a suffix condition because one column
+of $R$ beating all of $L$ keeps doing so. Store the analogous
+switch for the maximum of $R$ being smaller than that of
+$L$. Here one column of $L$ loses to all of $R$, and these
+losses persist.
+
+A query follows one root-to-leaf path, choosing the child
+using the appropriate switch. After inserting or deleting
+a column, recompute switches on the affected path from the
+bottom up by binary search on rows, querying the two child
+trees. Tries use the binary representations of the local
+column numbers. Each update and query takes polylogarithmic
+time, and the live trees have linear total size.
+
+To split a class, while both a hit and a miss remain, remove
+one minimum and one maximum. At termination the remaining
+class is homogeneous or empty. Restore the removed members
+of its larger part to the old tree and build a tree for
+the smaller part, breaking ties arbitrarily. The number of
+removed columns is twice the size of the smaller part. A
+column enters a smaller part at most $\floor{\log_2 t}$
+times. Thus all splits together cost $\tO(t)$. This proves
+the threshold part of Theorem~\ref{thm:short}.
