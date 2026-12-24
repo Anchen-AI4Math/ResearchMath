@@ -13,6 +13,8 @@ def main():
                         help="include exhaustive, adversarial and large-rank tests")
     parser.add_argument("--legacy", action="store_true",
                         help="also check earlier independent-sample controls")
+    parser.add_argument("--compressed", action="store_true",
+                        help="also exercise the counting and compact-output extensions")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("Assertions must be enabled.")
@@ -32,6 +34,9 @@ def main():
             ["check_workspace.py"] + (["--full"] if args.full else [])]
     if args.legacy:
         todo += [["check_samples.py"], ["global_selection.py"], ["check_storage.py"]]
+    if args.compressed:
+        todo.extend([[name] + (["--full"] if args.full else [])
+                     for name in ("check_count_search.py", "check_minority.py")])
     start = perf_counter()
     print(platform.python_implementation(), platform.python_version(),
           platform.system(), platform.machine(), flush=True)

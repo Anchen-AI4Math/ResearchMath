@@ -1,0 +1,164 @@
+\section{An index for changing row orders}\label{sec:index}
+
+Many deep cuts can make the explicit-tail algorithm expensive.
+Yet if the order of the columns barely changes, one sorted
+row already contains much of the information needed for all
+subsequent rows. We give an alternative deterministic algorithm
+which exploits this property. It also provides a reusable
+implementation of the row-rank interface.
+
+Let $\pi_i$ be the list of column indices in increasing key
+order in row $i$. Let $E_i$ consist of the $n-1$ ordered
+pairs of consecutive indices in this list. Define
+\begin{equation}\label{eq:break}
+\begin{split}
+ J_* &= \sum_{i=1}^{m-1}\card{E_i\setminus E_{i+1}},\\
+ D_* &= \sum_{j=1}^{n}\card{\pi_1^{-1}(j)-\pi_m^{-1}(j)}.
+\end{split}
+\end{equation}
+Thus $J_*$ counts lost adjacencies and $D_*$ is the
+displacement between the first and last orders. For example,
+exchanging two consecutive halves of an increasing order
+in one step costs one lost adjacency but $n^2/2$ displacement.
+The sequences in Eq.~\eqref{eq:break} need not be given.
+
+\begin{theorem}\label{thm:index}
+For a complete matrix and a specified query budget $Q\ge1$,
+preprocessing and $Q$ row-rank queries, possibly adaptive,
+take total deterministic
+time and space
+\begin{equation}\label{eq:index}
+  \tO\bigl(n+Q+\min\{J_*,\sqrt{QD_*}\}\bigr).
+\end{equation}
+Each answer gives the key and original column. The same
+bound holds for threshold queries. With $Q=m$ it suffices
+to find the global value and all contributions as well.
+\end{theorem}
+
+Extra queries remain valid. Since $D_*\le n^2$, the
+general time at $Q=m$ is at most $\tO(m+n\sqrt m)$.
+The worst-case exponent for square matrices is classical.
+Alon and Azar~\cite{aa} gave a comparison bound for
+multiple prescribed ranks, also using binary search for a
+change in the relative order of two columns. Chan~\cite{chan}
+discusses grouping columns and constructing arrangements
+in his overview. We account for simultaneous order changes
+in the discrete rows and exploit displacement when choosing
+which columns to group.
+
+\subsection{Skipping unchanged blocks}
+
+First construct an index for all columns together.
+As in kinetic data structures~\cite{kinetic}, use the order of
+adjacent keys as certificates. For two columns currently
+ordered $a,b$, define their expiration to be the first later
+row where $b$ wins, or $m+1$ if none exists. If $b<a$ the
+order persists. If $b>a$ use binary search in the rows by
+Eq.~\eqref{eq:tm}. This costs $O(\log(2m))$ per certificate.
+
+Store an ordered sequence in a balanced binary tree with
+the columns as leaves. At each node store the size, the
+first and last columns, and the minimum expiration among
+its adjacent pairs. To combine two sequences include the
+expiration between the last column of the first sequence
+and the first column of the second. Always combine
+in sorted order at the current row. Use path copying to
+preserve earlier versions~\cite{persistent}. A join of
+two trees in order, or a split before a given key in a
+specified row, takes polylogarithmic time and new space.
+For example, use AVL joins~\cite{join}. A split searches
+one path using the last key of the left child, then joins
+the pieces on each side. Only newly created nodes need new
+certificate computations.
+
+Sort the first row and build the tree. Its root gives the
+next row $i$ at which this order becomes invalid. At $i$,
+descend through nodes whose minimum expiration is $i$.
+Stop at maximal subtrees with a later expiration. These
+subtrees are sorted sequences in row $i$. Merge them by
+pairing neighboring sequences in balanced rounds. To merge
+two sorted sequences, take the one with smaller first key,
+split off its prefix preceding the first key of the other,
+and append this whole prefix to the output. Repeat until
+one sequence is exhausted and append the rest. The new
+root is valid until its next expiration. A binary search on
+version start rows, then a descent by subtree sizes, answers
+a positional query.
+
+\term{Cost of a simultaneous change}
+Put $a_i=|E_{i-1}\setminus E_i|$ at a change row $i$.
+Every expired adjacency is lost. The descent visits only
+paths to expired boundaries and their immediate children,
+so it yields $t=O(1+a_i\log(2n))$ sequences. Further cut
+these $t$ sequences conceptually at every adjacency lost in
+the new order. The resulting at most $t+a_i$ blocks are
+contiguous in the final order, in the same internal order.
+Every merge acts on unions of whole blocks. In the final
+order restricted to the participants, no other key can
+separate two members of one block. Thus each prefix consumed
+in a merge contains at least one whole block and cuts none.
+There are at most $t+a_i$ consumed pieces per merge round.
+This bounds time and newly created nodes by $\tO(a_i)$ at
+the change, even if quadratically many pairs cross at once.
+Including initialization, the cost is $\tO(n+J_*)$.
+
+\subsection{Grouping by initial position}
+
+For an integer $1\le s\le n$, partition the columns by their
+position in $\pi_1$ modulo $s$. Build the preceding index
+separately for each group. Let $K_s$ count same-group pairs
+whose order differs between $\pi_1$ and $\pi_m$.
+A pair changes order at most once. Between two consecutive
+rows we could transform one group order into the next by
+one adjacent transposition per changed pair, by insertion
+sort. Each such transposition loses at most three adjacencies.
+Hence the sum of losses in the group orders is at most
+$3K_s$.
+
+In fact $s K_s\le2D_*$. Write $f(p)$ for the final position
+of the column at initial position $p$. If $p<q$ form an
+inversion, then
+\[
+  (f(p)-p)+(q-f(q))>q-p.
+\]
+Charge the inversion to an endpoint whose directed
+displacement exceeds half the initial gap. The sign of its
+displacement determines which side the other endpoint
+must occupy. At displacement of magnitude $d$, that side
+has at most $2d/s$ same-group positions within distance
+$2d$. Summing proves the inequality.
+
+For a given row we now have $s$ sorted lists. Select in
+their union by Lemma~\ref{lem:blocks}, or binary-search a
+threshold in each list. Both take $\tO(s)$ time. For global
+selection use all $ms$ lists, summing their prefix sizes by
+physical row. Construction and $Q$ queries thus take
+$\tO(n+D_*/s+Qs)$ in total.
+
+\begin{proof}[Proof of Theorem~\ref{thm:index}]
+Sort the first and last rows to obtain $D_*$. Choose
+$s=\max(1,\ceil{\sqrt{D_*/Q}})$, which is at most $n$.
+This gives $\tO(n+Q+\sqrt{QD_*})$. To obtain the minimum,
+first try a single group, stopping if more than $n+Qs$
+internal nodes have been constructed, including temporary
+nodes. If stopped, restart with $s$ groups.
+
+For clarity, the partial attempt also respects the bound.
+Each update has at most $n$ initial pieces. Merging $t$
+pieces creates at least $t-1$ internal nodes from the
+final joins in its binary merges. Each consumed prefix
+after the first in a merge needs a join as well. Thus
+apart from the last incomplete update, local work is
+polylogarithmic per newly created node. A single update
+costs at most $\tO(n)$ even if interrupted. If the attempt
+is stopped, its node count also shows $n+Qs=\tO(n+J_*)$ by
+the single-group analysis. If it finishes, both bounds on
+its work hold directly. A single group needs only $\tO(Q)$
+time for the queries. For the global task use $Q=m$.
+\end{proof}
+
+The index is independent of $k$. It can also answer the
+polylogarithmically many rounds in Section~\ref{sec:batches}
+within Eq.~\eqref{eq:index} at $Q=m$. The experiments below
+use one selection on the $ms$ lists. Neither version requires
+the external geometric algorithms.

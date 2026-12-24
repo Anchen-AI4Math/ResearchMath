@@ -1,0 +1,99 @@
+\section{A deterministic implementation with explicit tails}\label{sec:direct}
+
+A second implementation illustrates the reduction without a
+geometric subroutine. It reads individual matrix entries and
+can return the column indices on the shorter side of each cut.
+Write
+\begin{equation}\label{eq:linear}
+ B_*=\max_{1\le h\le n} h p_h,\qquad
+ W=m+n+B_*,\qquad L_n=\log_2(2n).
+\end{equation}
+We have $B_*\le H$ by summing depths over the $p_h$ rows,
+and $H=\sum_h p_h\le B_*\sum_{h=1}^n 1/h$.
+This variant trades the cubic-root bound of
+Theorem~\ref{thm:upper} for a direct deterministic algorithm.
+
+\begin{proposition}\label{prop:direct}
+The value, counts and all $H$ shorter-side column indices
+can be computed deterministically using $O(W L_n^2)$ entry
+requests, $O(W L_n)$ working words and
+$O(W L_n^2\log(2mn))$ time. Optionally caching entry values
+reduces physical probes to $O(\min(mn,W L_n^2))$ and uses
+up to that many additional words.
+\end{proposition}
+
+\begin{proof}
+First consider exposing the first $h$ keys of each of $r$
+specified rows. Split the column interval in halves recursively.
+At each level keep up to $h$ intervals per row, chosen by their
+smallest keys. An interval dropped in a row loses to $h$
+distinct minima in other intervals of that row. Thus it contains
+none of the first $h$ keys.
+
+For every retained nonsingleton interval in a row, give its
+minimum to the child containing it. The other child needs
+a new minimum. Collect these requests by child interval
+in the original row order. For each child, call SMAWK on
+its interval and its requesting rows. At a fixed level the
+distinct child intervals are disjoint, of total width at most
+$n$, and the total number of requesting rows with multiplicity
+is at most $rh$. Hence $O(n+rh)$ entry requests suffice per
+level. A singleton just keeps its key. Sort the at most $2h$
+candidate minima per row and retain the first $h$. At depth
+$\ceil{\log_2 n}$ all retained positions are singletons.
+The case $h=1$ needs only the root minima. The same procedure
+exposes the high tail by reversing both orders. In total this
+costs $O((n+rh)L_n)$ requests, with at most a further logarithmic
+factor in local work. Indexing child requests by interval in
+the binary tree takes linear space in $n$ plus the requests
+at one level. One can scan and sort a whole row when $8h\ge n$
+or when there are at most two requesting rows within these
+bounds.
+
+Run Section~\ref{sec:tails} with $U=m+n$ initially, using
+$c=\floor{U/h}$ in place of the square-root allowance. Double
+$U$ on rejection. The pruning proof uses only $p_h\le c$,
+which now holds whenever $U\ge B_*$. Expose both tails only
+for rows that are still active. If $2h\ge n$ use the whole
+row once. To select in both completions, sort the exposed
+positions, including those of frozen rows. Give one extra
+weight of $n-2h$ to the appropriate boundary in every gapped
+row, using that row's own scale. A single scan with both
+weight functions yields the two pivots and inclusive counts.
+
+Two shortcuts are useful. A row with $a_i>u$ can be frozen
+lower immediately and one with $b_i\le\ell$ can be frozen
+upper. These tests follow from the enclosure and only reduce
+the survivor set. Also, if the two pivots coincide at $y$ and
+both inclusive counts are $k$, check the frozen inequalities
+at $y$. If they hold, the counts of each active row in the
+two completions bound its true count from above and below.
+Since the totals agree and frozen counts are exact, all of
+these individual bounds are equalities. This is a valid
+early return even for an underestimated budget. An active
+row with a gap cannot then have $a_i\le y<b_i$, since the
+two counts would differ by its gap width. At any successful
+return each row therefore exposes its whole shorter side.
+Return its selected columns when $2d_i\le n$ and its excluded
+columns otherwise.
+
+After the first scale, the $r$ rows exposed at depth $h$ have
+survived depth $h/2$. Thus $rh\le6U+h$, even on a failed
+attempt. At most $O(U L_n)$ positions accumulate over an
+attempt. Sorting these positions anew at each scale, together
+with all exposure work, costs $O(U L_n^2\log(2mn))$ time
+and $O(U L_n^2)$ entry requests. The budgets sum to $O(W)$.
+Without a cache only the current attempt and current tree
+level need to be kept. A cache can use a balanced search
+tree within the stated time bound.
+\end{proof}
+
+One can also use explicit tails with the endpoint sweeps
+of Section~\ref{sec:sweep}. Guess $H$ starting at $m+n$,
+put $B=\floor{(n-h)U/h}$ by Lemma~\ref{lem:displace}, and
+sort the residual positions once. There are at most $2U/h$
+survivors at depth $h$ and each assigned interval fits inside
+the exposed tails. The same calculation gives the bounds
+of Proposition~\ref{prop:direct} with $H$ in place of $B_*$.
+Both implementations may expose the entire matrix when many
+rows are nearly balanced.

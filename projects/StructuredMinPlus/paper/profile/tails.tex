@@ -1,0 +1,150 @@
+\section{An alternative using two completions}\label{sec:tails}
+
+The count estimate $k/n$ uses equal row lengths. We give a
+second reduction based on virtual keys. It will handle
+unequal lengths in Section~\ref{sec:partial}. It is also
+useful when explicit tails are available and comparisons
+among them require no further entry accesses.
+
+\subsection{Rank bounds}
+
+Start all rows at depth $h=1$. At a step with $2h<n$ the
+two tails of an active row have length $h$ each. Write
+$a_i=A_i[h]$, $b_i=A_i[n-h+1]$ for their endpoints and
+$w=n-2h$ for the width between them. The lower completion
+fills the gap with copies of $a_i$, the upper with copies
+of $b_i$. Either is a sorted list with positional queries
+answered by reading an original tail position.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.515cm,y=.64cm,font=\small]
+\fill[winpale] (1.5,-.41) rectangle (6.5,2.41);
+\foreach \r/\name in {2/Original,1/Lower,0/Upper}
+  \node[anchor=east] at (-.72,\r) {\name};
+\foreach \r/\v in {2/5,1/7,0/2}
+  \node[anchor=west,winink] at (9,\r) {\v};
+\node[anchor=west] at (8.65,3.03) {$\le 12$};
+\foreach \j/\v in {0/1,1/4,2/6,3/9,4/12,5/14,6/16,7/21,8/25}
+  \node at (\j,2) {\v};
+\foreach \j/\v in {0/1,1/4,7/21,8/25}
+  \foreach \r in {0,1} \node at (\j,\r) {\v};
+\foreach \j in {2,...,6} {
+  \node[wingreen] at (\j,1) {4};
+  \node[wingreen] at (\j,0) {21};
+}
+\draw[winink!55] (-.5,1.5)--(8.5,1.5);
+\foreach \j/\lab in {1/a_i,7/b_i} {
+  \draw[winink,->] (\j,2.78)--(\j,2.35);
+  \node at (\j,3.07) {$\lab$};
+}
+\node at (4,3.07) {$w=5$};
+\end{tikzpicture}
+\caption{The two completions at $n=9$ and $h=2$. The rightmost
+column counts keys at most $12$. The hidden positions in the
+original row are shown only for comparison.}\label{fig:tails}
+\end{figure}
+
+A row that stops at a depth with a gap is \emph{frozen}
+at one of the two completions, using its own endpoints.
+For a sufficient guess we will maintain
+\begin{equation}\label{eq:safe}
+ \begin{array}{ll}
+ \text{frozen lower} & x<a_i,\\
+ \text{frozen upper} & b_i\le x .
+ \end{array}
+\end{equation}
+Its inclusive count at $x$ is then exact. Its strict count
+below $x$ cannot increase. For example, copying $b_i=x$
+may decrease the strict count.
+
+Find rank $k$ using lower completions on all active rows,
+then using upper completions. Include all frozen rows in
+both selections, with their frozen values. Write $\ell,u$
+for the two resulting keys. Use Lemma~\ref{lem:blocks},
+or its unaligned version with consecutive blocks of length
+$\ceil{t/8}$ and a possibly shorter last block. The latter
+has the same shrinkage proof with an error contribution
+$\ceil{t/8}-1$ per nonempty list.
+
+\begin{lemma}\label{lem:enclose}
+Assume Eq.~\eqref{eq:safe}. Then $\ell\le x\le u$.
+Let $p$ count active rows with $a_i\le x<b_i$. We have
+$p\le p_h$, and among active rows
+\begin{align}
+ \card{\{i:\ell<a_i\le x\}}&\le p,\label{eq:jumpL}\\
+ \card{\{i:x<b_i<u\}}&\le p.\label{eq:jumpR}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+The lower completion has at least $k$ keys at most $x$.
+The upper has at most $k-1$ keys strictly below $x$.
+This gives the enclosure. Only the $p$ crossing rows,
+with $h\le d_i\le n-h$, can have incorrect inclusive counts
+at $x$, each by at most $w$ (Fig.~\ref{fig:tails}).
+
+In the lower completion the count through $x$ is at most
+$k+pw$ and that through $\ell$ at least $k$. Each $a_i$
+in $(\ell,x]$ contributes at least $w$ to the increase.
+For $x<u$, the upper count through $x$ is at least $k-pw$
+and the count strictly below $u$ is less than $k$. Each
+$b_i$ in $(x,u)$ contributes at least $w$ to this increase.
+If $x=u$ the latter interval is empty.
+\end{proof}
+
+\subsection{Freezing rows}
+
+Let $c=\floor{\sqrt{U/h}}$. Form two sets among active rows.
+\begin{itemize}
+\item $L$ contains all rows with $a_i\le\ell$ and the first
+$c$ remaining rows by increasing $a_i$.
+\item $R$ contains all rows with $b_i\ge u$ and the first
+$c$ remaining rows by decreasing $b_i$.
+\end{itemize}
+Use all remaining rows if fewer than $c$ are available.
+Reject if any row lies outside both sets or
+$|L\cap R|>3c+1$. Otherwise freeze rows outside $L$ at
+their lower completion and rows outside $R$ at their
+upper completion. Retain $L\cap R$ and double $h$.
+
+\begin{lemma}\label{lem:prune}
+When $U\ge Z$ this procedure preserves Eq.~\eqref{eq:safe}
+and neither rejection occurs.
+\end{lemma}
+\begin{proof}
+Inductively $p\le p_h\le c$. By Lemma~\ref{lem:enclose}
+every row with $a_i\le x$ lies in $L$ and every row with
+$b_i>x$ in $R$. This proves safety and coverage.
+Among the rows in both sets, at most $p$ cross.
+At most $c$ have $a_i>x$ since $\ell\le x$. Of those
+with $b_i\le x$, at most $c$ have $b_i<u$. There is
+at most one more with $b_i=u=x$ by global distinctness.
+\end{proof}
+
+Stop when no row is active or $2h\ge n$. Use the true
+orders of all remaining active rows and the frozen lists
+elsewhere. Select the virtual key $y$ at rank $k$.
+Accept only if its inclusive count is exactly $k$ and
+Eq.~\eqref{eq:safe} holds with $y$ in place of $x$.
+The inclusive test checks the next position after each
+non-full stable prefix returned by Lemma~\ref{lem:blocks}.
+
+\begin{lemma}\label{lem:accept}
+Every accepted value and its virtual counts are correct,
+and every guess $U\ge Z$ succeeds.
+\end{lemma}
+\begin{proof}
+On acceptance all inclusive counts at $y$ are exact and
+$y$ is an original key. Conversely a sufficient guess gives
+safety at $x$. The final virtual inclusive count at $x$
+is $k$, and its strict count is at most $k-1$. Hence $y=x$
+and both tests pass.
+\end{proof}
+
+As in Lemma~\ref{lem:mass}, any query deeper than $h$
+follows a cap test at that depth. Now $r\le3c+1$ and
+$rQ\le32U+2h$, by considering $c=0$ and $c\ge1$
+separately. Since $h\le n$, doubling from $U_0$ gives
+the bound in Eq.~\eqref{eq:time}. This variant uses
+two virtual selections per depth.

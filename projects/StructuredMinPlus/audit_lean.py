@@ -15,7 +15,8 @@ from time import perf_counter
 
 BASE = Path(__file__).resolve().parent
 FILES = {"ReportingCore": 15, "Completion": 7, "QuotaCut": 4, "VerticalCore": 16,
-         "FiniteMoment": 23, "Restart": 7, "StreamCheck": 11}
+         "FiniteMoment": 23, "Restart": 7, "StreamCheck": 11, "MinorityCore": 25,
+         "ProfileCore": 60, "ProfileLower": 23, "ProfileSweep": 25, "ProfileVariation": 18}
 AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 BAD = re.compile(r"\b(sorry|admit|axiom|sorryAx|native_decide|implemented_by|unsafe)\b")
 
@@ -59,6 +60,8 @@ def main():
                         help="export the explicitly named closures and run leanchecker")
     parser.add_argument("--nanoda", action="store_true",
                         help="also run the optional Nanoda checker on the same exports")
+    parser.add_argument("--only", nargs="+", choices=FILES,
+                        help="audit only the named modules, without extensions")
     args = parser.parse_args()
     if not __debug__:
         raise SystemExit("Enable assertions.")
@@ -78,7 +81,8 @@ def main():
     with tempfile.TemporaryDirectory(prefix="tm-lean-") as outdir:
         temp = Path(outdir)
         env.update(LEAN_PATH=str(temp))
-        for stem in FILES:
+        selected = list(dict.fromkeys(args.only)) if args.only else list(FILES)
+        for stem in selected:
             src = stem+".lean"
             names = statements(stem, (BASE/src).read_text(encoding="utf-8"))
             out, seconds = capture([lean, "-j1", "-DwarningAsError=true", "-o",
@@ -106,7 +110,7 @@ def main():
                 print(out.strip(), f"{seconds:.3f} s", flush=True)
                 if "no typechecker errors" not in out:
                     raise RuntimeError("Inspect external checker output.")
-    print("PASS", len(FILES), "files", sum(FILES.values()), "theorems",
+    print("PASS", len(selected), "files", sum(FILES[s] for s in selected), "theorems",
           f"{perf_counter()-start:.3f} s")
 
 

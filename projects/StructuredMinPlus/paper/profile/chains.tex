@@ -1,0 +1,208 @@
+\section{Using the order of the counts}\label{sec:chains}
+
+Theorem~3.5 of Ref.~\cite{chan} finds a common rank $q$ in
+each row of an $r\times n$ totally monotone matrix in
+expected time
+\begin{equation}\label{eq:common}
+ \tO\bigl(r+n+(r^2 n^3 q)^{1/5}\bigr).
+\end{equation}
+We first reduce different ranks to one common rank, then
+show how observed requests inherit order from the unknown
+contributions.
+
+\subsection{Padding on both sides}
+
+Keep the real columns in their fixed order. Allow extra columns
+at fixed locations, with each extra entry either below every
+real key of its row or above every such key. Call those entries
+low and high, respectively. The task is to return the real
+key of rank $q_i$ in each row at a common augmented rank.
+
+\begin{lemma}\label{lem:pad}
+Write $P=\sum_{i<r}\max(0,q_{i+1}-q_i)$ and
+$D=\sum_{i<r}\max(0,q_i-q_{i+1})$. A totally monotone
+augmentation of width $n+P+D$ and common rank $q=q_1+P$
+exists. Both width and rank are minimum in the above model.
+It supports constant-time entry access after $O(r)$ preparation.
+\end{lemma}
+\begin{proof}
+In any such augmentation a dummy changing from low to high
+must be left of every real column. Otherwise its win over
+an earlier real column would fail to persist. In the same
+way a change from high to low requires a position to the
+right of every real column. Thus each dummy changes at
+most once. When $q_i$ rises by $a$ we must lose a net $a$
+low entries, and a fall requires the corresponding gain.
+We need at least $P$ initially low columns and $D$ initially
+high ones. The common rank must be at least $q_1+P$.
+
+Place $P$ columns on the left and $D$ on the right. Let
+$P_i,D_i$ be the two sums through the transition into row
+$i$, both zero in the first row. Give row $i$ a low prefix
+of length $P-P_i$ in the left block and $D_i$ in the right
+block. Make the remaining dummy entries high. Within each
+of the two value ranges order dummies by column, then row.
+The dummies increase within each block in every row. A real
+column beats a left dummy only when that dummy is high, and
+it stays high. A right dummy beats a real column only when
+the dummy is low, and it stays low. For a right dummy to
+beat a left one both conditions must hold, and both persist.
+This proves Eq.~\eqref{eq:tm}. There are exactly
+$P-P_i+D_i=q-q_i$ low entries. Storing the two prefix
+lengths per row suffices for access.
+\end{proof}
+
+For example, ranks $(3,1,4,2)$ use three left and four right
+columns and rank six. The two low lengths in successive rows
+are $(3,0),(3,2),(0,2),(0,4)$. For monotone requests only one
+block is needed, the common rank is $\max_i q_i$ and the extra
+width is $\max_i q_i-\min_i q_i$.
+
+\subsection{Order within a round}
+
+For a rank sequence $v$ write $I(v),J(v)$ for the lengths
+of its longest strictly increasing and strictly decreasing
+subsequences. The smallest number of nondecreasing
+subsequences partitioning the indices is $J(v)$. Indeed,
+each such subsequence meets any strictly decreasing one
+at most once. Conversely, group indices by the length of
+a longest strictly decreasing subsequence ending there.
+In a group, a larger entry before a smaller one would
+increase the latter length. This gives the partition.
+For the opposite orientation use $I(v)$.
+
+These partitions take $O(r\log(2r))$ time. For example,
+negate the ranks and maintain for every attainable length
+the smallest last value of a strictly increasing subsequence
+of that length in the scanned prefix. These last values
+strictly increase with the length. For a new entry replace
+the first last value at least that entry, or append if none
+exists. Its index is the longest length ending at the new
+entry, since precisely the shorter lengths can be extended.
+Use binary search for the update.
+
+\begin{lemma}\label{lem:inherit}
+In a trial with $U\ge Z$, the original positions in a group
+of Lemma~\ref{lem:mass} admit a computable partition into
+$O(\log(2n))$ subsequences, each of variation at most $2V$.
+Within a subsequence, $j_i<j_{i'}$ implies $d_i<d_{i'}$.
+The requested ranks of the group can therefore be partitioned
+into $O(\lambda\log(2n))$ monotone subsequences of one
+orientation.
+\end{lemma}
+
+\begin{proof}
+For a position $j$ let $G$ be the largest power of two
+dividing it. Partition by $(G,(j/G)\bmod 64)$, using the
+original one-based positions. The endpoint sweeps use
+constant positions in each round. At the final check the
+positions are $d_i$ or $d_i+1$, separately. During the
+residual selection, $G$ is at least the grid step in
+Lemma~\ref{lem:blocks}, so $|j_i-d_i|<16G$.
+For two unequal positions of one class, say $j_i<j_{i'}$,
+\[
+ d_{i'}-d_i>j_{i'}-j_i-32G
+ \ \ge\ (j_{i'}-j_i)/2 .
+\]
+Thus every strict comparison transfers, and the variation
+of a class is at most twice the variation of its true
+counts. Passing to a subsequence cannot increase variation
+by the triangle inequality.
+
+In each class the two strict subsequence lengths are
+at most $I(d)$ and $J(d)$, respectively. Add over classes.
+Distances measured from the high end interchange the two
+lengths and preserve variation. Use the smaller of the two
+monotone partitions.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:chains}]
+For a group at distances $(h,2h]$, form the two partitions
+of its \emph{observed} ranks and take the smaller one.
+Write $t$ for its size and $r_j$ for the number of requests
+in part $j$. Each augmented width is at most $2n$ and each
+common rank at most $2h$. By Lemma~\ref{lem:pad},
+Eq.~\eqref{eq:common} and H\"older's inequality, the total
+cost, up to logarithmic factors, is at most a constant times
+\[
+ \begin{split}
+ r+nt+(n^3h)^{1/5}\sum_j r_j^{2/5}
+ &\le r+nt+(n^3ht^3r^2)^{1/5}.
+ \end{split}
+\]
+Since $hr^2\le4U$, Lemma~\ref{lem:inherit} yields the
+desired expression with $U$ in place of $Z$. Distance one
+can use Eq.~\eqref{eq:chan}.
+
+One issue remains. A wrong guess may produce intervals
+missing the true counts, invalidating Lemma~\ref{lem:inherit}.
+We therefore price each group \emph{before} executing it.
+Compare the expression inside Eq.~\eqref{eq:chan} with
+the sum of the expressions inside Eq.~\eqref{eq:common}
+at the actual augmented widths and ranks. Use the smaller
+price, rounding nonlinear terms up to integers. One may
+also offer the partition into equal ranks at its own price.
+These computations require only the ranks, with integer
+roots computable by binary search.
+
+Start a price limit at $4(m+n)$. For each limit, try the
+guesses $U_0,2U_0,\ldots$ up to and including the first at
+least $m^2n$. Abandon a trial if any group price exceeds
+the limit. If all trials fail, double the limit. A trial
+rejected by a correctness check need never be retried.
+A trial stopped by the price limit remains eligible.
+
+There is a sufficient guess $U\le\max(U_0,2Z)$.
+For it every group has price bounded, up to logarithmic
+factors, by the smaller expression in the theorem.
+If $U_0$ dominates, Eq.~\eqref{eq:chan} alone gives the
+linear term. The number of trials and groups per limit
+is polylogarithmic. Thus the sum of expected costs is
+bounded by the last limit times a polylogarithmic factor.
+No test depends on a random running time. This proves
+the result without input of either parameter.
+\end{proof}
+
+The same padding improves verification in
+Proposition~\ref{prop:verify} below. Use the subsequence
+lengths of the proposed counts. The two boundary rounds
+inherit these lengths directly, even for a false proposal.
+
+\subsection{A bound using total variation}
+
+\begin{proof}[Proof of Theorem~\ref{thm:variation}]
+Offer a further price for each group. Partition the original
+positions as in Lemma~\ref{lem:inherit}, and within each
+class read the requested ranks in row order. End a piece
+just before its variation would exceed $n$. Start a new
+piece with the next request. Price every piece by
+Lemma~\ref{lem:pad} and Eq.~\eqref{eq:common}. Also allow
+the same rule with a single class if cheaper.
+
+For a sufficient guess, the variation in each class is
+at most $2V$. A finished piece other than the last, together
+with the step to the next piece, costs more than $n$ in
+variation. These charged steps are disjoint. Hence there
+are $t=O(1+V/n)$ pieces per class, each of width at most
+$2n$ after padding. In the distance range $(h,2h]$ the
+common rank in each piece is at most $2h+\min(n,2V)$.
+For $r$ requests in a class, the same H\"older estimate
+as above bounds its price up to constants by
+\[
+ r+nt+
+ \bigl((nt)^3r^2(2h+\min(n,2V))\bigr)^{1/5}.
+\]
+Now $hr^2\le4U$ and $r\le m$. Substituting $nt=O(n+V)$
+gives Eq.~\eqref{eq:variation} with $U$ in place of $Z$,
+up to logarithmic factors for the classes. As before the
+distance-one case and $U_0$ when it dominates can use the
+general bound. Computing all candidate prices takes
+near-linear time in the requests, even on bad guesses.
+The same limits and trials therefore give the minimum
+of the three expected bounds.
+\end{proof}
+
+The variation bound also applies to checking a proposal in
+Proposition~\ref{prop:verify}, with the proposed counts in
+place of $d$. The positions in either boundary round are
+a subsequence of those counts or their unit translates.

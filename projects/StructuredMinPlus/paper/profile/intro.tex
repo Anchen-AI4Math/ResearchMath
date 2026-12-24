@@ -1,0 +1,253 @@
+\section{Introduction}\label{sec:intro}
+
+Consider two square matrices of order $n$, with $n$ even. In one,
+exactly half of every row lies below or at the lower median. In
+the other, half the rows contribute almost all their entries to
+the first $n^2/2$ positions and the remaining rows contribute
+very few. The rank of interest is the same. Can an algorithm
+benefit from the second distribution without being told which
+rows contribute how much?
+
+We study this question in the matrix-search model. A matrix $A$
+is \emph{totally monotone} for row minima if
+\begin{equation}\label{eq:tm}
+\begin{split}
+ i<i',\ j<j',\ A_{ij'}<A_{ij}
+ \quad\Longrightarrow\quad A_{i'j'}<A_{i'j}.
+\end{split}
+\end{equation}
+A later column that wins a comparison continues to win in every
+later row. This condition holds for Monge matrices, which have
+many uses in optimization~\cite{monge}. It does not require
+a row to be sorted or its smallest keys to occupy consecutive
+columns. For example, identical column preferences in all rows
+suffice for Eq.~\eqref{eq:tm}, regardless of the permutation of
+columns inducing those preferences.
+
+There are $m\ge1$ rows and $n\ge1$ columns. Entries are globally
+distinct keys. The matrix can be implicit, with constant time
+for evaluating an entry and comparing keys. We seek the \emph{value}
+$x$ at rank $k$ in increasing order, $1\le k\le mn$. For numerical
+ties one may first prescribe a strict refinement satisfying
+Eq.~\eqref{eq:tm}. For instance, if the implication holds with
+weak comparisons, favor the later column on a tie within a row,
+using $(A_{ij},i,-j)$ as the global key. The profile below is
+measured after refinement. We write $\tO$ to suppress factors
+polynomial in $\log(2mn)$.
+
+\subsection{Row contributions and results}
+
+Let $d_i$ be the number of keys at most $x$ in row $i$. Define
+the \emph{depth} of the cut in this row and its profile by
+\begin{equation}\label{eq:profile}
+ e_i=\min(d_i,n-d_i),\qquad p_h=\card{\{i:e_i\ge h\}}.
+\end{equation}
+We use two summaries of the profile,
+\begin{equation}\label{eq:z}
+ H=\sum_i e_i,\qquad Z=\max_{1\le h\le n} h p_h^2 .
+\end{equation}
+If $e_{(j)}$ is the $j$th largest depth, then
+$Z=\max_{1\le j\le m}j^2 e_{(j)}$. Indeed at any occupied
+depth the last index of that depth is its profile count.
+In particular $Z$ is zero exactly when every row lies entirely
+on one side of the cut.
+
+\begin{theorem}\label{thm:upper}
+In the access model of Ref.~\cite{chan}, one can find $x$ and
+all $m$ contributions $d_i$ in expected time
+\begin{equation}\label{eq:time}
+  \tO\bigl(m+n+(nZ)^{1/3}\bigr).
+\end{equation}
+The algorithm receives only the matrix dimensions, entry access
+and $k$. It uses a deterministic reduction to batched selection
+of one rank in each of a subset of rows.
+\end{theorem}
+
+The following inequalities relate this result to bounds that use
+only the global rank. Write $q=\min(k,mn-k)$. Then
+\begin{equation}\label{eq:ordering}
+ Z\ \le\ \biggl(\sum_i\sqrt{e_i}\biggr)^2
+ \ \le\ mH\ \le\ mq .
+\end{equation}
+The first inequality follows by summing over rows of depth at
+least $h$, the second by Cauchy--Schwarz, and the last by summing
+the two alternatives in Eq.~\eqref{eq:profile} separately.
+
+For a square matrix with $e_i\le1$ the bound is near linear even
+at the median. If all depths equal $n/2$, it is $\tO(n^{4/3})$.
+The distinction persists at fixed $H$. For $n$ an even square,
+compare $e_i=\sqrt n$ in all rows with $e_i=n/2$ in $2\sqrt n$
+rows and zero elsewhere. Both give $H=n^{3/2}$. The two values
+of $Z$ are $n^{5/2}$ and $2n^2$, giving $\tO(n^{7/6})$ and
+$\tO(n)$ respectively. Pair contributions $d,n-d$ to achieve the
+median in both examples. Any such vector of counts can be
+realized with increasing rows by placing $d_i$ keys in row $i$
+below a common threshold and its other keys above the threshold.
+Figure~\ref{fig:profile} illustrates the difference.
+
+There is additional information in the \emph{order} of the
+counts. Let $\lambda$ be the smaller of the lengths of a
+longest strictly increasing and a longest strictly decreasing
+subsequence of $(d_1,\ldots,d_m)$. It is at most the number
+of distinct counts, and equals one if the counts are monotone
+in either direction.
+
+\begin{theorem}\label{thm:chains}
+In the setting of Theorem~\ref{thm:upper}, one algorithm
+achieves the smaller of the bound in Eq.~\eqref{eq:time}
+and the expected time
+\begin{equation}\label{eq:chaincost}
+ \tO\bigl(m+n\lambda+(n^3\lambda^3 Z)^{1/5}\bigr).
+\end{equation}
+It is given neither the profile nor a decomposition of the
+rows into subsequences.
+\end{theorem}
+
+For example, let $m=n$ and $d_i=i$. Here all counts differ,
+$Z=\Theta(n^3)$, and Eq.~\eqref{eq:chaincost} gives
+$\tO(n^{6/5})$. Permuting the counts preserves $Z$ and
+the target rank. For square $n$, put the counts in $\sqrt n$
+increasing blocks of size $\sqrt n$ with all counts of one
+block larger than those of the next. Both strict subsequence
+lengths are now $\sqrt n$. The smaller bound reverts to
+$\tO(n^{4/3})$ if only the two bounds above are used.
+
+There is another way to use row order. Define the total
+variation of a sequence $v$ by
+$\operatorname{var}(v)=\sum_{i=1}^{|v|-1}|v_{i+1}-v_i|$ and
+put $V=\operatorname{var}(d)$. Reversing the blocks in the
+example costs only $O(n)$ variation. More precisely, successive
+steps within the blocks have length one, and the $\sqrt n-1$
+jumps between them have length $2\sqrt n-1$.
+
+\begin{theorem}\label{thm:variation}
+The same algorithm can also attain, without knowing $V$,
+the expected bound
+\begin{equation}\label{eq:variation}
+ \tO\bigl(m+n+V+((n+V)^3 Z_+)^{1/5}\bigr),
+\end{equation}
+where $Z_+=Z+m^2\min(V,n)$. It achieves the minimum of
+Eqs.~\eqref{eq:time}, \eqref{eq:chaincost} and~\eqref{eq:variation}.
+\end{theorem}
+
+For square matrices with $V=O(n)$ this gives
+$\tO(n^{6/5})$, including the reversed blocks. Conversely,
+alternating two counts a linear distance apart can have
+quadratic variation and $\lambda=2$. Both kinds of order
+are useful. The next result explains what is possible with
+only a ceiling on $Z$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.091cm,y=.079cm,font=\small]
+\fill[winink!13] (0,0) rectangle (64,8);
+\fill[wingreen!17] (0,0) rectangle (16,32);
+\draw[winink!72,->] (0,0)--(69,0) node[right] {$j$};
+\draw[winink!72,->] (0,0)--(0,38) node[above] {$e_{(j)}$};
+\foreach \k in {16,32,48,64}
+  \draw[winink!75] (\k,0)--(\k,-1.0) node[below] {\k};
+\foreach \k in {8,32}
+  \draw[winink!75] (0,\k)--(-.8,\k) node[left] {\k};
+\draw[winink,thick] (0,8)--(64,8)--(64,0);
+\draw[wingreen,very thick,dashed] (0,32)--(16,32)--(16,0)--(64,0);
+\fill[winink] (64,8) circle (2pt);
+\fill[wingreen] (16,32) circle (2pt);
+\node[right,align=left] at (17,31) {$16^2\cdot 32=8{,}192$};
+\node[left,align=right] at (65,14) {$64^2\cdot 8=32{,}768$};
+\end{tikzpicture}
+\caption{Equal total depth, different selection bounds. Each staircase
+has area $512$ for $n=m=64$. The dots mark where $j^2e_{(j)}$
+attains its maximum on each staircase.}\label{fig:profile}
+\end{figure}
+
+\begin{theorem}\label{thm:lower}
+Fix $m,n,k$ and an integer $0\le z\le mq$ for which the class
+$Z\le z$ is nonempty. Even with this promise, finding the value
+at rank $k$ requires
+\[
+ \Omega\bigl(m+n+(nz)^{1/3}\bigr)
+\]
+expected entry probes on some input. This holds on strictly Monge
+matrices with distinct integers of $O(\log(2mn))$ bits, for
+deterministic algorithms and randomized algorithms with error
+probability at most any fixed $\delta<1/2$ on each input.
+\end{theorem}
+
+Strict Monge means
+$A_{ij}+A_{i'j'}<A_{ij'}+A_{i'j}$ for $i<i'$ and $j<j'$.
+The lower bound concerns the worst case in a class. It need not
+hold on every instance with a specified profile. We will also
+prove a version for classes defined by the sum or the maximum
+depth, and a lower bound for verification. Section~\ref{sec:counts}
+examines the cost of finding only the counts. The upper bound
+also extends to matrices with interval domains in the columns
+(Section~\ref{sec:partial}). This includes signed vertical
+distances from points to segments, restricted to pairs whose
+horizontal projections overlap.
+
+We give two deterministic alternatives that need only
+individual entries. The first lists the column indices on
+the shorter side of every row cut in $\tO(m+n+H)$ time.
+The second reuses unchanged blocks of sorted columns.
+If $J_*$ ordered adjacencies disappear over all successive
+row transitions and $D_*$ is the total displacement between
+the first and last orders, it takes
+$\tO(m+n+\min\{J_*,\sqrt{mD_*}\})$ time. Either can be
+preferable, depending on the input and output required.
+
+\subsection{Relation to previous work}
+
+The SMAWK algorithm of Aggarwal et al.~\cite{smawk} finds all
+row minima in $O(m+n)$ time. Selection and sorting in totally
+monotone matrices were studied by Kravets and Park~\cite{kp},
+Alon and Azar~\cite{aa}, Mansour et al.~\cite{man} and Agarwal
+and Sen~\cite{as}. Chan~\cite{chan} obtained the expected bound
+$\tO(m+n+(mnk)^{1/3})$ for a single global rank and a matching
+probe lower bound up to logarithmic factors for $k\le mn/c$,
+where $c$ is a constant. Reversing both the order of columns
+and the order of keys preserves Eq.~\eqref{eq:tm}. Hence one
+may use $\min(k,mn-k+1)$ in the upper bound. The extra one is
+absorbed by the linear term. Theorem~\ref{thm:upper} retains
+this guarantee by Eq.~\eqref{eq:ordering}.
+
+Our use of Chan's work is precise. We invoke his Theorem~3.3
+for \emph{prescribed row ranks}. His Theorems~3.1 and~3.4
+give per-row threshold counts and a global rank, respectively.
+Theorem~3.5 treats
+a common prescribed row rank. We also use it for varying ranks
+by adding columns on both sides of a matrix. In a model with
+each extra entry below or above its entire original row, the
+minimum number of new columns equals the total variation of
+the requested ranks. The
+difficulty here is to discover which rows deserve expensive
+queries and how their ranks are related when none of the $d_i$
+are known. The lower
+bound adapts the point--line incidence argument of his Section~4.
+We enforce an arbitrary target rank and the row-depth restriction
+simultaneously, with integer keys and a common selected set across
+all single-cell alternatives in the high-cost construction.
+
+Frederickson and Johnson~\cite{fj} studied selection with sorted
+lists. Kaplan et al.~\cite[Theorem~11]{kkzz} obtained an
+$O(m+\sum_i\log(d_i+1))$ algorithm in the row-sorted model
+for $k\ge2m$. They use growing blocks, guess a bound on the
+number of selected representatives and check candidate prefix
+sizes at their boundaries. Here a single access deep inside an
+implicitly ordered row may be costly. A bound on the total
+number of sorted-list accesses alone does not control their
+depths or how many can be processed together. We bound both by
+comparing endpoint counts with $k/n$ and aligning the
+remaining probes on grids in the original rank coordinates.
+
+The distinction from a common prescribed rank matters already
+for monotone counts. Even when all $d_i$ can be ordered by
+row index, a global selection algorithm must find those counts
+and the cut value simultaneously. The reduction ensures that
+its intermediate requests inherit enough of the final order
+for the common-rank bound to apply.
+
+A related public working draft~\cite{earlier} studies listing
+all selected positions. It contains input-plus-output expected
+time bounds for complete matrices. The present problem asks for
+one value and a vector of counts. Our reduction and lower bound
+do not invoke the listing algorithms.

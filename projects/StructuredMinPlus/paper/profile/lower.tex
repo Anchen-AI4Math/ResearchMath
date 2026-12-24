@@ -1,0 +1,288 @@
+\section{A probe lower bound at a prescribed rank}\label{sec:lower}
+
+The construction will prove a slightly stronger statement than
+Theorem~\ref{thm:lower}. Write $e_{\max}=\max_i e_i$.
+
+\begin{theorem}\label{thm:envelopes}
+Let $F$ be any permutation-invariant function of the row depths
+such that
+\begin{equation}\label{eq:family}
+ Z\le F(e_1,\ldots,e_m)\le m^2 e_{\max}.
+\end{equation}
+Fix $m,n,k$ and a nonnegative ceiling $z_0$ for which the
+class $F\le z_0$ is nonempty. Put $z=\min(z_0,mq)$, with
+$q=\min(k,mn-k)$. On this class the optimal worst-case expected
+time for finding the $k$th value, up to logarithmic factors, is
+\begin{equation}\label{eq:class}
+ \tTh\bigl(m+n+(nz)^{1/3}\bigr).
+\end{equation}
+The upper bound returns all row contributions as well. The
+lower bound holds in the probe model of Theorem~\ref{thm:lower}.
+It holds also for checking a proposed value and counts with a
+proposal satisfying the same ceiling.
+\end{theorem}
+
+This includes $F=Z$, $F=(\sum_i\sqrt{e_i})^2$, $F=mH$
+and $F=m^2e_{\max}$. Equations~\eqref{eq:ordering}
+and~\eqref{eq:family} prove the upper bound by
+Theorem~\ref{thm:upper} and Proposition~\ref{prop:verify}.
+We prove the lower bound in the rest of this section.
+
+\subsection{An access argument and the linear term}
+
+Consider an input $A$ and a family of alternative inputs, each
+of which changes the required output. Suppose their sets of
+modified cells are pairwise disjoint. Couple the runs on $A$
+and an alternative by giving them the same random tape. If
+the run on $A$ never reads a modified cell, both runs have
+the same transcript and output. Thus for error at most $\delta$
+on each input, the run on $A$ reads that set with probability
+at least $1-2\delta$. Summing gives a lower bound of
+$1-2\delta$ times the number of alternatives. For verification,
+supply the true value and counts of $A$ on every input.
+
+We first obtain $\Omega(m+n)$ probes for \emph{every} feasible
+class, even when the ceiling is zero. Take any feasible multiset
+of contributions summing to $k$, in nonincreasing order.
+Let $s$ be the last row of positive count. Put $D=m+2$ and
+$B=10nD$. Construct increasing arithmetic progressions in the
+rows with strictly decreasing positive integer steps.
+\begin{itemize}
+\item Above $s$, use even steps $2(B+m-i+1)$ in row $i$
+and put entry $d_i$ at minus half the step.
+\item In row $s$ use step $D$ and put entry $d_s$ at zero.
+\item Below $s$ use steps $m+2-i$ in row $i$ and put the
+first entry at $B$ plus the step.
+\end{itemize}
+The matrix is strictly Monge by the decrease in steps.
+The first $k$ cells have integer parts at most zero. Make
+keys globally distinct by adding fixed residues
+$\rho_{ij}/8$, where
+\begin{equation}\label{eq:residues}
+ \rho_{ij}=\frac{(i-1)n+j}{mn+1}\quad
+ (1\le i\le m,\ 1\le j\le n).
+\end{equation}
+This adds a row term and a column term and hence preserves
+all mixed differences. Changes specified below are integer
+offsets to entire rows or columns. Clear denominators last.
+
+For each positive row, raise its last selected entry to integer
+part $1$ by a row shift. It becomes the new answer. For each
+empty row, shift it so its entry at position $d_s$ lies one
+integer unit below the first entry of row $s$. All originally
+selected entries above $s$ are still smaller, whereas row $s$
+now contributes nothing. Exactly $d_s$ selections have moved
+to the shifted row. This gives $m$ alternatives preserving
+the multiset of counts.
+
+For each column with any selected entries, shift its largest
+selected integer part up to $1$. In a column with none, shift
+the entry in row $s$ down to integer part $-1$. Every other
+entry there was at least $B$ and falls by at
+most $nD+1$, so stays positive. The changed entry replaces
+the old maximum in row $s$ among the selected cells. These
+$n$ alternatives even preserve the individual counts. Each
+changes the answer. Apply the access argument separately to
+the two families on the same baseline and use
+$\max(m,n)\ge(m+n)/2$.
+
+\subsection{Incidences with bounded row depths}
+
+It remains to consider
+\begin{equation}\label{eq:large}
+ (nz)^{1/3}\ge4(m+n).
+\end{equation}
+We use a rectangular point--line grid of the type underlying
+the incidence bound of Szemer\'edi and Trotter~\cite{st},
+and the incidence-to-Monge argument of Chan~\cite[Section~4]{chan}.
+There are three constraints. We need the same \emph{fixed}
+rank on all inputs, a bound on the depth of \emph{every}
+row, and enough strict Monge slack to change individual
+entries. We give the details to track all three constraints
+for rectangular dimensions.
+
+Set
+\begin{equation}\label{eq:params}
+\begin{split}
+ g&=\ceil{m^2n/z},\\
+ a&=\floor{(m^2/(8ng))^{1/3}},\qquad
+ b=\floor{(n^2/(8mg))^{1/3}} .
+\end{split}
+\end{equation}
+Since $0<z\le m^2n/2$, we have $g\le2m^2n/z$. The two real
+cube roots are at least $(z/(16n^2))^{1/3}$ and
+$(nz/(16m^3))^{1/3}$, respectively. By Eq.~\eqref{eq:large}
+they exceed one. Rounding down keeps at least half of each.
+
+One group consists of the integer grid points
+\[
+ 1\le x\le a,\quad 1\le y\le 2ab
+\]
+and the lines of slope $s$ and intercept $t$ for integers
+$1\le s\le b$ and $1\le t\le ab$. Each line contains exactly
+$a$ grid points. We use the residual $sx+t-y$ of a line and
+a point. Figure~\ref{fig:grid} shows the local construction.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=1.15cm,y=.29cm,font=\small]
+\foreach \t in {1,...,6}{
+ \draw[winink!65] (1,\t+1)--(3,\t+3);
+ \draw[wingreen!80,dashed] (1,\t+2)--(3,\t+6);
+}
+\foreach \x in {1,2,3}{
+ \foreach \y in {1,...,12}
+  \fill[winink] (\x,\y) circle (1.05pt);
+ \node[below] at (\x,.54) {\x};
+}
+\foreach \y in {1,4,8,12} \node[left] at (.87,\y) {\y};
+\draw[wingreen,very thick] (1,4)--(3,8);
+\foreach \x/\y in {1/4,2/6,3/8}
+ \filldraw[fill=white,draw=wingreen,thick] (\x,\y) circle (2.15pt);
+\draw[winink!65] (3.4,11)--(4.05,11) node[right,black] {$s=1$};
+\draw[wingreen,dashed] (3.4,9)--(4.05,9) node[right,black] {$s=2$};
+\draw[wingreen,very thick] (3.4,6)--(4.05,6)
+ node[right,black] {$y=2x+2$};
+\node[anchor=west,align=left] at (3.32,2.4) {36 points\\12 lines\\36 incidences};
+\end{tikzpicture}
+\caption{A group with $a=3$ and $b=2$. Each line meets the grid
+at three points. Open circles show the three zero residuals of
+one line. Multiple incidences at a point correspond to different
+matrix cells.}\label{fig:grid}
+\end{figure}
+
+For group $j=0,\ldots,g-1$ take $c=16j(a+1)(b+1)$.
+Move a point to $(c+x,-c^2-2cx+y)$ and replace a line by
+slope $-2c+s$ and intercept $c^2-cs+t$. For a point whose
+group offset differs from the line's offset by $d$, the
+new residual is
+\[
+ d^2+2dx+ds+sx+t-y .
+\]
+For $d=0$ this is the original residual. For $d\ne0$ it is
+at least $d^2-|d|(2a+b)-2ab>0$. All points are distinct and
+all lines are distinct, although slopes can repeat. Append
+distinct horizontal lines strictly above every point to
+reach $n$ columns. Use consecutive integer heights starting
+one above the maximum ordinate.
+
+There are $r=2ga^2b\le m/4$ grid rows and $gab^2\le n/8$
+grid columns. Each grid row has at most
+\begin{equation}\label{eq:small}
+ ab^2\le n/(8g)\le z/(8m^2)
+\end{equation}
+nonpositive residuals, since only the lines of its own
+group can contribute. The number of incidences satisfies
+\begin{equation}\label{eq:number}
+ I=ga^2b^2
+ \ \ge\ \frac{(mn)^{2/3}}{256g^{1/3}}
+ \ \ge\ \frac{(nz)^{1/3}}{256\sqrt[3]{2}} .
+\end{equation}
+
+\subsection{Fitting the rank and all row depths}
+
+If $2k\le mn$, keep the grid as constructed. Its total
+number of nonpositive cells is at most $z/(32m)\le k$,
+and $m-r$ rows have room for at least $k$ more positions.
+If $2k>mn$, reflect the entire configuration in the
+horizontal axis, negating slopes, intercepts and ordinates.
+The number of positive grid cells is now at most
+$z/(32m)\le mn-k$. The total number of grid cells is at
+most $mn/4<k$. In both cases the required number $K$ of
+nonpositive cells in the remaining $p=m-r$ rows lies in
+$[0,pn]$. No incidence has been lost.
+
+Put $v=\floor{z/m^2}\le n/2$. Require each new count to be
+in $[0,v]$ or $[n-v,n]$. For $j$ counts in the second
+interval, the possible integer sums fill
+\[
+ [j(n-v),\,j(n-v)+pv].
+\]
+Indeed start with $j$ copies of $n-v$ and all other entries
+zero, then add up to $v$ independently in every row.
+These intervals cover $[0,pn]$ since $(p+1)v\ge n$.
+To see the last inequality,
+Eq.~\eqref{eq:large} gives $z/m^2\ge64(m+n)^3/(m^2n)$,
+which is at least $64$ and at least $64n/m$. Thus
+$v\ge32n/m$, and $p\ge3m/4$. Choose counts summing to $K$.
+
+Double all heights, replacing $(s,t,y)$ by $(2s,2t,2y)$.
+Add one point per prescribed count at a distinct sufficiently
+negative integer abscissa. For example, let $B_0$ bound all
+absolute intercepts after doubling, and use
+$-2B_0-1,-2B_0-2,\ldots$. All $n$ line heights at each such
+abscissa are distinct even integers. Unequal integer slopes
+give distinct heights by the choice of abscissa, and parallel
+lines have distinct intercepts. An odd ordinate realizes
+any prescribed count without creating an incidence. Use
+one above the last selected height, or one below the first
+height for a zero count.
+
+We now have exactly $k$ nonpositive residuals, including all
+$I$ zeros. By Eq.~\eqref{eq:small} and the padding, every row
+has shorter depth at most $v$ for this selection. In particular
+$m^2 e_{\max}\le z$. All coordinates have magnitude bounded
+by a polynomial in $mn$.
+
+\subsection{From zero residuals to integer keys}
+
+Parallel lines in a grid cannot be separated by an invertible
+affine map. We use a projective change of coordinates with a
+positive denominator throughout this finite configuration.
+Let $B$ be the largest absolute coordinate, slope or intercept
+now in use and put $L=16(B+1)^2$. Map a point to
+\[
+ X=\frac{Lx+y}{L+x},\qquad Y=\frac{Ly}{L+x}.
+\]
+For each line put $u=Ls-t$ and use the new slope and
+intercept
+\[
+ S=\frac{Lu}{L^2+u},\qquad T=\frac{L^2t}{L^2+u}.
+\]
+The new residual satisfies
+\begin{equation}\label{eq:proj}
+ S X+T-Y=\frac{L^3(sx+t-y)}{(L+x)(L^2+u)}.
+\end{equation}
+Both denominator factors are positive and bounded above by
+$2L$ and $2L^2$, respectively. This preserves the signs and
+all incidences, and the absolute value of a nonzero residual
+is at least $1/4$.
+
+All new abscissae are distinct. Indeed
+$|X-x|=|y-x^2|/(L+x)<1/3$, and fixed $x$ gives distinct
+values for distinct $y$. All new slopes are distinct since
+$L>2B$ separates the integers $Ls-t$ and $Lu/(L^2+u)$
+is strictly increasing in $u$ on the relevant interval.
+Sort points by increasing $X$ and lines by decreasing $S$.
+For two distinct points the gap in $X$ is at least
+$1/(4L^2)$ by rational separation. For two distinct lines
+the gap in $S$ is at least $1/(4L^4)$. Write
+$M_{ij}=S_j X_i+T_j-Y_i$. For any $i<i'$ and $j<j'$,
+\begin{align*}
+ &M_{ij'}+M_{i'j}-M_{ij}-M_{i'j'}\\
+ &\qquad=(X_{i'}-X_i)(S_j-S_{j'})\ \ge\ 1/(16L^6).
+\end{align*}
+
+Multiply by $256L^6$ and round each entry down. The strict
+Monge slack is at least $14$, since rounding down loses less
+than two units on the positive side of each difference.
+Zeros remain zero and nonzero integer parts have absolute
+value greater than four. Add the residues $\rho_{ij}$ of
+Eq.~\eqref{eq:residues}. They preserve the slack and ensure
+global distinctness. Multiplication by $mn+1$ at the end
+gives polynomially bounded integer keys.
+
+\term{Single-cell alternatives}
+Before clearing denominators, the answer is the largest of
+the $I$ incidence keys, all in $(0,1)$. Raise any one of
+these keys by one. It becomes the new maximum selected key
+in $(1,2)$, below every unselected key. This keeps \emph{all}
+selected positions fixed, preserves distinctness, and loses
+at most one unit of strict Monge slack. In particular all
+$d_i$ and $F$ remain unchanged. The access argument gives
+$\Omega(I)$ expected probes, both for selection of the
+value and for verification of the baseline answer. By
+Eq.~\eqref{eq:number} this proves Theorem~\ref{thm:envelopes}
+and its specialization Theorem~\ref{thm:lower}. A task
+requiring only the set of selected positions would have
+the same answer on all these alternatives.

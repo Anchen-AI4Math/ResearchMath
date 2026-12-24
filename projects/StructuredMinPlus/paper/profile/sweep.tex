@@ -1,0 +1,162 @@
+\section{Finding intervals for the row counts}\label{sec:sweep}
+
+Write $A_i[j]$ for the $j$th smallest key in row $i$.
+For now we specify which ranks to request. Section~\ref{sec:batches}
+accounts for their cost. Our first goal is to identify short
+intervals containing the unknown $d_i$.
+
+\subsection{Displacement from the average}
+
+Fix a depth $h$ with $1\le 2h\le n$. Put
+\[
+ T_h=\card{\{i:d_i\ge h\}},\qquad
+ S_h=\card{\{i:d_i>n-h\}}.
+\]
+These count, respectively, the low endpoints $A_i[h]$ and
+high endpoints $A_i[n-h+1]$ at most $x$. Their difference
+is $p_h$. Neither count is available to the algorithm. The
+ratio $k/n$ gives an estimate of both.
+
+\begin{lemma}\label{lem:displace}
+For either $M=T_h$ or $M=S_h$,
+\begin{equation}\label{eq:displace}
+\begin{split}
+ |nM-k|&\le (n-2h)p_h+\sum_{j=1}^h p_j\\
+        &\le n\sqrt{Z/h}.
+\end{split}
+\end{equation}
+The first upper bound is also at most $(n-h)H/h$.
+\end{lemma}
+\begin{proof}
+Replace a row's contribution by $n$ if the row is counted
+in $M$ and by zero otherwise. On either side of the interval
+$[h,n-h]$ the error is exactly $e_i$. Inside it the error
+is at most $n-h$. Thus the sum of absolute errors is at most
+$(n-2h)p_h+\sum_i\min(e_i,h)$, giving the first inequality.
+For the second use $p_j\le\sqrt{Z/j}$ and
+\[
+ \sum_{j=1}^h j^{-1/2}
+ \le 2\sum_{j=1}^h(\sqrt j-\sqrt{j-1})=2\sqrt h.
+\]
+Finally, the error of either kind is at most $(n-h)e_i/h$.
+\end{proof}
+
+\subsection{Two endpoint orders}
+
+Run the following procedure with a tentative bound $U$ on
+$Z$. Initially every row is active and $h=1$. At a step with
+$2h<n$, query the two endpoint ranks in the $r$ active rows.
+Some rows have already received a permanent interval for
+their counts. Let $F$ count those assigned an interval at
+the high end. Compute
+\begin{equation}\label{eq:interval}
+\begin{split}
+ B &= \floor{n\sqrt{U/h}},\\
+ l &= \max\{0,\ceil{(k-B)/n}-F\},\\
+ u &= \min\{r,\floor{(k+B)/n}-F\}.
+\end{split}
+\end{equation}
+These cutoffs use only integer arithmetic, for example by
+taking the integer square root of $\floor{n^2 U/h}$.
+Reject the guess if $l>u$. Let $P$ consist of the $u$
+smallest low endpoints and $Q$ of the $l$ smallest high
+endpoints, identifying each endpoint with its row. Reject
+unless $Q\subseteq P$.
+
+\begin{itemize}
+\item Assign $[0,h-1]$ to each active row outside $P$.
+\item Assign $[n-h+1,n]$ to each row in $Q$.
+\item Retain $P\setminus Q$ as active, add $l$ to $F$,
+and double $h$.
+\end{itemize}
+Stop if there are no active rows or if $2h\ge n$, assigning
+$[0,n]$ to each remaining active row. Figure~\ref{fig:sweep}
+shows one step.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=.39cm,y=.405cm,font=\small]
+\fill[winpale] (4,.5) rectangle (8,8.5);
+\foreach \i/\q/\lab in {1/0/Low,2/0/Low,3/2/Keep,4/5/Keep,5/7/Keep,6/10/Keep,7/12/High,8/12/High}{
+  \pgfmathtruncatemacro{\r}{9-\i}
+  \node[anchor=east] at (-.58,\r) {\i};
+  \draw[winink!35] (0,\r-.29) rectangle (12,\r+.29);
+  \ifnum\q>0
+   \fill[winink!83] (0,\r-.29) rectangle (\q,\r+.29);
+  \fi
+  \node[anchor=west] at (12.25,\r) {\lab};
+}
+\foreach \j in {4,8} \draw[wingreen,thick,dashed] (\j,.5)--(\j,8.5);
+\node[anchor=east] at (-.58,9.3) {$i$};
+\foreach \j in {0,4,8,12} \node at (\j,9.3) {\j};
+\end{tikzpicture}
+\caption{A step at depth four. The bars show the true prefix
+lengths in eight rows of length twelve. Take
+$A_i[j]=(j-d_i,i)$ and $k=48$. Here $U=Z=32$, $F=0$,
+$B=33$, $l=2$ and $u=6$. Four rows continue, including
+both with a cut in the shaded interval. The search sees
+only the endpoint orders.}\label{fig:sweep}
+\end{figure}
+
+\begin{lemma}\label{lem:sweep}
+If $U\ge Z$, every assigned interval contains the true
+contribution of its row and no rejection occurs. For any
+guess, at most $2\sqrt{U/h}$ rows continue after depth $h$.
+\end{lemma}
+\begin{proof}
+Induct on the steps, assuming earlier assignments valid.
+An earlier low row contributes to neither $T_h$ nor $S_h$.
+An earlier high row contributes to both. Hence exactly
+$T_h-F$ active low endpoints and $S_h-F$ active high endpoints
+are at most $x$. By Lemma~\ref{lem:displace},
+\[
+ l\le S_h-F\le T_h-F\le u.
+\]
+Consequently $P$ contains every active row with $d_i\ge h$,
+while $Q$ contains only rows with $d_i>n-h$. This proves
+both the containment and the correctness of the assignments.
+For any nonrejected step the number continuing is exactly
+$u-l\le2B/n$, independently of the induction hypothesis.
+\end{proof}
+
+\subsection{One residual selection and a certificate}
+
+Write $[a_i,b_i]$ for the final intervals. Reject if
+$\sum_i a_i>k$ or $\sum_i b_i<k$. Set aside the first $a_i$
+positions in each row. In the union of the lists
+\[
+ A_i[a_i+1],\ldots,A_i[b_i]
+\]
+take the smallest $k-\sum_i a_i$ keys. Empty lists and an
+empty requested prefix are allowed. Add the numbers taken
+to the $a_i$ to obtain tentative counts $f_i$.
+
+Use the original rows to compute
+\begin{equation}\label{eq:certificate}
+ y=\max_{i:f_i>0} A_i[f_i],\qquad
+ z'=\min_{i:f_i<n} A_i[f_i+1],
+\end{equation}
+with an empty minimum taken as $+\infty$. Accept if and
+only if $y<z'$, returning $y$ and the $f_i$. Discard the
+whole attempt on rejection.
+
+\begin{lemma}\label{lem:exact}
+Every accepted answer is correct. If $U\ge Z$, the
+procedure accepts.
+\end{lemma}
+\begin{proof}
+The proposed prefixes contain $k$ positions in total.
+Equation~\eqref{eq:certificate} checks that every one
+precedes every outside key, and identifies the largest
+included key. Conversely, if the intervals contain the
+true counts, all positions set aside are selected, and
+all positions beyond their right endpoints are excluded.
+The residual selection therefore gives precisely $d_i-a_i$
+new positions in each row. Lemma~\ref{lem:sweep} applies
+when the guess is sufficient.
+\end{proof}
+
+For example, with rows $(1,2,4)$ and $(3,5,6)$ and rank
+three, a zero budget assigns the entire first row and none
+of the second. The sums agree, but $4>3$ at the boundary.
+This illustrates why a check on the total alone is insufficient.

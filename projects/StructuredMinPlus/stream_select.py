@@ -11,36 +11,53 @@ from bounded import _block_pivot, _distinct_budget, _tape, _trials, bounded_quot
 from product_bound import _smawk
 from quotas import _nth, _take
 from short_seed import _prime
-from streaming import stream_report
+from count_search import counted_report
 
 
-def stream_quotas(n, key, quotas, *, rng=None, stats=None):
-    """Yield the requested row prefixes using one tape shared by all batches."""
-    quotas = list(quotas)
-    if (type(n) is not int or n < 0 or
-            any(type(q) is not int or not 0 <= q <= n for q in quotas)):
-        raise ValueError("dimensions or quota")
-    if not any(quotas):
-        return
+def stream_quotas(n, key, quotas, *, rng=None, stats=None, _fixed=None):
+    """Read valid quotas once and keep at most one positive batch.
+
+    A malformed later request can be detected after earlier batches have
+    been written. Use an input sequence and validate it first if needed.
+    """
+    if type(n) is not int or n < 0:
+        raise ValueError("width")
     st = Counter()
-    fixed = _tape(_prime(n), rng, st)
-    jobs = [i for i, q in enumerate(quotas) if q]
-    lo = 0
-    while lo < len(jobs):
-        hi, size = lo, 0
-        while hi < len(jobs) and size < n:
-            size += quotas[jobs[hi]]
-            hi += 1
+    fixed = _fixed
+    jobs = enumerate(quotas)
+    while True:
+        local, requests = [], []
+        size = 0
+        for i, q in jobs:
+            if type(q) is not int or not 0 <= q <= n:
+                raise ValueError("quota")
+            if q:
+                local.append(i)
+                requests.append(q)
+                size += q
+                if size >= n:
+                    break
+        if not local:
+            break
+        if fixed is None:
+            fixed = _tape(_prime(n), rng, st)
         st["batches"] += 1
         st["max_batch"] = max(st["max_batch"], size)
-        local = jobs[lo:hi]
         out = bounded_quotas(n, lambda i, j: key(local[i], j),
-                             [quotas[r] for r in local], stats=st, _fixed=fixed)
+                             requests, stats=st, _fixed=fixed)
+        # Order the answers within rows by a single linear-time transpose.
+        by_column = [[] for _ in range(n)]
+        for row, cols in enumerate(out):
+            for j in cols:
+                by_column[j].append(row)
+            cols.clear()
+        for j, ids in enumerate(by_column):
+            for row in ids:
+                out[row].append(j)
         for i, cols in zip(local, out, strict=True):
             for j in cols:
                 yield i, j
-        del out, cols
-        lo = hi
+        del out, cols, by_column
     if stats is not None:
         stats.update(st)
 
@@ -123,8 +140,8 @@ def _rank_attempt(u, n, key, k, size, p, params, reporter, st, *, _layout=None):
         def cells():
             if _layout is not None:
                 return _layout.stream(key, lambda i, j: key(i, j) <= pivot, reporter)
-            return stream_report(u, n, key, lambda i, j: key(i, j) <= pivot,
-                                 coefficients=reporter)
+            return counted_report(u, n, key, lambda i, j: key(i, j) <= pivot,
+                                  ordered=False, coefficients=reporter)
         length = 0
         for _ in cells():
             length += 1
@@ -134,6 +151,12 @@ def _rank_attempt(u, n, key, k, size, p, params, reporter, st, *, _layout=None):
         if length < k:
             st["short"] += 1
             return None
+    return _reduce_candidates(cells, u, n, key, k, size, length, p, params, st)
+
+
+def _reduce_candidates(cells, u, n, key, k, size, length, p, params, st):
+    """Find an exact rank in a replayable set of distinct matrix coordinates."""
+    assert size == u+n and 1 <= k <= length <= u*n
     low = high = None
     rank = k
     for start in (4, 7):
@@ -159,25 +182,27 @@ def _rank_attempt(u, n, key, k, size, p, params, reporter, st, *, _layout=None):
     return _nth(keys, rank-1)
 
 
-def stream_global(m, n, key, k, *, rng=None, stats=None):
-    """Yield the unordered k smallest cells under globally distinct keys.
+def _retained(m, n, key, k, st):
+    """Maintain the smallest k row minima in original row order."""
+    if m <= k:
+        return range(m)
+    live = []
+    for base in range(0, m, n):
+        height = min(m-base, n)
+        wins = _smawk(height, n, lambda i, j: key(base+i, j))
+        st["prune_blocks"] += 1
+        for i, j in enumerate(wins, base):
+            live.append((i, j))
+            if len(live) == 2*k:
+                live = _take(live, k, lambda cell: key(*cell))
+    return [i for i, _ in _take(live, k, lambda cell: key(*cell))]
 
-    Keys may be comparable tuples or scalars, never None. A final exact
-    threshold pass is the only pass to emit any output.
-    """
-    if (any(type(x) is not int or x < 0 for x in (m, n, k)) or k > m*n):
-        raise ValueError("dimensions or rank")
-    if k == 0:
-        return
-    rows = list(range(m))
-    if m > k:
-        wins = _smawk(m, n, key)
-        rows = _take(rows, k, lambda i: key(i, wins[i]))
+
+def _exact_rank(m, n, key, k, p, tape, reporter, st):
+    """No output. Use one fixed set of quartics and one reporting cubic."""
+    rows = _retained(m, n, key, k, st)
     u = len(rows)
     size = u+n
-    st = Counter()
-    p = _prime(n)
-    tape, reporter = _tape(p, rng, st, params=10)
 
     def local(i, j):
         return key(rows[i], j)
@@ -186,16 +211,35 @@ def stream_global(m, n, key, k, *, rng=None, stats=None):
         st["attempts"] += 1
         threshold = _rank_attempt(u, n, local, k, size, p, params, reporter, st)
         if threshold is not None:
-            break
+            return threshold
         st["rejected"] += 1
-    else:
-        st["fallback"] += 1
-        threshold = _fallback_rank(u, n, local, k, size)
+    st["fallback"] += 1
+    return _fallback_rank(u, n, local, k, size)
+
+
+def stream_global(m, n, key, k, *, rng=None, stats=None):
+    """Yield the k smallest cells in (row, column) order.
+
+    Keys may be comparable tuples or scalars, never None. A final exact
+    threshold pass on the original matrix is the only pass to emit output.
+    """
+    if (any(type(x) is not int or x < 0 for x in (m, n, k)) or k > m*n):
+        raise ValueError("dimensions or rank")
+    if k == 0:
+        return
+    st = Counter()
+    p = _prime(n)
+    tape, reporter = _tape(p, rng, st, params=10)
+    threshold = _exact_rank(m, n, key, k, p, tape, reporter, st)
     # The exact threshold is independent of the entire random tape.
-    for i, j in stream_report(u, n, local, lambda i, j: local(i, j) <= threshold,
-                              coefficients=reporter):
+    hit = lambda i, j: key(i, j) <= threshold
+    if m*n <= 4*k:
+        final = ((i,j) for i in range(m) for j in range(n) if hit(i, j))
+    else:
+        final = counted_report(m, n, key, hit, coefficients=reporter)
+    for i, j in final:
         st["outputs"] += 1
-        yield rows[i], j
+        yield i, j
     assert st["outputs"] == k
     if stats is not None:
         stats.update(st)

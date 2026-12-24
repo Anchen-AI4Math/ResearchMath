@@ -1,0 +1,46 @@
+\section{Discussion}
+
+A single row depth can be large at little cost, while many
+rows at the same depth can make selection difficult. The
+quantity $Z$ captures this effect using the largest cost at any
+one depth. The search discovers which rows can still cross
+the cut without knowing the cut itself. In the lower bound,
+the incidence cells can force many probes even when every
+alternative has the same selected set.
+
+The bounds leave logarithmic factors open. The search incurs
+them both inside the row algorithm and when making repeated
+calls at different depths. A second question is the optimal
+dependence on $\lambda$. The lower bound puts a ceiling on
+$Z$ while allowing the order of the row counts to vary.
+It does not establish tightness of Eq.~\eqref{eq:chaincost}
+on classes with small $\lambda$ or of Eq.~\eqref{eq:variation}
+on classes of low variation. A third concerns representations of the input. If
+the matrix is specified by points and lines, a change to one
+geometric object can affect an entire row or column. A lower
+bound exploiting this representation would require a different
+argument.
+
+\section*{Availability of code and data}
+The accompanying supplement contains Python implementations of
+the reduction, the row index, the certificate check and the integer
+constructions, with generators and replay commands. The latitude
+sample is derived from public-domain Natural Earth data~\cite{earth}.
+The reference
+row procedures are for correctness tests. Lean checks selected
+statements about rank bounds, pruning, acceptance, the two-sided
+padding schedule, the algebra of
+the coordinate changes and a finite version of the randomized
+access argument. The program, the imported algorithmic result
+and the end-to-end complexity proofs require separate review.
+
+\section*{Use of artificial intelligence}
+OpenAI Codex generated the proposed algorithms and lower
+bounds, the mathematical arguments, the implementations and
+tests, the analysis of their outputs and the manuscript text.
+It also assisted with the literature search. This included
+the core research reasoning. No human researcher has yet
+independently established or verified the results of this
+draft. It is prepared for research assessment. Authorship,
+responsibility for the claims and eligibility for publication
+remain unresolved.

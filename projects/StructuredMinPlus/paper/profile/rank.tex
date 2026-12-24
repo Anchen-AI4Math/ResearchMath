@@ -1,0 +1,116 @@
+% Standard article if the publisher's fcs.cls is absent. See README.md.
+\newif\iffcsformat
+\IfFileExists{fcs.cls}{\fcsformattrue}{\fcsformatfalse}
+\iffcsformat
+  \documentclass[research]{fcs}
+  \ifdefined\XeTeXversion\microtypesetup{expansion=false}\fi
+\else
+  \documentclass[11pt,a4paper]{article}
+  \usepackage[a4paper,margin=27mm,headheight=15pt]{geometry}
+  \usepackage{amsmath,amsthm,amssymb,booktabs,graphicx,tikz,fancyhdr}
+  \usepackage[colorlinks=true,linkcolor=black,citecolor=teal,urlcolor=teal]{hyperref}
+  \theoremstyle{definition}
+  \newtheorem{lemma}{Lemma}
+  \newtheorem{theorem}{Theorem}
+  \newtheorem{proposition}{Proposition}
+  \newtheorem{corollary}{Corollary}
+  \newtheorem{example}{Example}
+  \date{}
+  \pagestyle{fancy}
+  \renewcommand{\headrulewidth}{0pt}
+  \setlength{\parskip}{2.2pt}
+\fi
+\newcommand{\papertitle}{Adaptive selection in totally monotone matrices}
+\newcommand{\runningtitle}{Adaptive selection in totally monotone matrices}
+\newcommand{\keyterms}{Total monotonicity, Monge matrices, order statistics,
+adaptive algorithms, query complexity}
+\newcommand{\abstracttext}{%
+How difficult is it to select a median when most rows of a matrix lie
+almost entirely on one side of it? We consider selection of the $k$th
+smallest key in a totally monotone matrix with $m$ rows, $n$ columns
+and constant-time entry access. The rows need not be sorted. For
+the unknown answer, let $p_h$ count the rows with at least $h$
+entries on each side of the cut after rank $k$, and put
+$Z=\max_{h\ge1} h p_h^2$. We obtain expected time
+$\tO(m+n+(nZ)^{1/3})$, where the notation suppresses logarithmic
+factors. The algorithm also returns the contribution of every row
+to the first $k$ positions. At each depth we compare the number
+of rows reaching that depth to $k/n$, then narrow the range of
+possible counts. Aligning later queries on common grids exploits
+order among the unknown counts. In a square matrix this gives
+expected time $\tO(n^{6/5})$ when the counts have total
+variation $O(n)$, even if every count differs. The reduction
+uses published algorithms for prescribed row ranks.
+For every fixed rank and every feasible ceiling on $Z$,
+the first bound is tight up to logarithmic factors in the
+worst case. The lower bound holds
+for strictly Monge matrices with distinct integer entries,
+even when the algorithm knows the ceiling. The same technique
+supports checking proposed answers and counting against
+row-specific thresholds. The first bound extends to partial
+matrices in which each column is defined on an interval of rows.
+A separate deterministic implementation for complete matrices
+lists the shorter side of each cut in near-linear time in the
+dimensions and the total number of indices listed. An alternative
+index reuses adjacent pairs that persist between sorted rows.}
+\title{\papertitle}
+\newcommand{\paperstatus}{Research draft for independent review}
+\newcommand{\authorblock}{\author{Author information pending}}
+\newcommand{\correspondence}{pending}
+\newcommand{\biographies}{}
+\newcommand{\declarations}{%
+\section*{Acknowledgements and funding}
+Human research contributions have yet to be established.
+Acknowledgements and funding information are unconfirmed.
+\section*{Competing interests}
+No author declarations have been made.}
+\IfFileExists{researchers.tex}{\input{researchers.tex}}{}
+\iffcsformat
+  \shorttitle{\runningtitle}
+  \corremail{\correspondence}
+  \fcssetup{received={---},accepted={---},copyright={\paperstatus}}
+\fi
+\authorblock
+\hypersetup{pdftitle={\papertitle},pdfauthor={},pdfsubject={Algorithms and data structures}}
+\fancyhf{}
+\fancyhead[L]{\small\sffamily\runningtitle}
+\fancyhead[R]{\small\sffamily\paperstatus}
+\fancyfoot[C]{\thepage}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\thepage}}
+\setlength{\emergencystretch}{1.8em}
+\newcommand{\tO}{\widetilde{O}}
+\newcommand{\tTh}{\widetilde{\Theta}}
+\newcommand{\floor}[1]{\left\lfloor #1\right\rfloor}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\card}[1]{\left|#1\right|}
+\newcommand{\term}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\definecolor{winink}{HTML}{123B58}
+\definecolor{wingreen}{HTML}{057464}
+\definecolor{winpale}{HTML}{E8F4F1}
+\iffcsformat
+  \begin{abstract}\abstracttext\end{abstract}
+  \keywords{\keyterms}
+\fi
+\begin{document}
+\iffcsformat\else
+  \maketitle
+  \begin{abstract}\abstracttext\end{abstract}
+  \noindent\textbf{Keywords}\quad\keyterms
+\fi
+\input{intro}
+\input{sweep}
+\input{batches}
+\input{chains}
+\input{variants}
+\input{tails}
+\input{direct}
+\input{index}
+\input{partial}
+\input{lower}
+\input{counts}
+\input{checks}
+\input{scope}
+\declarations
+\input{references}
+\biographies
+\end{document}

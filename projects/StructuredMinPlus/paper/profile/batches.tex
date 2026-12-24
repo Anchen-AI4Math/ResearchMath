@@ -1,0 +1,145 @@
+\section{The cost of row queries}\label{sec:batches}
+
+\subsection{Selection on aligned grids}
+
+A \emph{round} requests at most one position in each row.
+All requests in a round are fixed before any of their answers
+are used. For the residual selection of Section~\ref{sec:sweep}
+we need few rounds, and we will also need control of the
+positions themselves.
+
+\begin{lemma}\label{lem:blocks}
+In $m$ sorted lists of total length at most $N_0$, a specified
+prefix of their union can be found, as counts in the lists,
+in $O(\log(2N_0))$ rounds and
+$O(m\log(2m)\log(2N_0))$ additional time, for $N_0\ge1$.
+Each query is at a multiple of a power of two $g$ within
+$16g$ of its list's final prefix length. This last assertion
+holds in the original coordinates when the lists are
+intervals of longer lists and the prefix lengths include
+the initial offsets.
+\end{lemma}
+
+\begin{proof}
+Maintain a current interval of possible prefix lengths
+$[a_i,b_i]$ in each original list. Positions through $a_i$
+have already been included and those after $b_i$ excluded.
+Write $N=\sum_i(b_i-a_i)$ and let $s$ be the number still
+needed. Finish directly if $s=0$ or $s=N$.
+
+For each positive length $t=b_i-a_i$ use the largest power
+of two $g$ at most $t/8$, or one if $t<8$. Query precisely
+the positions divisible by $g$ in $(a_i,b_i]$. These are the
+representatives. Each has weight equal to its distance from
+the previous one, measuring from $a_i$ for the first. A
+short suffix may have no representative. Since $t<16g$,
+there are at most sixteen queries in this list and each is
+within $16g$ of its ultimate prefix length.
+
+Sort all representatives by key. Write $C(v)$ for the
+cumulative weight through key $v$ and set
+\[
+ E=\sum_i(g_i-1),\qquad W=\max_i g_i
+\]
+over nonempty lists. The true number of remaining keys at
+most $v$ lies in $[C(v),C(v)+E]$. In each list at most one
+block interior or the final suffix is missed. We have
+$E\le N/8$ and $W-1\le N/8$. If $E=0$, all positions are
+available and the sorted order gives the desired counts.
+
+Otherwise discard on the left every whole block whose
+representative has cumulative weight strictly less than
+$s-E$. The rank estimate shows that all discarded positions
+belong to the requested prefix. The weight discarded is at
+least $s-E-W$, since the next block has weight at most $W$
+and the total represented weight is at least $N-E$.
+
+Let $v$ be the first representative reaching weight $s$, if
+it exists. The desired position is at most $v$. Exclude in
+each list the first representative strictly larger than $v$
+and all positions following it, retaining the interior before
+that representative. Before the left discards this leaves
+at most $C(v)+E\le s+W-1+E$ positions. If no representative
+reaches $s$, use no right discards. In this case $N<s+E$.
+Thus in both cases at most $2E+2W-1\le N/2+1$ positions
+remain after both discards. Since $E>0$ implies $N>8$,
+this is at most $3N/4$. Adjust the intervals and $s$ and
+repeat. Each iteration uses at most sixteen rounds.
+\end{proof}
+
+The lemma also works for nondecreasing lists with ties,
+using list and position as final comparison fields. If
+the value at the cut is needed, take the largest key in
+the nonempty prefixes using one more round.
+
+\subsection{Prescribed row ranks}
+
+We use Theorem~3.3 of Chan~\cite{chan}. On a totally monotone
+matrix with $r$ rows and $n$ columns, a specified rank $q_i$
+can be answered in each row in expected time
+\begin{equation}\label{eq:chan}
+ \tO\bigl(r+n+(rnQ)^{1/3}\bigr),\qquad Q=\sum_i q_i.
+\end{equation}
+Use a subset of rows in original order, with an index array
+for constant-time access. To ask for ranks from the high
+end, reverse both column order and key order. A win by a
+later column then means the original later column has a
+smaller original key. This comparison persists downwards
+by Eq.~\eqref{eq:tm}.
+
+For an original position $j$ use the closer end, breaking a
+tie towards the low end. Group a round by direction and by
+distance $q_i=\min(j,n+1-j)$. Distance one is its own
+class. The other classes are $(h,2h]$ for powers of two
+$h\ge1$.
+
+\begin{lemma}\label{lem:mass}
+In an attempt with guess $U$, including a rejected one, a
+group of $r$ queries from one round in class $(h,2h]$
+satisfies $rQ\le 8U$.
+\end{lemma}
+\begin{proof}
+To query a distance greater than $h$, the row must have
+survived depth $h$. Indeed, every row assigned a permanent
+interval at depth $h$ has all its residual positions within
+distance $h$. Even the extra positions in
+Eq.~\eqref{eq:certificate} have this property. And a row
+fully accessible at depth $h$ has no position farther away.
+Thus Lemma~\ref{lem:sweep} gives $r\le2\sqrt{U/h}$.
+Consequently $rQ\le 2hr^2\le 8U$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}]
+Start with $U_0=\floor{(m+n)^3/n}$ and double $U$ on
+rejection. By Lemma~\ref{lem:exact} the last attempt has
+$U\le\max(U_0,2Z)$ and returns the correct value and
+counts. For distance one, $Q=r$ and $(nr^2)^{1/3}\le n+r$.
+The other groups each cost $\tO(m+n+(nU)^{1/3})$ by
+Lemma~\ref{lem:mass} and Eq.~\eqref{eq:chan}.
+
+There are $O(\log(2n))$ classes per round. Two rounds per
+depth, one application of Lemma~\ref{lem:blocks}, and the two
+boundary rounds suffice. Thus the number of rounds per attempt
+is $O(\log(2mn))$. Local work per round is $O(m\log(2m))$,
+and there are $O(\log(2mn))$ attempts since $Z\le m^2n$.
+The reduction uses $O(m)$ words beyond the input and the
+space of one row-selection call.
+
+We use exact row ranks in the model of Ref.~\cite{chan}.
+The next requests depend on the answers, independently
+of the time used to obtain them. With fresh randomness for
+each call one can condition on all previous answers and
+sum the expected costs. The boundary checks detect a wrong
+prefix given exact ranks. They do not correct errors in the
+row algorithm. We make no further claim on space or random
+bits for that algorithm.
+\end{proof}
+
+\term{Zero depth}
+One can test $Z=0$ in deterministic $O(m+n)$ time. Require $n$
+to divide $k$. Find row minima and maxima by SMAWK and select
+the $k/n$ rows with smallest minima by linear-time
+selection~\cite{bfprt}. The largest maximum of these rows
+must be strictly below the smallest minimum outside, with
+an empty outside treated as $+\infty$. This is necessary
+and sufficient. On success that largest maximum is the answer.

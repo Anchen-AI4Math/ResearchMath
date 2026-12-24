@@ -1,0 +1,177 @@
+\section{Columns defined on intervals}\label{sec:partial}
+
+For a partial matrix require Eq.~\eqref{eq:tm} whenever the four
+entries there are defined. A column is given by a sorted sequence
+of disjoint intervals of row indices on which it is defined.
+There are $s$ intervals in total. No monotonicity of interval
+endpoints or contiguity in a row is required. This setting
+includes the interval columns studied for row minima in
+Ref.~\cite{partial}. Count only defined entries, using the
+defined length $n_i$ of each row in Eq.~\eqref{eq:profile}.
+An empty row has count and depth zero.
+
+\begin{theorem}\label{thm:partial}
+For any valid rank among the defined entries, the value and all
+row counts can be found in expected time
+\begin{equation}\label{eq:runs}
+ \tO\bigl(m+n+s+(sZ)^{1/3}\bigr).
+\end{equation}
+A deterministic alternative takes $\tO(m+n+s+H)$ time.
+When each column has at most one interval, the expected bound
+reduces to that of Theorem~\ref{thm:upper}.
+\end{theorem}
+
+\subsection{A disjoint decomposition}
+
+Build a balanced binary tree on the row indices. Decompose each
+input interval into maximal tree nodes contained in it. At each
+tree level there are at most two partially intersected nodes, so
+an interval contributes $O(\log(2m))$ nodes. At a node collect
+all assigned columns in increasing order, omitting nodes with
+no columns. Each resulting rectangle is complete and totally
+monotone. No column appears twice at one node. The rectangles
+partition the defined cells. Their total height $R$ is
+$O(m\log(2m))$ and their total width $C$ is $O(s\log(2m))$.
+Scanning the interval descriptions in column order and
+traversing the tree suffices to construct this representation
+in $\tO(m+n+s)$ time.
+
+Use one implicit sorted list per row of each rectangle, with
+access by rank within that rectangle. A physical row is split into at most
+$\rho=1+\ceil{\log_2 m}$ lists. Write $Z'$ and $H'$ for the
+parameters on the $R$ lists. In any physical row the depths
+of its lists sum to at most its depth, since their sum is at
+most both the number selected and the number excluded. Thus
+$H'\le H$. If at least $j$ lists in a row have depth at least
+$h$, that row has depth at least $jh$. Counting lists by
+layers gives
+\[
+ p'_h\le\sum_{j=1}^{\rho}p_{jh}
+ \le\sqrt{Z/h}\sum_{j=1}^{\rho}j^{-1/2}
+ \le 2\sqrt{\rho Z/h}.
+\]
+Consequently $Z'\le4\rho Z$. It remains to search lists of
+different lengths without knowing the individual counts.
+
+\subsection{Why unequal gaps matter}
+
+Consider the three lists
+\[
+ (1,2,3),\quad (4,5,6),\quad(0,7,8,\ldots,14)
+\]
+with $k=7$. The counts are $(3,3,1)$, so $Z'=1$. At depth
+one, the lower pivot is $0$ and the upper pivot is $6$.
+The lower endpoints $1$ and $4$ both lie in $(0,6]$,
+although just one list crosses the cut. Taking one extra
+lower endpoint would incorrectly freeze the second list
+at its lower endpoint. The long gap has enough weight to
+displace several short lists.
+
+Allow each live list to have its own dyadic depth $h$.
+If its length is at most $2h$, make the entire list accessible
+and remove it from the live set. Otherwise its gap width is
+its length minus $2h$. Group live lists by $h=2^t$ and
+$W=2^v$, where the width is in $[W,2W)$. Give a group $G$
+priority $2v-t$. Start at depth one. Use the following steps
+until no group remains.
+\begin{enumerate}
+\item Form the two rank bounds $\ell,u$ using \emph{all}
+lists as in Section~\ref{sec:tails}, allowing different gap
+widths. Lemma~\ref{lem:blocks} works unchanged with the total
+list length in place of $mn$.
+\item For a guess $U$ on $Z'$ compute
+\begin{align*}
+ b_G&=\min\bigl(|G|,\floor{\sqrt{U/h_G}}\bigr),\\
+ E&=\sum_G(2W_G-1)b_G.
+\end{align*}
+\item Process every group of maximum priority, using these
+same pivots and $E$. Within $G$ use the two endpoint rules
+of Lemma~\ref{lem:prune} with $c=\floor{E/W_G}$. Test for
+double exclusion and the cap $3c+1$ before doubling the
+depth of any survivor of this group. All lower-priority
+groups wait.
+\end{enumerate}
+A survivor's width decreases and its depth doubles. Thus
+the maximum integer priority strictly decreases. Its original
+range has length $O(\log(2C))$, so there are at most this many
+steps. Finish with the checks of Lemma~\ref{lem:accept}, and
+sum the accepted counts by physical row.
+
+If $U\ge Z'$, at most $b_G$ lists in $G$ cross the true cut.
+The two inclusive count errors at $x$ are bounded by the
+sum of crossing widths and hence by $E$. The enclosure
+$\ell\le x\le u$ still follows from the strict and inclusive
+counts. Each endpoint charged as in Eqs.~\eqref{eq:jumpL}
+and~\eqref{eq:jumpR} contributes at least its own width.
+Thus at most $\floor{E/W_G}$ such endpoints of either kind
+belong to $G$. This also bounds the number of crossing lists
+in $G$. The freezing and cap proofs now apply within the
+group. The final acceptance argument works for any guess.
+
+\subsection{Cost of processing a group}
+
+Let $A$ be the current number of groups, at most
+$O(\log^2(2C))$. In a maximum-priority group with parameters
+$h,W$, every group $G$ satisfies
+$W_G/\sqrt{h_G}\le W/\sqrt h$. Thus, even on a failed attempt,
+\[
+ c\le \frac{2}{W}\sum_G W_G\sqrt{U/h_G}
+ \le 2A\sqrt{U/h}.
+\]
+Each pair $(h,W)$ can be processed only once, since the
+maximum priority strictly decreases. For fixed $h$ there
+are $O(\log(2C))$ possible $W$. By the cap, a round has at
+most $\tO(1+\sqrt{U/h})$ requests of distances in $(h,2h]$,
+including those from lists frozen later.
+
+Within one such distance class and direction, let $r_j$
+denote the number of requests in rectangle $j$ of width
+$N_j$. Use Eq.~\eqref{eq:chan} separately in these rectangles.
+By H\"older's inequality the sum of their nonlinear terms,
+up to logarithmic factors, is at most
+\begin{align*}
+ &(2h)^{1/3}\sum_j N_j^{1/3}r_j^{2/3}\\
+ &\qquad\le (2hC)^{1/3}\Bigl(\sum_j r_j\Bigr)^{2/3}
+   =\tO\bigl(C+(CU)^{1/3}\bigr).
+\end{align*}
+Here $h\le C$. The linear terms and the distance-one class
+cost $\tO(R+C)$. Start with $U=\floor{(R+C)^3/C}$ and double
+on rejection. This proves the expected time bound using
+$Z'\le4\rho Z$.
+
+For the deterministic variant, use priority $v-t$, replace
+$\floor{\sqrt{U/h_G}}$ by $\floor{U/h_G}$ and start at
+$U=R+C$. A sufficient guess is $H'$. The same comparison
+now gives $c\le 2AU/h$. For each depth the total newly
+exposed length is $\tO(R+C+U)$, since a list doubles only
+after surviving its previous cap. Apply the explicit exposure
+procedure of Proposition~\ref{prop:direct} separately to the
+requests in each rectangle at each depth. The widths sum to
+at most $C$ for each such pass. The virtual selections use
+the stored tails. This proves Theorem~\ref{thm:partial}.
+
+\term{Checking physical counts}
+The bound in Eq.~\eqref{eq:runs} also holds for verification,
+using the proposed profile. No split of the candidate counts
+among rectangles is needed. After checking the ranges and
+sum, choose the proposed shorter side in each physical row
+and let $e$ be its size. In each of its lists, binary-search
+the count on that side of the proposed key, truncated at
+$e+1$. Count keys at most the proposal on the low side,
+and keys strictly greater on the high side. The truncated
+counts sum to $e$ exactly when the true counts do. Require
+a match to the proposed key among all probes. When the counts
+are correct and the key is present, the list containing it
+queries it as the last included or first excluded position of
+its searched prefix. For a query from distance $d>h$ the
+physical depth is at least $h$. At most $\rho p_h$ requests
+occur in its class, and the preceding cost analysis applies.
+
+\term{Geometric example}
+Replace the lines of Section~\ref{sec:variants} by nonvertical
+segments. Retain a point--segment pair only when the point's
+abscissa is in the horizontal projection of the segment.
+Sorting the points by abscissa and segments by decreasing slope
+gives interval columns. Theorem~\ref{thm:partial} selects a
+signed vertical difference and gives all contributions, even
+when consecutive columns have disjoint domains.

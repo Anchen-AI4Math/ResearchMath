@@ -1,0 +1,346 @@
+\section{Computational checks}\label{sec:checks}
+
+We tested the reduction, the deterministic entry algorithm
+and the integer constructions separately. The first experiment counts
+requests for prescribed row ranks.
+Its reference implementations either sort the requested
+rows or evaluate sorted positions from a known formula.
+The geometric algorithms of Ref.~\cite{chan} are external
+to these tests. We measure the number and distribution of
+requests made by the reductions.
+
+\subsection{Search and rejection}
+
+The outer reduction sees each row only through its rank
+queries. To enumerate its small inputs, assign the integers
+from $1$ to $mn$ to $m$ labeled lists of length $n$, in
+increasing order within each list. There are $(mn)!/(n!)^m$
+such interleavings. We considered dimensions $1\times1$,
+$1\times7$, $2\times n$ for $1\le n\le7$, and $3\times n$
+for $2\le n\le4$. The resulting $41{,}128$ interleavings
+gave $493{,}832$ choices of input and rank.
+
+We compared both reductions with direct enumeration. Every
+value and count vector agreed at the exact budget $Z$.
+We checked Eq.~\eqref{eq:displace} separately in
+$3{,}085{,}018$ cases, using all multisets of counts at
+$m,n\le10$ and all $1\le h\le n/2$. Across $4{,}492$
+additional tests with known admissible intervals, $750$
+iterations of the aligned search had insufficient total
+representative weight to reach the residual rank.
+
+We also tried $U=0$ on the $452{,}114$ interleaving and
+rank pairs with $Z>0$. The endpoint sweeps encountered
+$374{,}876$ empty cutoff intervals, $44{,}502$ violations
+of $Q\subseteq P$ and $32{,}306$ failed boundary checks.
+The remaining $430$ answers were correct. For the virtual
+completions, $219{,}112$ trials exceeded the cap and
+$119{,}282$ failed the inclusive-count test. The other
+$113{,}720$ trials returned the correct answer. The two
+failure distributions differ because the virtual selection
+uses additional information from the exposed tails.
+
+The threshold search passed $139{,}828$ combinations of
+prefix lengths. On two prescribed arrangements of keys,
+the verifier accepted all $80$ correct proposals and
+rejected all $7{,}680$ incorrect ones tested.
+
+\begin{table}[t]
+\caption{Batch calls and requested ranks at the median,
+$m=n=512$. C uses the two completions. S uses endpoint
+sweeps followed by aligned selection.}\label{tab:batches}
+\centering
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Profile & Calls (C) & Calls (S) & Ranks (C) & Ranks (S)\\
+\midrule
+Separated & 1091 & 155 & 215229 & 21848\\
+Depth one & 1184 & 165 & 219313 & 22728\\
+Spread & 1329 & 160 & 228519 & 25476\\
+Concentrated & 1514 & 178 & 206050 & 22259\\
+Balanced & 4708 & 375 & 635756 & 77661\\
+Decaying & 1935 & 312 & 213334 & 23074\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Batch calls}
+
+We compared the two completions with unaligned blocks (C)
+and endpoint sweeps with aligned blocks (S). In this test
+S prices general and equal-rank batches, with no dummy
+columns, starting at limit $4(m+n)$. Both methods include
+all attempts from $U_0$. The zero-depth shortcut is off.
+
+Table~\ref{tab:batches} uses rows with sorted keys
+$(j-d_i,i)$ for $j=0,\ldots,n-1$. Set
+$d_i=f_i$ and $d_{n+1-i}=n-f_i$ for $1\le i\le n/2$.
+In table order the vectors $f$ are zero, all ones,
+all $\floor{\sqrt n}$, the first $\floor{\sqrt n}$
+entries equal to $n/2$ with the rest zero, all $n/2$,
+and $\max(1,\floor{n/(2i^2)})$. Spread and concentrated
+both have $H=11{,}264$, with $Z=5{,}767{,}168$ and
+$495{,}616$ respectively. The count of calls is not
+monotone in $Z$. It ignores the cost of the ranks requested.
+
+On $220$ seeded random permutations with $m\le16$ and
+$n\le37$ we alternated the standard initial budget with
+zero, increasing zero to one on failure. S made fewer
+calls in $209$ cases, tied twice and used more calls in
+nine. The totals were $20{,}009$ calls and $83{,}629$
+requested ranks for S, compared with $156{,}928$ calls
+and $635{,}063$ requested ranks for C. The input
+permutations test the outer reductions, which require only
+the sorted positions within each row.
+
+\subsection{Padding and row order}
+
+For each tuple of admissible row orders at sizes
+$1\times4$, $2\times3$, $3\times3$, $2\times5$,
+$3\times4$ and $4\times4$, we tried every monotone rank
+vector from each end. Across $360{,}708$ padded matrices
+all $23{,}452{,}850$ comparisons of two columns in two rows
+satisfied Eq.~\eqref{eq:tm}. Full sorting returned the
+correct real keys. We separately checked the partition
+size on $87{,}380$ rank sequences against an independent
+subsequence computation.
+
+To isolate row order, take $n=m=2048$, the same key formula
+as in Table~\ref{tab:batches}, and two permutations of the
+counts $1,\ldots,n$. The first has $d_i=i$, the second
+$d_i=1+(131(i-1)\bmod n)$. Both have $Z=637{,}222{,}950$.
+Their values of $\lambda$ are $1$ and $59$. With all three
+pricing options, the first run used $315$ calls in the
+padded groups, the second none. Total batch calls were
+$2494$ and $2478$, respectively. The largest group prices
+were $11{,}226$ and $14{,}202$. Prices are rounded
+expressions from Section~\ref{sec:chains}, without the
+hidden factors. They are not running times.
+
+We tested two-sided padding separately. For $1{,}274$
+rank vectors we found the fewest dummy columns by breadth-first
+search. A state records the differences of the low counts
+from their first-row count. Each step tries every single
+switch of a dummy in either direction. Constant dummies
+cannot improve the minimum. At the first depth reaching
+each state we also minimize the number initially low.
+Both minima agreed with Lemma~\ref{lem:pad}. At sizes
+$1\times4$, $2\times3$, $3\times3$, $2\times5$, $3\times4$
+and $4\times3$ we tested every rank vector from both ends
+of every admissible tuple of row orders. All $181{,}906$
+augmented matrices gave the correct real keys and passed
+$6{,}960{,}110$ four-cell tests.
+
+For a search example take $n=m=2048$ and, for
+$a,b=0,\ldots,7$ in lexicographic order, repeat the count
+$n/4+8a+8-b$ exactly $32$ times. Use the same sorted key
+formula and set $k=\sum d_i$. We have $\lambda=8$ and $V=161$.
+Adding the two prices of Theorem~\ref{thm:variation} reduced
+the number of batch calls from $1829$ to $1302$ and the
+largest price from $21{,}056$ to $15{,}182$. At $n=m=64$
+with $a,b=0,1$ and $16$ copies of $n/4+2a+2-b$, both searches
+made $103$ calls.
+
+\subsection{Direct access to unsorted rows}
+
+We enumerated every strict total order satisfying
+Eq.~\eqref{eq:tm} at dimensions $1\times3$, $2\times2$,
+$2\times3$, $2\times4$, $3\times2$ and $3\times3$.
+For each row permutation we formed its set of inverted
+column pairs. We kept the tuples of permutations for which
+these sets were nested in row order and combined each tuple
+with every interleaving. On the resulting $71{,}774$ matrices
+we tried all $633{,}170$ ranks. The value, counts and
+shorter-side column lists of both explicit implementations
+agreed with full sorting in every case. We separately
+checked $37{,}412$ calls for an explicit tail in one
+direction, and $600$ seeded instances with both ordered
+subsets and nonuniform row transformations.
+
+\begin{table}[t]
+\caption{Distinct cells read at the median after caching,
+using explicit tails. C and S denote the two pruning rules
+of Table~\ref{tab:batches}.}\label{tab:direct}
+\centering
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$n$ & Depth & Probes (C) & Probes (S) & C (\%) & S (\%)\\
+\midrule
+512 & 0 & 5304 & 129971 & 2.02 & 49.58\\
+512 & 1 & 36761 & 129971 & 14.02 & 49.58\\
+512 & 4 & 81899 & 166740 & 31.24 & 63.61\\
+512 & 256 & 262144 & 262144 & 100.00 & 100.00\\
+4096 & 0 & 42946 & 2552344 & 0.26 & 15.21\\
+4096 & 1 & 405439 & 2552344 & 2.42 & 15.21\\
+4096 & 4 & 1049475 & 3614946 & 6.26 & 21.55\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For Table~\ref{tab:direct} take $m=n$, let
+$g(t)=4t^2+t$, and use keys $(g(j-i)-b_i,i)$.
+The numerical entries are strictly Monge. Each row orders
+the offsets as $0,-1,1,-2,2,\ldots$, skipping out-of-range
+columns. For depth $h$ set $d_i=h$ in the first half and
+$d_i=n-h$ in the second. Take $b_i$ to be the $d_i$th
+smallest row cost before shifting, or $-1$ when $d_i=0$.
+The known offset order permits direct evaluation of $b_i$.
+It is used by the input generator only. The algorithm
+receives an entry routine. The median is the last key with
+first coordinate zero. Each run starts with an empty cache
+and includes retries. Now C can compare both completed orders
+using only stored keys. In the depth-one case with $n=4096$,
+S reads over six times as many cells as C. The balanced
+example reads every cell with both procedures. Thus reducing
+batch calls and reducing direct probes can favor different
+strategies.
+
+\subsection{Lists of different lengths}
+
+We used all unequal pairs of lengths from $1$ through $6$
+and all nonconstant triples from $1$ through $5$ of total
+length at most $9$. Across these $99$ shapes there were
+$24{,}956$ interleavings and $214{,}760$ rank tests. For
+each we ran both priority rules with their exact respective
+profile bounds. Every answer agreed. On the $369{,}960$
+method--input--rank triples with positive budget we also
+tried zero. There were $19{,}716$ cap rejections, $25{,}456$
+inclusive-count rejections and $170$ frozen-boundary
+rejections. The other $324{,}618$ answers were correct.
+
+At sizes $3\times3$, $4\times3$ and $3\times4$ we took
+every nonempty mask of a fixed strictly Monge matrix per
+size. Both procedures passed all $51{,}456$ rank tests on
+these $8{,}701$ masks. An attempted access to a missing
+cell would have failed the test. The physical-count checker
+also rejected $51{,}456$ nonkeys with correct counts,
+$85{,}510$ incorrect keys and $42{,}669$ altered vectors
+with the correct sum. We separately tested $320$ larger
+examples and the partial matrix
+\[
+ \begin{pmatrix}2&1&*\\ *&4&3\\5&*&6\end{pmatrix}.
+\]
+Here a star marks a missing cell. No comparison is constrained
+by a fully defined rectangle, yet no totally monotone completion
+exists. The first two rows would force the third row to be
+strictly decreasing.
+
+\subsection{Lower-bound witnesses}
+
+We checked adjacent strict Monge inequalities, distinctness
+and direct ranks after row and column changes for all
+$12{,}805$ nonzero multisets of counts with $m,n\le7$.
+All $156{,}854$ alternatives changed the answer and preserved
+the multiset. For the grid we used $1\le g,a,b\le4$,
+$m=4ga^2b+3$ and $n=gab^2+3$, both signs and four
+padding choices. Across $512$ matrices we checked the
+affected adjacent inequalities and separation from the
+first unselected key for $72{,}000$ single-cell changes.
+For $3{,}616$ of them we also rebuilt and sorted the entire
+changed matrix. All selected sets were preserved.
+
+In a separate run for Theorem~\ref{thm:counts}, we checked
+$12{,}735$ nontrivial count multisets and $134{,}790$ row
+or column alternatives. In $188$ grids with a reserved
+incidence at rank $k+1$, all $21{,}408$ eligible changes
+transferred a selection between rows. We sorted the whole
+matrix again for $688$ of them and checked the threshold
+counts as well.
+
+\begin{table}[t]
+\caption{Integer constructions using Eq.~\eqref{eq:params}.
+Each ceiling is $z=m^2 v$. The last column gives the largest
+bit length of an absolute entry.}\label{tab:lower}
+\centering
+\small
+\setlength{\tabcolsep}{3.7pt}
+\begin{tabular}{rrrrrr}
+\toprule
+$m$ & $n$ & $k$ & $v$ & $I$ & Bits\\
+\midrule
+1024 & 1024 & 524288 & 512 & 512 & 442\\
+1536 & 1536 & 1000000 & 540 & 768 & 482\\
+1536 & 2048 & 2100000 & 615 & 576 & 492\\
+2048 & 2048 & 2800000 & 512 & 1024 & 505\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The larger examples in Table~\ref{tab:lower} use the prescribed
+parameters and depth-limited padding. We generated each matrix
+row by row, checking the residues, depth cap, total rank,
+incidence count and strict slack in every adjacent rectangle.
+The bit bound in Theorem~\ref{thm:lower} is asymptotic. These
+particular constructions require multiword integers on a
+machine with $64$-bit words.
+
+\subsection{Reusing row orders}
+
+The index of Theorem~\ref{thm:index} passed the same $633{,}170$
+global rank tests on strict matrices, rejecting all $1{,}170{,}684$
+incorrect proposals tested. On $4239$ tuples of row permutations
+we tested every group count, checking the stored orders and
+$696{,}588$ position and threshold queries. We also tested
+$320$ seeded matrices. In $46$ of these we used the index as
+the batch procedure in the endpoint sweeps.
+
+For $m=n=1024$, consider keys $(j,i)$ in zero-based indices.
+From row $512$ onward, replace $j$ either by $(j+512)\bmod n$
+or by $n-1-j$. In both cases $D_*=524{,}288$. Exchanging the
+two halves gives $J_*=1$, with $2070$ distinct cells read
+for construction. Reversal gives $J_*=1023$ and $12{,}288$
+cells. With the balanced quadratic input of
+Table~\ref{tab:direct} at this size, the same displacement
+coincides with $J_*=524{,}797$ and $344{,}858$ cells for
+construction. The cumulative counts including a median
+query were $40{,}307$, $50{,}165$ and $594{,}223$ respectively.
+The explicit completion algorithm read all $1{,}048{,}576$
+cells in each case. At $n=64$ on the balanced quadratic
+input the index and that algorithm both read the whole
+matrix.
+
+\begin{table}[t]
+\caption{Median of absolute latitude differences. The step
+is in degrees, with zero for ungrouped latitudes. Build
+counts distinct cells during construction. Index includes
+construction and search. C uses explicit completions.}
+\label{tab:geo}
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{rrrrrrr}
+\toprule
+Step & Centers & $J_*$ & $s$ & Build & Index & C\\
+\midrule
+30 & 6 & 2533 & 1 & 27204 & 73774 & 1565001\\
+1 & 145 & 48367 & 26 & 425561 & 832457 & 1564944\\
+0 & 1242 & 471257 & 26 & 583991 & 933491 & 1564944\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For a test with nonuniform spacing we took all $1251$
+latitude observations in the Natural Earth populated places
+sample~\cite{earth}. Sort them after rounding to integer
+millionths of a degree, retaining repetitions. Use these
+values as $y_j$ and take $x_i=y_i$ or the center of its
+latitude band. For band width $w$ the center is
+$w\floor{y_i/w}+w/2$, using the same units throughout.
+The keys $(|x_i-y_j|,i,j)$ satisfy Eq.~\eqref{eq:tm}.
+This tests a single coordinate and is not an estimate of
+travel distance.
+
+Table~\ref{tab:geo} reports distinct cells read with a fresh
+cache per method at rank $782{,}501$. For the index we used
+$Q=m$ and one selection over all row and group lists.
+The first and last orders give $D_*=782{,}500$ in all three cases.
+The coarsest bands use the fewest versions of the order.
+Both methods agreed with sorting all $1{,}565{,}001$ keys.
+Neither was given coordinates, a band width or a precomputed
+ordering. The comparison measures entry access only. It
+does not show that either method is faster than algorithms
+that directly exploit the coordinate formula.
