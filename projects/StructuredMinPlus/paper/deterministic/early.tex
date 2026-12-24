@@ -1,0 +1,52 @@
+\subsection{An optional early check for shallow cuts}\label{sec:early}
+
+The general reduction can make many calls even on an
+easy input. Here is a first attempt with a fixed cost of
+$\tO(m+n)$ time and $O(m+n)$ working words. On failure
+discard it and run the complete algorithm. Set
+\[
+ h=\min\{n,\max\{2,\ceil{n/m}\}\}.
+\]
+If $2h\ge n$, read the whole matrix and sort, since
+$mn\le 2mh=O(m+n)$. Otherwise
+find the $h$ smallest and $h$ largest keys of each row.
+
+For completeness, the following procedure obtains one
+such tail in all rows. Start with the column interval
+$[1,n]$ and find all row minima by the algorithm of
+Ref.~\cite{smawk}. Bisect each retained nonsingleton
+interval. Its minimum in a row is inherited by one
+child. Find the minimum of the other child for all
+rows requiring it in one matrix search with these rows
+in order. Retain the $h$ smallest child minima per row,
+or all if fewer, carrying singleton intervals forward.
+A discarded interval has at least $h$ other minima
+below its own, so no required column is lost. At any
+level the different child intervals are disjoint and
+the total number of row requests is at most $mh$.
+Grouping by interval and sorting the candidate minima
+takes $\tO(n+mh)$ time with $O(n+mh)$ words. Iterate
+until singleton intervals remain. Use reversal for the
+other tail. Since $mh=O(m+n)$, both fit the stated cost.
+
+In the sorted list for each row assign weight one to each
+exposed key, except for $b_i=A_i[n-h+1]$ which receives
+weight $n-2h+1$. This replaces every hidden position
+in that row by its right endpoint. Find the weighted
+$k$th key $y$ across the exposed lists. Require the
+cumulative weight through $y$ to be exactly $k$ and
+require in every row
+\[
+ y<A_i[h]\quad\text{or}\quad b_i\le y.
+\]
+If both checks pass, return $y$ with the weights through
+$y$ in the individual rows.
+
+Indeed every hidden key then lies on the same side of
+$y$ as its replacement. The weights give the exact
+inclusive counts, and $y$ is an original key. Moreover,
+if every $e_i<h$, the true answer is exposed and satisfies
+the row conditions. In its own row it is either strictly
+before position $h$ or at or beyond $n-h+1$. Its cumulative
+weight is exactly $k$, so the check succeeds. The guarantee
+is independent of the order of the rows.

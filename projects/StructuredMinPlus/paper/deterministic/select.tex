@@ -34,7 +34,9 @@ of sum $Q$, the row problem takes $\tO(m+n+(mnQ)^{1/3})$ time.
 For a common row rank $q$, it takes
 $\tO(m+n+(m^2n^3q)^{1/5})$ time. These worst-case bounds match
 known randomized expected bounds up to logarithmic factors.
-The algorithms use comparisons and linear workspace.
+The bounds also hold when the queries are revealed adaptively
+in nondecreasing row order, with random access to the fixed
+matrix. The algorithms use comparisons and linear workspace.
 They group columns by the number of earlier thresholds met,
 and repair a partition of the column order near the ranks
 of interest. A potential based on clipped positions charges
@@ -95,12 +97,15 @@ No author declarations have been made.}
 \input{centers}
 \input{partition}
 \input{cost}
+\input{online}
 \input{adaptive}
 \IfFileExists{sweep.tex}{\input{sweep}}{\input{../profile/sweep}}
 \input{batches}
 \input{chains}
 \input{variants}
+\input{early}
 \IfFileExists{lower.tex}{\input{lower}}{\input{../profile/lower}}
+\input{rowlower}
 \input{checks}
 \input{scope}
 \declarations

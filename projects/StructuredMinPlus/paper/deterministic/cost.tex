@@ -101,7 +101,7 @@ one short-query structure, using $O(n+p)$ words in total.
 
 \begin{proof}[Proof of Eq.~\eqref{eq:row}]
 For $p>0$ take $b=\ceil{(nh/p)^{2/3}}$ clipped to $[1,h]$.
-When the real optimum exceeds $h$, $p\sqrt h\le n$.
+When the unrounded value exceeds $h$, $p\sqrt h\le n$.
 When it is below one, $nh\le p$. Otherwise the two
 nonconstant terms in Eq.~\eqref{eq:bandtime} are each
 $O((p^2nh)^{1/3})$. This gives time

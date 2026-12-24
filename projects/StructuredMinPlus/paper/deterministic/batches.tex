@@ -39,19 +39,19 @@ within $16g$ of its ultimate prefix length.
 Sort all representatives by key. Write $C(v)$ for the
 cumulative weight through key $v$ and set
 \[
- E=\sum_i(g_i-1),\qquad W=\max_i g_i
+ E=\sum_i(g_i-1),\qquad G_*=\max_i g_i
 \]
 over nonempty lists. The true number of remaining keys at
 most $v$ lies in $[C(v),C(v)+E]$. In each list at most one
 block interior or the final suffix is missed. We have
-$E\le N/8$ and $W-1\le N/8$. If $E=0$, all positions are
+$E\le N/8$ and $G_*-1\le N/8$. If $E=0$, all positions are
 available and the sorted order gives the desired counts.
 
 Otherwise discard on the left every whole block whose
 representative has cumulative weight strictly less than
 $s-E$. The rank estimate shows that all discarded positions
 belong to the requested prefix. The weight discarded is at
-least $s-E-W$, since the next block has weight at most $W$
+least $s-E-G_*$, since the next block has weight at most $G_*$
 and the total represented weight is at least $N-E$.
 
 Let $v$ be the first representative reaching weight $s$, if
@@ -59,9 +59,9 @@ it exists. The desired position is at most $v$. Exclude in
 each list the first representative strictly larger than $v$
 and all positions following it, retaining the interior before
 that representative. Before the left discards this leaves
-at most $C(v)+E\le s+W-1+E$ positions. If no representative
+at most $C(v)+E\le s+G_*-1+E$ positions. If no representative
 reaches $s$, use no right discards. In this case $N<s+E$.
-Thus in both cases at most $2E+2W-1\le N/2+1$ positions
+Thus in both cases at most $2E+2G_*-1\le N/2+1$ positions
 remain after both discards. Since $E>0$ implies $N>8$,
 this is at most $3N/4$. Adjust the intervals and $s$ and
 repeat. Each iteration uses at most sixteen rounds.
@@ -131,7 +131,8 @@ integer ranges. No hashing assumption is required.
 
 \term{Zero depth}
 One can test $Z=0$ in deterministic $O(m+n)$ time. Require $n$
-to divide $k$. Find row minima and maxima by SMAWK and select
+to divide $k$. Find row minima and maxima by the matrix
+search of Ref.~\cite{smawk}, using reversal for maxima. Select
 the $k/n$ rows with smallest minima by linear-time
 selection~\cite{bfprt}. The largest maximum of these rows
 must be strictly below the smallest minimum outside, with

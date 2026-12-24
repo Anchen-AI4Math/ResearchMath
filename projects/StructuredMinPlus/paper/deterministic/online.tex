@@ -1,0 +1,251 @@
+\section{Adaptive row queries}\label{sec:online}
+
+When a later request can depend on the current answer, we
+cannot wait for the end of an epoch to discover its columns.
+Nor can we afford a private copy of all $n$ columns for
+each band that may receive a query. We give two changes.
+First, maintain a small window whose membership can change
+between queries. Second, maintain all windows of one scale
+by a single ordered partition. We continue to assume access
+to entries in any row of the fixed matrix.
+
+\subsection{A changing set of columns}
+
+\begin{lemma}\label{lem:changing}
+Start with a set of at most $3b$ columns and perform at most
+$b$ replacements and $\floor{\sqrt b}$ rank queries on the
+current set, in any interleaving. Query row indices are
+nondecreasing. This takes $\tO(b)$ time and $O(b)$ words
+without knowing the replacements or queries in advance.
+\end{lemma}
+\begin{proof}
+Keep two multisets. The positive one contains the initial
+columns and all arrivals, and the negative one all departures.
+Their difference is the live set, even after repeated visits
+by the same column.
+
+Use the logarithmic method~\cite{bs} separately on each
+multiset. Represent it by disjoint blocks of occurrences
+whose sizes are distinct powers of two. On insertion combine blocks
+of equal size until their sizes are distinct. In each new
+block sort by column and break ties between copies using
+a fixed serial order. Use this same order as a secondary
+field on the keys. The block still satisfies Eq.~\eqref{eq:tm}.
+Give it a fresh instance of Theorem~\ref{thm:short}. Each
+occurrence enters only $O(\log(2b))$ blocks in total.
+
+For one selection, keep an interval of original keys
+containing the answer, initially unrestricted. Keep its
+rank range in each positive block. Ask for the median of
+each nonempty range and take a median of these medians
+weighted by the range sizes. On each weak side of the
+resulting pivot are at least a quarter of the positive
+occurrences in the interval. The pivot need not be live.
+
+Ask every block how many of its keys lie strictly below
+the pivot, and how many are at most the pivot. These are
+queries on \emph{whole} blocks, using tags before and after
+all copies to implement the two comparisons. Subtract the
+negative counts from the positive counts. If the requested
+live rank lies strictly above the first difference and at
+most the second, return the pivot's original column.
+Otherwise retain the strict side containing the answer,
+using the same counts to adjust each positive range.
+This removes at least a quarter of the remaining positive
+occurrences. Negative blocks need no range adjustment.
+
+Each selection takes polylogarithmically many block
+operations. The sum of the squares of the operation counts
+of all blocks ever built is bounded by the square of their
+sum, hence by $\tO(b)$. Their total construction volume is
+$\tO(b)$. Theorem~\ref{thm:short} gives the time bound.
+Discard merged blocks. At most $5b$ occurrences are live
+in the two multisets together.
+\end{proof}
+
+Use this lemma on each window, beginning an epoch on its
+first request and discarding its structure as soon as either
+limit is reached. Between epochs a window needs no updates.
+An exchange changes a window by at most one replacement.
+For a fixed common rank the five buckets of
+Section~\ref{sec:band} suffice. With $F$ exchanges and $p$
+requests, all epochs together cost
+$\tO(b+F+p\sqrt b)$. Lemma~\ref{lem:strip} gives the same
+common-rank bound as before for a known query budget.
+
+\subsection{One partition for all requested bands}
+
+Consider arbitrary rank queries at most $h$ with fixed
+$1\le b\le h$. Reserve the first $\ceil{h/b}$ buckets of
+width $b$ and their right neighbor, truncating at $n$.
+Put any remaining columns in a final exterior bucket. At
+the first requested row sort all columns. Use the same
+separation condition as before for \emph{every} pair at
+distance at least two. Once it holds, each requested band
+has its answer in its own bucket or an immediate neighbor.
+All preceding buckets outside this window contribute their
+full sizes and all following buckets contribute zero. An
+exchange touches at most six windows, regardless of its
+distance.
+
+At a new requested row find the \emph{first} bucket $i$
+violating separation with a later bucket. Take
+\[
+ x=\max B_i,\qquad z=\min\bigcup_{j\ge i+2}B_j .
+\]
+Use the two exchanges of Section~\ref{sec:band} with
+$M=B_{i+1}$ and the bucket containing $z$. Repeat until
+separated. Note that the rule for choosing a pair has
+changed. In particular the minimum is over a whole suffix.
+
+\begin{lemma}\label{lem:allbands}
+There are $O(nh/b)$ repairs of this shared partition.
+\end{lemma}
+\begin{proof}
+Bucket indices now have an unbounded range, so a potential
+weighted by the bucket index could change too much in
+one transposition. Instead put a clamp at each boundary.
+After bucket $t$ the nominal position is $tb$. Use
+\[
+ g_t(r)=\min\{tb+2b+1,\max\{tb-2b,r\}\}.
+\]
+Sum $g_t$ of the true ranks of all columns to the right
+of boundary $t$, then sum over boundaries. As before the
+potential is the maximum possible sum minus this sum.
+The assignment in sorted order maximizes every boundary
+term simultaneously.
+
+At an adjacent transposition at positions $r,r+1$ at most
+five boundaries can contribute, since $|tb-r|\le2b$ is
+necessary. Each contributes at most one, and all contributing
+positions are at most $h+4b$. Lemma~\ref{lem:shallow}
+bounds the total increase by $O(nh)$.
+
+At a violation $\rho(x)\ge ib$, since all buckets before
+$i$ lie below $z$. Also $\rho(z)\le(i+1)b+1$ by the suffix
+minimum rule. An inverted exchange pays the nonnegative
+difference of clipped ranks at \emph{each} crossed boundary.
+The first exchange, if performed, crosses boundary $i+1$,
+and the second crosses boundary $i$. Both clamp intervals
+contain
+\[
+ [ib-b,\,(i+1)b+b+1].
+\]
+For either exchange its payment at the indicated boundary
+dominates the payment using this smaller common interval.
+The rank of $x$ is at least $b$ above its lower end, the
+rank of $z$ at least $b$ below its upper end, and $M$ has
+size $b$. The two-exchange argument of
+Lemma~\ref{lem:repair} therefore pays at least $b$ in total.
+\end{proof}
+
+\subsection{Locating violations without scanning all buckets}
+
+It suffices to test distances two and three to detect
+failure. Every integer at least two is a sum of twos and
+threes, and strict separation is transitive. For each such
+pair of buckets, currently separated, find the first future
+row where separation fails, or use an end marker. This
+requires only binary search with the extreme-key trees.
+Indeed a new violating comparison must be a win by the
+later column, hence persists while membership is fixed.
+Store one expiration per pair in a binary minimum tree.
+
+At the next request extract all expired pairs. If there
+are none, no repair is needed. Each extracted pair must
+have at least one endpoint touched before the row is
+separated again. A repair touches at most three buckets,
+each incident to at most four tested pairs. Thus there
+are at most twelve extractions per repair in aggregate.
+Recompute the expirations incident to touched buckets at
+the end of the row.
+
+To implement the precise choice of $i,x,z$, use a balanced
+binary tree of consecutive bucket ranges. A range summary
+consists of its minimum, maximum, minimum excluding the
+first bucket, maximum excluding the last bucket, and a flag
+for any internal violation. Keep the witnessing indices.
+Omit extrema of empty ranges. For concatenated ranges
+$A,B$, a violation across their join exists exactly when
+one of the following two comparisons holds.
+\begin{itemize}
+\item the maximum of $A$ exceeds the minimum of $B$ without
+its first bucket,
+\item the maximum of $A$ without its last bucket exceeds
+the minimum of $B$.
+\end{itemize}
+Together with the two internal flags these tests give the
+combined flag. The other four fields combine by ordinary
+extrema. Descend left first, carrying a summary of everything
+to the right. Compare the left child to its entire suffix.
+Its flag and these two tests tell whether a violation
+starts there. At the resulting leaf the suffix minimum
+excluding the first suffix bucket is exactly $z$.
+
+Only a small part of the tree needs explicit summaries.
+At a new row mark the paths to the root from the left
+endpoints of the expired pairs. An unmarked subtree is
+internally separated. Hence its minimum lies in its first
+two buckets, its maximum in the last two, and all four
+extrema can be obtained from at most three buckets at
+either end. Recompute marked nodes from the bottom up.
+After each repair mark and refresh the paths of the changed
+buckets. Every still unmarked range is unchanged. Use a
+timestamp to invalidate old summaries at a new row.
+This gives polylogarithmic work per query and per repair
+outside the windows.
+
+\subsection{Unknown queries and linear space}
+
+\begin{proof}[Proof of Theorem~\ref{thm:online}]
+For $p'$ queries at one scale, the first window epochs
+cost $\tO(h)$ in total. Each subsequent epoch is charged
+either to $b$ replacements or to $\floor{\sqrt b}$
+queries. Since every exchange affects at most six windows,
+the total including initialization and repairs is
+$\tO(n+nh/b+p'\sqrt b)$ by Lemma~\ref{lem:allbands}.
+With a known upper bound on $p'$ use the choice of width
+from Eq.~\eqref{eq:bandtime}. Without such a bound, start
+with allowance one and double it when exhausted. Rebuild
+at the new width, or continue if it has not changed.
+There are only logarithmically many allowances and the
+last is less than twice the final nonzero query count.
+The same doubling works for a fixed common rank.
+
+For general ranks reverse columns and keys together when
+closer to the high end. Group separately by direction and
+the smallest power of two at least the nearer distance,
+capping the power at $n$. At cap $h$, $p'$ such requests
+satisfy $h(p')^2\le2W$. Summing over the logarithmically
+many groups proves Eq.~\eqref{eq:adaptive} for ranks.
+Replace a threshold of count $c$ by probes at doubling
+distances from both ends. Stop when an end brackets the
+count and finish by binary search in that bracket. If
+neither end brackets at distance $d$, then $d\le c$ and
+$d\le n-c$. Thus each induced rank has nearer distance
+at most $2(1+\min(c,n-c))$. Each threshold creates at
+most $O(\log(2n))$ requests. This raises $W$ by at most
+a logarithmic factor squared, up to a constant.
+
+All data for one scale other than a possible large exterior
+tree occupy $O(h)$ words, including all window structures.
+To share exteriors, build one full column trie per direction
+with switches valid at all rows. Whenever a subtree in an
+exterior contains every original column of its aligned
+binary interval, use the full trie's subtree. This is
+detected from its size and its interval clipped at $n$.
+A pointer can be found by a logarithmic descent. Insertions
+and deletions copy the affected path and release old private
+nodes. Reusing a full subtree is valid because its switches
+work even before the current row.
+
+The exterior omits $O(h)$ columns. Its private nodes are
+ancestors of omitted columns or children of such ancestors
+in the full binary tree before suppressing unary nodes.
+At depth $t$ there are $O(\min(2^t,h))$ such nodes. Thus
+this scale uses $O(h(1+\log(n/h)))$ private words. The sum
+over geometric scales in both directions is $O(n)$, as
+$\sum_{j\ge0}(1+j)2^{-j}$ converges. Reuse the temporary
+arrays for initialization. A common rank alone needs just
+one five-bucket structure and one window.
+\end{proof}

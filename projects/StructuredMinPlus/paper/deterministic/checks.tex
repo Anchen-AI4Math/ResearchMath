@@ -35,6 +35,20 @@ repairs. The counts including larger tests were $100{,}370$
 and $47{,}363$, respectively. Both ends of the clamp were
 exercised.
 
+In the adaptive variant we repeated the same $89{,}790$
+exhaustive requests using a single partition per width,
+with the shortcut for tiny windows disabled. There were
+$3878$ repairs, including $498$ violations whose endpoints
+were more than three buckets apart. The auditor compared
+expired pairs with exhaustive tests, verified the leftmost
+violation and suffix minimum, and computed changes of the
+sum of the boundary potentials. In $120$ seeded matrices
+with ranks and row indices depending on earlier answers we
+also checked threshold counts and shared subtrees. Separate
+replacement tests included repeated exits and reentries
+of one column. In these runs $587$ pivots from positive
+blocks were absent from the live window.
+
 For global selection we enumerated all admissible matrices
 with entries $0,\ldots,mn-1$, each used once, for dimensions
 $1\times3$, $2\times2$, $2\times3$, $2\times4$, $3\times2$
@@ -144,6 +158,55 @@ At $n=512$ sorting was faster on both. These small
 comparisons depend on the key formula, implementation and
 machine. They give no general speed advantage.
 
+\subsection{A global median at several profiles}
+
+Let $n=m=512$ and $s=\floor{\sqrt n}=22$. Prescribe the
+first half of the counts, then append their complements
+in reverse order. Use constant first halves zero (E),
+one (O), $s$ (S), or $n/2$ (B). For C put $n/2$ in the
+first $s$ rows and zero in the rest of the first half.
+In every case $k=n^2/2$. Start with the quadratic example
+and subtract the key of rank $d_i$ from every key in row
+$i$, subtracting $-1$ for a zero count. Break ties between
+rows by row index. Thus the largest selected key has first
+coordinate zero. These shifts preserve strict Monge
+inequalities on the numerical part. The algorithm has
+access only to the shifted keys.
+
+\begin{table}[t]
+\caption{Global median without the optional early check.
+$P$ counts prescribed positions in all attempts, $A$
+counts entry calls, and $D$ counts distinct coordinates
+out of $262{,}144$.}\label{tab:global}
+\centering
+\small
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{lrrrrr}
+\toprule
+ & $H$ & $Z$ & $P$ & $A$ & $D$\\
+\midrule
+E & 0 & 0 & 21444 & 16141821 & 211949\\
+O & 512 & 262144 & 25457 & 17603824 & 215905\\
+S & 11264 & 5767168 & 25674 & 22639641 & 214918\\
+C & 11264 & 495616 & 21674 & 28081510 & 215138\\
+B & 131072 & 67108864 & 61889 & 50900480 & 235583\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The full method in Table~\ref{tab:global} makes many more
+calls than a scan at this size. For example, C has a
+smaller $Z$ and fewer prescribed positions than S, yet
+more calls. The bounds do not predict a monotone dependence
+of measured cost on $Z$. On E and O the optional check
+of Section~\ref{sec:early} with $h=2$ finishes the search
+in $55{,}980$ calls to $36{,}761$ distinct coordinates.
+On S, C and B it incurs the same extra work before falling
+back to the general algorithm. In a separate test with
+$180$ seeded instances, $35$ finished at that check and
+the other $145$ used the fallback. All answers agreed with
+sorting.
+
 \subsection{Lower-bound instances}
 
 We checked adjacent strict Monge inequalities, distinctness
@@ -183,3 +246,12 @@ count and strict slack in every adjacent rectangle. The
 bit bound in Theorem~\ref{thm:lower} is asymptotic. These
 particular constructions require multiword integers on a
 machine with $64$-bit words.
+
+For Theorem~\ref{thm:rowlower} we also checked $12{,}152$
+row and column alternatives on $496$ base matrices.
+In $64$ grids, $9000$ single-cell changes each altered the
+value at the prescribed rank of its row and reduced its
+threshold count by one. For a $2048\times2048$ example
+with $w=2^{32}$, the construction for row queries gives
+$1024$ incidence cells. The baseline has $W=937{,}714{,}752$
+for both query types.

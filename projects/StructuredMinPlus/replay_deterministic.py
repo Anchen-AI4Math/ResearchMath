@@ -1,7 +1,7 @@
 """Checks for Deterministic selection in totally monotone matrices.
 
-CPython 3.11+, with assertions enabled. The full suite takes tens
-of minutes on a laptop. Use --tables with --full to reproduce
+CPython 3.11+, with assertions enabled. A full replay can take more
+than an hour on a laptop. Use --tables with --full to reproduce
 the tables. For auxiliary timing runs use check_elapsed.py --full.
 """
 import argparse
@@ -12,7 +12,8 @@ import sys
 from time import perf_counter
 
 HERE = Path(__file__).resolve().parent
-DRIVERS = ("rank_short", "rank_bands", "deterministic", "band_tables",
+DRIVERS = ("rank_short", "rank_bands", "rank_adaptive", "depth_ceiling",
+           "shallow", "deterministic", "band_tables", "global_entries",
            "aligned", "rank_chains", "variation", "profile_edges", "profile_lower")
 
 
@@ -41,13 +42,21 @@ def table_lines(name,out):
             yield "Table 1", vals
         for vals in b:
             yield "Table 2", vals
+    if name == "global_entries":
+        codes = {"extreme":"E","one":"O","spread":"S","concentrated":"C","balanced":"B"}
+        for s in out.splitlines():
+            a = s.split(",")
+            if a[0]=="global" and a[2]=="512":
+                H,Z,attempts,calls,requests,peak,repairs,A,D = map(int,a[3:])
+                assert D<=min(A,512**2)
+                yield "Table 3", (codes[a[1]],H,Z,requests,A,D)
     if name == "profile_lower":
         for s in out.splitlines():
             a = s.split(",")
             if len(a)==11 and a[0].isdigit():
                 m,n,k,z,g,u,v,I,Z,h,bits = map(int,a)
                 assert z==m*m*h and Z<=z
-                yield "Table 3", (m,n,k,h,I,bits)
+                yield "Table 4", (m,n,k,h,I,bits)
 
 
 def main():
@@ -81,8 +90,9 @@ def main():
     if args.tables:
         for label,values in rows:
             print(label," & ".join(map(str,values)),r"\\")
-        expected = {"band_tables":(8,6,0),"profile_lower":(0,0,4)}
-        for j in range(3):
+        expected = {"band_tables":(8,6,0,0), "global_entries":(0,0,5,0),
+                    "profile_lower":(0,0,0,4)}
+        for j in range(4):
             assert sum(t == f"Table {j+1}" for t,v in rows)==sum(
                 v[j] for k,v in expected.items() if k in todo)
     print(f"PASS {len(todo)} drivers {perf_counter()-start:.3f} s",flush=True)

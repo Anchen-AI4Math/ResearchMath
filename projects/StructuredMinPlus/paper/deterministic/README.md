@@ -47,9 +47,11 @@ and applicable research integrity rules before any editorial use.
 | intro.tex | Which bounds depend on the input, and which are for a class? |
 | histories.tex, centers.tex | Which comparisons persist? Can a reference outlive its membership? |
 | partition.tex, cost.tex | Why can two exchanges restore progress, and why are the same crossings counted only a constant number of times? |
+| online.tex | Which information must be known ahead of time? How are expired pairs charged? |
 | adaptive.tex, sweep.tex, batches.tex | Can a wrong guess pass with an incorrect prefix? How deep can a round go? |
+| early.tex | What ensures every hidden entry is counted correctly? |
 | chains.tex, variants.tex | How do ordering constraints survive intermediate requests? What is assumed of the dummy columns? |
-| lower.tex | Which changes keep the rank and depth ceiling, and which change the answer? |
+| lower.tex, rowlower.tex | Which changes keep the rank and depth ceiling, and which change the answer? |
 | checks.tex | Which operations were implemented and what does each table measure? |
 | scope.tex, references.tex | Which dependencies and results need independent review? |
 

@@ -24,14 +24,14 @@ python -B -S replay_deterministic.py --full --tables
 
 The first command is a smoke test. The second checks the main
 implementation, enumerates the small cases, checks the integer
-constructions and prints all three tables. Each driver runs in a
-separate process. The same commands work offline. The scripts neither
+constructions and prints all four tables. Each driver runs in a
+separate process. The same commands work offline. Large runs can take over an hour. The scripts neither
 download the input nor require the journal template. The timings are
 observations on one machine, not reproduction targets.
 
 ~~~sh
 python -B -S replay_deterministic.py --full --only rank_short rank_bands deterministic
-python -B -S replay_deterministic.py --full --tables --only band_tables profile_lower
+python -B -S replay_deterministic.py --full --tables --only band_tables global_entries profile_lower
 python -B -S check_elapsed.py --full
 ~~~
 
@@ -55,6 +55,8 @@ promises, not properties checked by reading all cells.
 ~~~python
 from rank_bands import row_columns, deterministic, verify, batch_oracle
 from rank_short import ShortRows
+from rank_adaptive import AdaptiveRows
+from rank_shallow import shallow
 from rank_profile import threshold_counts
 
 A = ((1,2,4), (3,5,6))
@@ -65,14 +67,25 @@ assert online.count(0,3) == 2
 assert online.select(0,2) == 1
 assert online.select(1,3) == 2
 assert deterministic(2,3,3,key) == (3,(2,1))
+assert shallow(2,3,3,key) == (3,(2,1))
+adaptive = AdaptiveRows(2,3,key)
+first = adaptive.select(0,2)
+assert first == 1 and adaptive.count(0,2) == 2
+assert adaptive.select(1,first+2) == 2
+fixed = AdaptiveRows(2,3,key,common=2)
+assert fixed.select(1,2) == 1
 assert threshold_counts(3,[3,3],batch_oracle(3,key)) == (2,1)
 assert verify(2,3,3,key,3,(2,1))
 assert not verify(2,3,3,key,4,(3,0))
 assert not verify(2,3,3,key,3.5,(2,1))
 ~~~
 
-The short solver can consume adaptive requests in nondecreasing row
-order. row_columns accepts an offline list, including repetitions,
+ShortRows is the short-sequence solver. AdaptiveRows handles arbitrary
+adaptive rank and threshold requests on nondecreasing row numbers.
+Use common=q for a sequence restricted to a single rank q. No future
+query is needed. As in the paper, the whole matrix must be accessible.
+shallow first tries an optional small explicit-tail certificate and
+falls back to deterministic on failure. row_columns accepts an offline list, including repetitions,
 and returns the original columns in request order. deterministic
 returns the global key and inclusive counts. It needs only an entry
 function. verify recomputes boundary ranks independently of the
@@ -93,6 +106,20 @@ Use defaults for the analyzed algorithm.
   check_rank_bands.py uses a separate simulation of adjacent swaps
   and computes the full clipped potential, including at long jumps.
   The large cases include both ends of the clamp and empty epochs.
+* rank_adaptive.py implements shared partitions with expiration tests
+  and summary searches (rank_frontier.py) and positive and negative
+  multisets (rank_window.py). check_rank_adaptive.py tests the local
+  separation invariant, full cuts, short blocks, signed counts, reuse
+  of full subtrees and queries chosen from earlier answers.
+  check_depth_ceiling.py separately checks strict Monge examples for
+  the row-query lower bound, including depth arithmetic.
+* rank_shallow.py uses the explicit tails of rank_direct.py for a
+  bounded early check. check_shallow.py tests the two failure modes
+  and the complete fallback on comparison-only keys. For the large
+  examples the cost reported is that of the early check alone.
+  check_global_entries.py reproduces Table 3 using the deterministic
+  entry algorithm without this optional check. The complete comparison
+  also runs sizes 64, 256 and 1024. Its large cases are slow in Python.
 * rank_aligned.py, rank_chains.py and rank_variation.py handle global
   selection, monotone chains and arbitrary low/high padding. The
   entry-only wrappers in rank_bands.py supply deterministic ranks
@@ -117,7 +144,7 @@ Use defaults for the analyzed algorithm.
   test generators. These reference procedures are not counted as
   executions of the deterministic entry-only algorithm.
 * profile_lower.py and check_profile_lower.py construct strict
-  integer Monge instances, examine perturbations and produce Table 3.
+  integer Monge instances, examine perturbations and produce Table 4.
   The large cases are checked row by row. Neither finite enumeration
   nor timing evidence certifies an asymptotic statement.
 
@@ -129,16 +156,16 @@ assume worst-case constant time for hashing.
 ## Optional Lean replay
 
 Lean 4.36.0, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9. The
-seven files use only Init. The toolchain pin is included. Install the
+eight files use only Init. The toolchain pin is included. Install the
 pinned tools ahead of a disconnected replay. Run in this directory.
 
 ~~~sh
-python -B -S audit_lean.py --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation
-python -B -S audit_lean.py --nanoda --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation
+python -B -S audit_lean.py --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation BandOnline
+python -B -S audit_lean.py --nanoda --only BandHistory BandPotential BandCrossings ProfileCore ProfileLower ProfileSweep ProfileVariation BandOnline
 ~~~
 
 The shared driver knows about other project modules. Use --only as
-above for this archive. The first command compiles the 165 theorems
+above for this archive. The first command compiles the 184 theorems
 and checks all their printed axiom reports. The second exports their
 closures and additionally runs leanchecker and nanoda_bin when
 installed. Use --replay in place of --nanoda for just the former.
@@ -149,7 +176,9 @@ and Quot.sound. No Mathlib or solver trace is needed.
 
 BandHistory, BandPotential and BandCrossings cover statements about
 history order and pivots, clipped payments and a sequence of adjacent
-transpositions, respectively. The Profile files cover supporting
+transpositions, respectively. BandOnline covers short gaps, failure
+persistence, the two cuts, the signed pivot search and depth arithmetic.
+The Profile files cover supporting
 lemmas on search, verification, padding and lower bounds. This
 does not certify the Python, geometric bounds, full algorithms or
 their complexity. The paper gives the mathematical arguments

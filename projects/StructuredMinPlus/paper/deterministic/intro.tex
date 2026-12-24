@@ -63,6 +63,42 @@ equal-rank batch can use either bound. Indeed for $m\sqrt q
 \le n$ both are near linear, and otherwise
 Eq.~\eqref{eq:uniform} is at least as good.
 
+We also permit \emph{adaptive} requests. At each step one
+specifies a row and either a rank or a threshold. The answer
+is the key and column at that rank, or the count of keys
+at most the threshold. The request can depend on every
+previous answer. Row indices are nondecreasing, with
+repetitions allowed. The matrix is fixed and remains fully
+accessible. In particular, future queries are unknown but
+future matrix entries can be read.
+
+For a rank $q$ define its depth to be $\min(q,n+1-q)$.
+For a threshold giving count $c$, use depth
+$1+\min(c,n-c)$. Let $r_h$ count requests of depth at
+least $h$ and put $W=\max_{h\ge1} h r_h^2$.
+
+\begin{theorem}\label{thm:online}
+An adaptive sequence of $p$ requests can be answered
+deterministically, one at a time, in $O(n)$ working words
+and total time
+\begin{equation}\label{eq:adaptive}
+ \tO\bigl(n+p+(nW)^{1/3}\bigr).
+\end{equation}
+Neither $p$ nor $W$ is needed in advance. For requests
+restricted to a single fixed rank one can achieve
+Eq.~\eqref{eq:uniform} with $p$ in place of $m$.
+\end{theorem}
+
+For query sequences the word length and the logarithms in
+$\tO$ may also involve $p$. This is a bound on the entire
+sequence, with no limit on the delay at a
+single query other than that total. For rank requests
+$W\le p\sum_i q_i$, since $hr_h$ is bounded by the sum
+of the ranks. Section~\ref{sec:rowlower} proves tightness
+up to logarithms under a ceiling on $W$, already with one
+known request per row. We first prove the simpler batch
+algorithms, as they suffice for global selection.
+
 Finding one value across all rows will use the same two
 procedures. Let $x$ have rank $k$ among all entries and let
 $d_i$ be the number of entries at most $x$ in row $i$.
@@ -122,12 +158,13 @@ distinct and $Z$ has order $n^3$.
 
 \subsection{Context and approach}
 
-Selection in totally monotone arrays has been studied by Kravets and Park~\cite{kp}, Alon and
+Selection in totally monotone arrays has been studied by
+Kravets and Park~\cite{kp}, Alon and
 Azar~\cite{aa}, Mansour et al.~\cite{man}, and Agarwal and
-Sen~\cite{as}. A comparison bound alone need not give a time bound. For example, Alon and Azar obtain an efficient
-comparison bound for multiple selections using a sparse
-comparison graph. Their comparison graph does not give the running time in
-Eq.~\eqref{eq:row}.
+Sen~\cite{as}. In particular, Alon and Azar bound the number of
+comparisons for multiple selections using a sparse comparison
+graph. Converting a comparison bound to a bound on total
+time such as Eq.~\eqref{eq:row} requires further work.
 
 Chan~\cite{chan} views the columns as pseudolines at a sequence
 of prescribed abscissas. His ranking algorithm uses randomized
@@ -159,7 +196,14 @@ This permits us to handle a jump over many ranks in a single
 row transition. The full sorted orders and their individual
 crossings are used only in the analysis.
 
-Third, for a global rank we do not know which positions to
+For adaptive queries we give each window a changing set
+of columns and share a single partition among all bands
+of one width. The clipped-position argument now uses
+a different clamp at each boundary. The ability to detect
+a bad partition by local comparisons alone lets us skip
+unqueried rows.
+
+Finally, for a global rank we do not know which positions to
 request. We estimate two counts of rows from $k/n$, run a
 single selection in the remaining intervals and verify the
 result at its boundary. Queries on aligned grids preserve
