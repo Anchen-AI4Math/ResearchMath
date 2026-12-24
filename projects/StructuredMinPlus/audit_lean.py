@@ -16,7 +16,8 @@ from time import perf_counter
 BASE = Path(__file__).resolve().parent
 FILES = {"ReportingCore": 15, "Completion": 7, "QuotaCut": 4, "VerticalCore": 16,
          "FiniteMoment": 23, "Restart": 7, "StreamCheck": 11, "MinorityCore": 25,
-         "ProfileCore": 60, "ProfileLower": 23, "ProfileSweep": 25, "ProfileVariation": 18}
+         "ProfileCore": 60, "ProfileLower": 23, "ProfileSweep": 25, "ProfileVariation": 18,
+         "BandHistory": 15, "BandPotential": 16, "BandCrossings": 8}
 AXIOMS = {"propext", "Quot.sound", "Classical.choice"}
 BAD = re.compile(r"\b(sorry|admit|axiom|sorryAx|native_decide|implemented_by|unsafe)\b")
 
