@@ -1,0 +1,122 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=25mm,headheight=15pt,headsep=8mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs,fancyhdr,xcolor}
+\usepackage[unicode,colorlinks=true,urlcolor=teal]{hyperref}
+\definecolor{ink}{HTML}{123B52}
+\definecolor{sea}{HTML}{006B60}
+\hypersetup{pdftitle={Exact probe costs for the public matched pairs},pdfauthor={}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{sea}DETERMINISTIC SELECTION\quad / \quad RESEARCH NOTE}
+\fancyhead[R]{\sffamily\small\color{ink}25 December 2026}
+\fancyfoot[L]{\sffamily\footnotesize\color{ink}OpenAI Codex\quad / \quad Draft for independent review}
+\fancyfoot[R]{\sffamily\small\thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\emergencystretch}{1em}
+\newcommand{\heading}[1]{\par\smallskip{\sffamily\large\bfseries\color{sea}#1}\par}
+\newcommand{\titleline}[1]{{\sffamily\LARGE\bfseries\color{ink}#1\par}\medskip}
+\newcommand{\E}{\mathbb E}
+\begin{document}
+\titleline{Exact probe costs for the public matched pairs}
+In the small tests following Theorem 10 of \emph{Deterministic selection in
+totally monotone matrices}, the optimal deterministic depth always equaled
+the number of variable pairs. We derive the entire optimal stopping-time
+distribution for zero error on this family.
+
+\heading{The promise}
+Fix the construction, including the matching, the two possible keys of
+each matched pair, their interpretation as bits, the fixed cells and the
+grouping of pairs. All these data are public. Only the orientations are
+unknown. A query reads one cell. A variable cell reveals exactly one bit,
+either cell of its pair suffices, and no other cell reveals that bit
+directly. Each nonempty group $i$ contains $f_i=2s_i-1$ pairs. The number
+of ones is either $s_i-1$ or $s_i$. All combinations of these words occur.
+Let $b_i$ indicate the higher weight.
+
+One member of each pair of rows is in the first half. Its count equals
+a known offset plus the weight of its word. Thus the requested parity is
+a known bit XOR all the $b_i$. Supplying only the sorted keys, the cut cell
+and the unordered row counts need not reveal this encoding. Our upper
+bounds use the public encoding explicitly. Lower bounds remain valid
+if that extra information is withheld.
+
+\heading{Why every pair may be needed}
+Until $s_i$ equal bits have appeared, the group admits both weights.
+Indeed, with $a,b\le s_i-1$ ones and zeros already seen, either final
+weight can be reached by filling the remaining $2s_i-1-a-b$ positions.
+Holding every other group fixed gives two indistinguishable completions
+of opposite parity. No exact algorithm can stop in this state.
+
+For a deterministic tree answer fresh pair queries alternately zero and
+one within each group. Repeat previous answers on repeated bits, respecting
+the public orientation. At $2s_i-2$ observations the group is still tied.
+The answers extend to a valid input independently in every group.
+Reading one cell per pair suffices, so the optimal worst depth is
+$L=\sum_i(2s_i-1)$.
+
+\heading{The law of the first certificate}
+Under the uniform distribution on the family, let $T_i$ be the number of
+fresh bits needed in group $i$ to see $s_i$ equal bits. Independent
+uniformly shuffled words can be exposed in query order. For $s=s_i$,
+\[
+ \Pr(T_i=t)=\frac{2\binom{t-1}{s-1}}{\binom{2s}{s}},
+ \qquad s\le t\le 2s-1 .
+\]
+Choose the majority symbol and its first $s-1$ occurrences before time
+$t$. The remaining symbols after $t$ are forced. The denominator counts
+the two possible middle weights together.
+\newpage
+\titleline{Optimality at every budget}
+Fix a deterministic exact strategy. Independently prepare a uniform word
+for each group. Assign its next symbol to whichever fresh pair in that
+group the strategy probes next. Cache this assignment for both cells.
+Conditional on any transcript, the unseen positions are exchangeable
+within a group. The set of consistent completions factors across groups
+because the choices of query positions are determined by the transcript.
+This generates exactly the uniform-input experiment, even for interleaved
+adaptive probes. The $T_i$ defined from the prepared words are independent.
+
+On this coupling the strategy's total probe count $C$ satisfies
+$C\ge S=\sum_i T_i$ on every run. The same applies after fixing the
+random tape of a zero-error algorithm outside a null set, since the
+family is finite. Conversely, read one cell of each fresh pair, switching
+groups as soon as the current majority is certified. This realizes $S$
+under uniform input. Independent random permutations of the pairs within
+each group give the same law on \emph{every fixed input}, since
+complementing a word leaves its certificate time unchanged. Consequently,
+for every integer budget $u$,
+\[
+ \inf_{\mathcal A}\max_x\Pr_{\mathcal A}(C(x)>u)=\Pr(S>u),
+ \qquad
+ \inf_{\mathcal A}\max_x \E_{\mathcal A} C(x)
+   =\sum_i\frac{2s_i^2}{s_i+1}.
+\]
+Here $\mathcal A$ ranges over randomized zero-error algorithms. The lower
+bounds use the uniform average, which cannot exceed the maximum. For the
+mean, use $t\binom{t-1}{s-1}=s\binom ts$ and
+$\sum_{t=s}^{2s-1}\binom ts=\binom{2s}{s+1}$ in the law on page 1.
+
+\heading{Three parameter choices from the implementation}
+For $a$ singleton groups and $b$ triples, $S$ has law
+$a+2b+\mathrm{Binomial}(b,2/3)$. The minimum possible certificate size
+is $D=a+2b$, the degree used in Theorem 10. The gap between $D$ and $L$
+is visible in the last row.
+\begin{center}
+\begin{tabular}{@{}rrrrrrrr@{}}\toprule
+$m$ & $n$ & $k$ & $a$ & $b$ & $D$ & $\E S$ & $L$\\\midrule
+1024 & 1024 & 524288 & 39 & 54 & 147 & 183 & 201\\
+1536 & 2048 & 2100000 & 47 & 60 & 167 & 207 & 227\\
+2048 & 2048 & 2800000 & 79 & 108 & 295 & 367 & 403\\\bottomrule
+\end{tabular}
+\end{center}
+\textbf{Checks.} Copy the script into the unpacked supplement. Run
+\texttt{python -B -S check\_exact.py} there.
+Subset dynamic programming uses actual cell partitions and labels derived
+by sorting. It checked depth, mean and every budget on 424 matrices in 28
+families, then on 11 abstract products. The table uses group lengths only.
+
+\textbf{Scope.} This refines a finite-family observation in the local
+draft at revision \texttt{f196137}. It relies on its realization of the
+promise. It gives no exact bounded-error formula or general matrix upper
+bound. OpenAI Codex generated the argument and tests. Independent review
+and a priority check remain open.
+\end{document}
